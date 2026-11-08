@@ -43,11 +43,11 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header with close button */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#2B402E]/10 bg-[#FBFBFA]">
-          <div className="flex items-center gap-2 text-xs text-[#526855]">
-            <span className="font-semibold uppercase tracking-wider text-[#315736]">{product.categoryLabel}</span>
-            <span aria-hidden="true">·</span>
-            <span>{product.scientificName}</span>
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#2B402E]/10 bg-[#FBFBFA]">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-xs text-[#526855] min-w-0 pr-2">
+            <span className="font-semibold uppercase tracking-wider text-[#315736] shrink-0">{product.categoryLabel}</span>
+            <span aria-hidden="true" className="shrink-0">·</span>
+            <span className="truncate">{product.scientificName}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <button
@@ -121,7 +121,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
             {/* Right: Contiguous Purchase Module */}
             <div className="md:col-span-6 flex flex-col justify-between">
               <div>
-                <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#182C1C] leading-snug">
+                <h2 className="text-base sm:text-xl font-serif font-bold text-[#182C1C] leading-snug">
                   {product.name}
                 </h2>
 
@@ -276,32 +276,32 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2 sm:gap-3">
                   <button
                     type="button"
                     onClick={handleAddToCart}
-                    className="flex items-center justify-center gap-2 px-4 py-3 bg-[#EEF2EC] hover:bg-[#DEE5DC] text-[#1E3823] font-semibold text-xs rounded-xl border border-[#2B402E]/15 transition-all cursor-pointer whitespace-nowrap"
+                    className="flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2.5 sm:py-3 bg-[#EEF2EC] hover:bg-[#DEE5DC] text-[#1E3823] font-semibold text-[11px] sm:text-xs rounded-xl border border-[#2B402E]/15 transition-all cursor-pointer whitespace-nowrap"
                   >
-                    <ShoppingBag className="w-4 h-4" />
+                    <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                     <span>Thêm Giỏ Hàng</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleBuyNow}
-                    className="flex items-center justify-center gap-2 px-4 py-3 bg-[#1C3320] hover:bg-[#28482E] text-white font-semibold text-xs rounded-xl shadow-sm transition-all active:scale-98 cursor-pointer whitespace-nowrap"
+                    className="flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2.5 sm:py-3 bg-[#1C3320] hover:bg-[#28482E] text-white font-semibold text-[11px] sm:text-xs rounded-xl shadow-sm transition-all active:scale-98 cursor-pointer whitespace-nowrap"
                   >
                     <span>Mua Ngay</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                   </button>
                 </div>
 
                 {/* Trust guarantee inside purchase module */}
-                <div className="flex items-center justify-center gap-4 text-[11px] text-[#556957] pt-1">
+                <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-[#556957] pt-1">
                   <span className="flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#326338]" /> 30 ngày bảo dưỡng
                   </span>
-                  <span aria-hidden="true">·</span>
+                  <span aria-hidden="true" className="hidden sm:inline">·</span>
                   <span className="flex items-center gap-1">
                     <HeartHandshake className="w-3.5 h-3.5 text-[#326338]" /> Kiểm tra trước khi nhận
                   </span>

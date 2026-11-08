@@ -97,7 +97,7 @@ export const HomeFunctionHub: React.FC<HomeFunctionHubProps> = ({ onNavigate }) 
               <Compass className="w-3.5 h-3.5" />
               <span>Mục Điều Hướng Trang Chính</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#142918]">
+            <h2 className="text-lg sm:text-xl font-serif font-bold text-[#142918]">
               Khám Phá Các Phân Mục Chuyên Sâu Của 3L Garden
             </h2>
           </div>
@@ -147,7 +147,7 @@ export const HomeFunctionHub: React.FC<HomeFunctionHubProps> = ({ onNavigate }) 
               Danh Mục Cây Nhanh:
             </span>
           </div>
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none w-full max-w-full min-w-0">
             {quickCategories.map((cat) => (
               <button
                 key={cat.id}

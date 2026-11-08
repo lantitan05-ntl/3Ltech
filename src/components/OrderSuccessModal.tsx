@@ -60,7 +60,7 @@ export const OrderSuccessModal: React.FC = () => {
               Tiến Trình Xử Lý Cây Cảnh
             </h3>
 
-            <div className="grid grid-cols-4 gap-2 text-center">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-2 text-center">
               <div className="flex flex-col items-center">
                 <div className="w-7 h-7 rounded-full bg-[#1C3320] text-white flex items-center justify-center text-xs font-bold mb-1">
                   ✓
@@ -73,7 +73,7 @@ export const OrderSuccessModal: React.FC = () => {
                 <div className="w-7 h-7 rounded-full bg-[#396940] text-white flex items-center justify-center text-xs font-bold mb-1 animate-pulse">
                   2
                 </div>
-                <span className="font-semibold text-[11px] text-[#182C1C]">Dưỡng & Tuyển Cây</span>
+                <span className="font-semibold text-[11px] text-[#182C1C]">Dưỡng Tuyển Cây</span>
                 <span className="text-[10px] text-[#5A705E]">Trong 1h</span>
               </div>
 
@@ -178,30 +178,31 @@ export const OrderSuccessModal: React.FC = () => {
           </div>
 
           {/* Hotline assistance */}
-          <div className="flex items-center justify-between p-3 bg-[#EAF0EB] rounded-lg text-xs text-[#26452B]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 p-3 bg-[#EAF0EB] rounded-lg text-xs text-[#26452B]">
             <span className="flex items-center gap-1.5 font-medium">
-              <PhoneCall className="w-3.5 h-3.5" />
-              Hotline hỗ trợ chăm sóc cây: <strong>1900 8829</strong>
+              <PhoneCall className="w-3.5 h-3.5 shrink-0" />
+              <span>Hotline hỗ trợ chăm sóc cây: <strong>1900 8829</strong></span>
             </span>
-            <span className="text-[11px]">8:00 - 21:00 hàng ngày</span>
+            <span className="text-[11px] text-[#526D56]">8:00 - 21:00 hàng ngày</span>
           </div>
         </div>
 
         {/* Modal Actions */}
-        <div className="px-6 py-4 bg-[#FBFBFA] border-t border-[#2B402E]/10 flex items-center justify-between">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FBFBFA] border-t border-[#2B402E]/10 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#304B34] bg-white border border-[#2B402E]/20 rounded-lg hover:bg-[#EEF1EB] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#304B34] bg-white border border-[#2B402E]/20 rounded-lg hover:bg-[#EEF1EB] transition-colors cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
-            <span>In Biên Nhận</span>
+            <span className="hidden xs:inline">In Biên Nhận</span>
+            <span className="xs:hidden">In</span>
           </button>
 
           <button
             type="button"
             onClick={() => setCurrentOrder(null)}
-            className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white bg-[#1B321F] rounded-lg hover:bg-[#28482E] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 text-xs font-semibold text-white bg-[#1B321F] rounded-lg hover:bg-[#28482E] transition-colors cursor-pointer"
           >
             <span>Tiếp Tục Mua Sắm</span>
             <ArrowRight className="w-4 h-4" />

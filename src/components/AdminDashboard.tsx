@@ -69,6 +69,12 @@ interface AdminDashboardProps {
 }
 
 const PRESET_PLANT_IMAGES = [
+  { label: 'Bonsai Mai Chiếu Thủy', path: '/src/assets/images/plant_water_jasmine_1794140395178.jpg' },
+  { label: 'Cây Hạnh Phúc Đại Cát', path: '/src/assets/images/plant_fortune_tree_1794140394758.jpg' },
+  { label: 'Đa Búp Đỏ Cẩm Thạch Ruby', path: '/src/assets/images/plant_ficus_ruby_1794140413786.jpg' },
+  { label: 'Trầu Bà Thanh Xuân Xanadu', path: '/src/assets/images/plant_selloum_leaf_1794140411477.jpg' },
+  { label: 'Cây Phú Quý Đỏ May Mắn', path: '/src/assets/images/plant_aglaonema_red_1794140429220.jpg' },
+  { label: 'Bonsai Sanh Cổ Thụ Ôm Đá', path: '/src/assets/images/plant_sanh_bonsai_1794140429429.jpg' },
   { label: 'Cây Kim Tiền Để Bàn', path: '/src/assets/images/plant_office_zz_1794107120209.jpg' },
   { label: 'Cây Lan Ý Lọc Bức Xạ', path: '/src/assets/images/plant_office_peacelily_1794107134540.jpg' },
   { label: 'Trầu Bà Đế Vương Đỏ', path: '/src/assets/images/plant_office_imperial_red_1794107148898.jpg' },
@@ -923,41 +929,41 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {/* Top Admin Banner */}
-      <div className="bg-[#142617] text-white border-b border-white/10 py-6">
+      <div className="bg-[#142617] text-white border-b border-white/10 py-5 sm:py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-emerald-800/40 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shadow-sm">
-              <ShieldCheck className="w-6 h-6 text-emerald-400" />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-800/40 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shadow-sm shrink-0">
+              <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-400" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-serif font-bold text-white">
-                  Bảng Quản Lý Trang Web · 3L Garden
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <h1 className="text-base sm:text-xl font-serif font-bold text-white truncate">
+                  Bảng Quản Lý Trang Web
                 </h1>
-                <span className="px-2 py-0.5 rounded-md bg-emerald-600/30 text-emerald-300 text-[11px] font-semibold border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-md bg-emerald-600/30 text-emerald-300 text-[10px] sm:text-[11px] font-semibold border border-emerald-500/30">
                   Super Admin
                 </span>
               </div>
-              <p className="text-xs text-emerald-100/70 mt-0.5">
+              <p className="text-[11px] sm:text-xs text-emerald-100/70 mt-0.5 truncate">
                 Quản trị viên: <strong>{currentUser?.fullName || 'Admin'}</strong> · Hệ thống quản lý toàn diện cây cảnh, doanh thu & người dùng
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               onClick={() => onNavigate('home')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 transition-all cursor-pointer whitespace-nowrap"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              <span>Xem Giao Diện Khách Hàng</span>
+              <span>Xem Shop Khách</span>
             </button>
             <button
               onClick={() => {
                 logout();
                 onNavigate('home');
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-950/40 hover:bg-red-900/60 text-red-200 text-xs font-semibold border border-red-400/20 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-950/40 hover:bg-red-900/60 text-red-200 text-xs font-semibold border border-red-400/20 transition-all cursor-pointer whitespace-nowrap"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Đăng Xuất Admin</span>
@@ -967,124 +973,124 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       </div>
 
       {/* Main Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-8 w-full max-w-full overflow-hidden">
         {/* 5 Stat Metric Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5 mb-6 sm:mb-8">
           <div
             onClick={() => setActiveTab('products')}
-            className="bg-white p-4 sm:p-5 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all"
+            className="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all min-w-0"
           >
-            <div className="flex items-center justify-between text-xs text-[#526856] mb-2">
-              <span className="font-semibold uppercase tracking-wider text-[11px]">Cây Cảnh Vườn</span>
-              <Package className="w-4 h-4 text-emerald-700" />
+            <div className="flex items-center justify-between text-xs text-[#526856] mb-1.5">
+              <span className="font-semibold uppercase tracking-wider text-[10px] sm:text-[11px] truncate">Cây Vườn</span>
+              <Package className="w-4 h-4 text-emerald-700 shrink-0" />
             </div>
-            <div className="text-2xl font-serif font-bold text-[#142817]">{productList.length}</div>
-            <div className="text-[11px] text-emerald-700 font-medium mt-1">
+            <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">{productList.length}</div>
+            <div className="text-[10px] sm:text-[11px] text-emerald-700 font-medium mt-1 truncate">
               {productList.filter((p) => p.inStock).length} sẵn hàng · {productList.filter((p) => !p.inStock).length} hết hàng
             </div>
           </div>
 
           <div
             onClick={() => setActiveTab('revenue')}
-            className="bg-white p-4 sm:p-5 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all"
+            className="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all min-w-0"
           >
-            <div className="flex items-center justify-between text-xs text-[#526856] mb-2">
-              <span className="font-semibold uppercase tracking-wider text-[11px]">Tổng Doanh Thu</span>
-              <DollarSign className="w-4 h-4 text-emerald-700" />
+            <div className="flex items-center justify-between text-xs text-[#526856] mb-1.5">
+              <span className="font-semibold uppercase tracking-wider text-[10px] sm:text-[11px] truncate">Doanh Thu</span>
+              <DollarSign className="w-4 h-4 text-emerald-700 shrink-0" />
             </div>
-            <div className="text-2xl font-serif font-bold text-[#142817] truncate">
+            <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817] truncate">
               {totalRevenue.toLocaleString('vi-VN')}₫
             </div>
-            <div className="text-[11px] text-emerald-700 font-medium mt-1 flex items-center gap-1">
-              <TrendingUp className="w-3 h-3" /> AOV: {averageOrderValue.toLocaleString('vi-VN')}₫
+            <div className="text-[10px] sm:text-[11px] text-emerald-700 font-medium mt-1 flex items-center gap-1 truncate">
+              <TrendingUp className="w-3 h-3 shrink-0" /> AOV: {averageOrderValue.toLocaleString('vi-VN')}₫
             </div>
           </div>
 
           <div
             onClick={() => setActiveTab('accounts')}
-            className="bg-white p-4 sm:p-5 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all"
+            className="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all min-w-0"
           >
-            <div className="flex items-center justify-between text-xs text-[#526856] mb-2">
-              <span className="font-semibold uppercase tracking-wider text-[11px]">Tài Khoản</span>
-              <Users className="w-4 h-4 text-emerald-700" />
+            <div className="flex items-center justify-between text-xs text-[#526856] mb-1.5">
+              <span className="font-semibold uppercase tracking-wider text-[10px] sm:text-[11px] truncate">Tài Khoản</span>
+              <Users className="w-4 h-4 text-emerald-700 shrink-0" />
             </div>
-            <div className="text-2xl font-serif font-bold text-[#142817]">{allUsers.length}</div>
-            <div className="text-[11px] text-[#556F58] mt-1">
+            <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">{allUsers.length}</div>
+            <div className="text-[10px] sm:text-[11px] text-[#556F58] mt-1 truncate">
               {allUsers.filter((u) => u.role === 'admin' || u.isAdmin).length} Admin · {allUsers.filter((u) => u.role !== 'admin' && !u.isAdmin).length} Khách
             </div>
           </div>
 
           <div
             onClick={() => setActiveTab('orders')}
-            className="bg-white p-4 sm:p-5 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all"
+            className="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all min-w-0"
           >
-            <div className="flex items-center justify-between text-xs text-[#526856] mb-2">
-              <span className="font-semibold uppercase tracking-wider text-[11px]">Đơn Tiếp Nhận</span>
-              <ShoppingBag className="w-4 h-4 text-emerald-700" />
+            <div className="flex items-center justify-between text-xs text-[#526856] mb-1.5">
+              <span className="font-semibold uppercase tracking-wider text-[10px] sm:text-[11px] truncate">Đơn Hàng</span>
+              <ShoppingBag className="w-4 h-4 text-emerald-700 shrink-0" />
             </div>
-            <div className="text-2xl font-serif font-bold text-[#142817]">{orders.length}</div>
-            <div className="text-[11px] text-[#556F58] mt-1">
+            <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">{orders.length}</div>
+            <div className="text-[10px] sm:text-[11px] text-[#556F58] mt-1 truncate">
               {totalItemsSold} tác phẩm đã bán
             </div>
           </div>
 
           <div
             onClick={() => setActiveTab('logs')}
-            className="bg-white p-4 sm:p-5 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all col-span-2 sm:col-span-1"
+            className="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all col-span-2 sm:col-span-1 min-w-0"
           >
-            <div className="flex items-center justify-between text-xs text-[#526856] mb-2">
-              <span className="font-semibold uppercase tracking-wider text-[11px]">Nhật Ký Hoạt Động</span>
-              <History className="w-4 h-4 text-emerald-700" />
+            <div className="flex items-center justify-between text-xs text-[#526856] mb-1.5">
+              <span className="font-semibold uppercase tracking-wider text-[10px] sm:text-[11px] truncate">Nhật Ký</span>
+              <History className="w-4 h-4 text-emerald-700 shrink-0" />
             </div>
-            <div className="text-2xl font-serif font-bold text-[#142817]">{activityLogs.length}</div>
-            <div className="text-[11px] text-emerald-700 font-medium mt-1 truncate">
-              {activityLogs.filter((l) => l.actorRole === 'admin').length} quản trị · {activityLogs.filter((l) => l.status === 'warning' || l.status === 'error').length} cảnh báo
+            <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">{activityLogs.length}</div>
+            <div className="text-[10px] sm:text-[11px] text-emerald-700 font-medium mt-1 truncate">
+              {activityLogs.filter((l) => l.actorRole === 'admin').length} admin · {activityLogs.filter((l) => l.status === 'warning' || l.status === 'error').length} cảnh báo
             </div>
           </div>
         </div>
 
         {/* Tab Switcher */}
-        <div className="bg-white rounded-2xl border border-[#2B402E]/10 shadow-xs overflow-hidden mb-6">
-          <div className="flex border-b border-[#2B402E]/10 bg-[#FAFBF9] overflow-x-auto scrollbar-none">
+        <div className="bg-white rounded-2xl border border-[#2B402E]/10 shadow-xs overflow-hidden mb-6 w-full max-w-full">
+          <div className="flex border-b border-[#2B402E]/10 bg-[#FAFBF9] overflow-x-auto scrollbar-none w-full max-w-full min-w-0">
             <button
               onClick={() => setActiveTab('products')}
-              className={`px-5 py-3.5 text-xs font-semibold flex items-center gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-3.5 sm:px-5 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-1.5 sm:gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
                 activeTab === 'products'
                   ? 'border-[#265930] text-[#18351E] bg-white font-bold'
                   : 'border-transparent text-[#556E58] hover:text-[#18351E]'
               }`}
             >
               <Package className="w-4 h-4" />
-              <span>Quản Lý Sản Phẩm ({productList.length})</span>
+              <span>Sản Phẩm ({productList.length})</span>
             </button>
 
             <button
               onClick={() => setActiveTab('revenue')}
-              className={`px-5 py-3.5 text-xs font-semibold flex items-center gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-3.5 sm:px-5 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-1.5 sm:gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
                 activeTab === 'revenue'
                   ? 'border-[#265930] text-[#18351E] bg-white font-bold'
                   : 'border-transparent text-[#556E58] hover:text-[#18351E]'
               }`}
             >
               <BarChart3 className="w-4 h-4" />
-              <span>Quản Lý Doanh Thu</span>
+              <span>Doanh Thu</span>
             </button>
 
             <button
               onClick={() => setActiveTab('accounts')}
-              className={`px-5 py-3.5 text-xs font-semibold flex items-center gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-3.5 sm:px-5 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-1.5 sm:gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
                 activeTab === 'accounts'
                   ? 'border-[#265930] text-[#18351E] bg-white font-bold'
                   : 'border-transparent text-[#556E58] hover:text-[#18351E]'
               }`}
             >
               <Users className="w-4 h-4" />
-              <span>Quản Lý Tài Khoản ({allUsers.length})</span>
+              <span>Tài Khoản ({allUsers.length})</span>
             </button>
 
             <button
               onClick={() => setActiveTab('orders')}
-              className={`px-5 py-3.5 text-xs font-semibold flex items-center gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-3.5 sm:px-5 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-1.5 sm:gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
                 activeTab === 'orders'
                   ? 'border-[#265930] text-[#18351E] bg-white font-bold'
                   : 'border-transparent text-[#556E58] hover:text-[#18351E]'
@@ -1096,19 +1102,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('logs')}
-              className={`px-5 py-3.5 text-xs font-semibold flex items-center gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-3.5 sm:px-5 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-1.5 sm:gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
                 activeTab === 'logs'
                   ? 'border-[#265930] text-[#18351E] bg-white font-bold'
                   : 'border-transparent text-[#556E58] hover:text-[#18351E]'
               }`}
             >
               <History className="w-4 h-4" />
-              <span>Nhật Ký Hoạt Động ({activityLogs.length})</span>
+              <span>Nhật Ký ({activityLogs.length})</span>
             </button>
 
             <button
               onClick={() => setActiveTab('vouchers')}
-              className={`px-5 py-3.5 text-xs font-semibold flex items-center gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-3.5 sm:px-5 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-1.5 sm:gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
                 activeTab === 'vouchers'
                   ? 'border-[#265930] text-[#18351E] bg-white font-bold'
                   : 'border-transparent text-[#556E58] hover:text-[#18351E]'
@@ -1120,14 +1126,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('settings')}
-              className={`px-5 py-3.5 text-xs font-semibold flex items-center gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-3.5 sm:px-5 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-1.5 sm:gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
                 activeTab === 'settings'
                   ? 'border-[#265930] text-[#18351E] bg-white font-bold'
                   : 'border-transparent text-[#556E58] hover:text-[#18351E]'
               }`}
             >
               <KeyRound className="w-4 h-4" />
-              <span>Cấu Hình Vườn</span>
+              <span>Cấu Hình</span>
             </button>
           </div>
 
@@ -1135,9 +1141,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               TAB 1: PRODUCT MANAGEMENT (THÊM, SỬA, XÓA SẢN PHẨM)
               ========================================================= */}
           {activeTab === 'products' && (
-            <div className="p-6">
+            <div className="p-3.5 sm:p-6">
               {/* Header & Actions */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-6">
                 <div>
                   <h3 className="text-base font-serif font-bold text-[#142817]">
                     Danh Sách Tác Phẩm Cây Cảnh & Bonsai Trong Vườn
@@ -1159,7 +1165,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* Search & Filter Bar */}
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-6 p-4 bg-[#F8FAF7] rounded-xl border border-[#2B402E]/10">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 mb-6 p-3 sm:p-4 bg-[#F8FAF7] rounded-xl border border-[#2B402E]/10">
                 <div className="sm:col-span-5 relative">
                   <Search className="w-4 h-4 text-[#69806E] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
@@ -1200,8 +1206,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* Products Table */}
-              <div className="overflow-x-auto border border-[#2B402E]/10 rounded-xl">
-                <table className="w-full text-left text-xs">
+              <div className="overflow-x-auto border border-[#2B402E]/10 rounded-xl w-full max-w-full">
+                <table className="w-full min-w-[620px] text-left text-xs">
                   <thead className="bg-[#FAFBF9] border-b border-[#2B402E]/10 text-[#4B634F] font-semibold uppercase tracking-wider text-[11px]">
                     <tr>
                       <th className="p-3">Hình Ảnh</th>
@@ -1303,9 +1309,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               TAB 2: REVENUE MANAGEMENT (QUẢN LÝ DOANH THU)
               ========================================================= */}
           {activeTab === 'revenue' && (
-            <div className="p-6 space-y-8">
+            <div className="p-3.5 sm:p-6 space-y-6 sm:space-y-8">
               {/* Top Revenue Summary & Export */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2B402E]/10 pb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-[#2B402E]/10 pb-4 sm:pb-6">
                 <div>
                   <h3 className="text-base font-serif font-bold text-[#142817]">
                     Báo Cáo & Phân Tích Doanh Thu Hệ Thống
@@ -1318,7 +1324,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleExportCSV}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1B3620] hover:bg-[#284E2F] text-white text-xs font-semibold shadow-xs transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1B3620] hover:bg-[#284E2F] text-white text-xs font-semibold shadow-xs transition-all cursor-pointer whitespace-nowrap"
                   >
                     <FileDown className="w-4 h-4" />
                     <span>Xuất Báo Cáo CSV</span>
@@ -1327,12 +1333,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* 3 Analytics Highlights */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="p-5 rounded-2xl bg-[#F0F5F1] border border-[#2B402E]/15">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#F0F5F1] border border-[#2B402E]/15">
                   <span className="text-[11px] font-semibold text-[#3D6944] uppercase tracking-wider block mb-1">
                     Tổng Thu Nhận Được
                   </span>
-                  <div className="text-2xl font-serif font-bold text-[#142817]">
+                  <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">
                     {totalRevenue.toLocaleString('vi-VN')}₫
                   </div>
                   <p className="text-xs text-[#526856] mt-1">
@@ -1340,11 +1346,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </p>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-[#F0F5F1] border border-[#2B402E]/15">
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#F0F5F1] border border-[#2B402E]/15">
                   <span className="text-[11px] font-semibold text-[#3D6944] uppercase tracking-wider block mb-1">
                     Giá Trị Đơn Trung Bình (AOV)
                   </span>
-                  <div className="text-2xl font-serif font-bold text-[#142817]">
+                  <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">
                     {averageOrderValue.toLocaleString('vi-VN')}₫
                   </div>
                   <p className="text-xs text-[#526856] mt-1">
@@ -1352,11 +1358,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </p>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-[#F0F5F1] border border-[#2B402E]/15">
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#F0F5F1] border border-[#2B402E]/15">
                   <span className="text-[11px] font-semibold text-[#3D6944] uppercase tracking-wider block mb-1">
                     Số Cây Bán Ra Thực Tế
                   </span>
-                  <div className="text-2xl font-serif font-bold text-[#142817]">
+                  <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">
                     {totalItemsSold} Tác Phẩm
                   </div>
                   <p className="text-xs text-[#526856] mt-1">
@@ -1366,30 +1372,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* 6-Month Visual Bar Chart */}
-              <div className="p-6 rounded-2xl bg-[#FAFBF9] border border-[#2B402E]/10">
-                <div className="flex items-center justify-between mb-6">
+              <div className="p-4 sm:p-6 rounded-2xl bg-[#FAFBF9] border border-[#2B402E]/10">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 sm:mb-6">
                   <div>
                     <h4 className="text-sm font-bold text-[#182C1C]">Biểu Đồ Tăng Trưởng Doanh Số Theo Tháng</h4>
                     <span className="text-xs text-[#556F59]">Số liệu kinh doanh 6 tháng gần nhất của 3L Garden</span>
                   </div>
-                  <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+                  <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 self-start sm:self-auto">
                     +24.6% so với quý trước
                   </span>
                 </div>
 
-                <div className="grid grid-cols-6 gap-3 items-end h-44 pt-6 pb-2 border-b border-[#2B402E]/15">
+                <div className="grid grid-cols-6 gap-1.5 sm:gap-3 items-end h-40 sm:h-44 pt-6 pb-2 border-b border-[#2B402E]/15">
                   {monthlyRevenueTrend.map((m, idx) => {
                     const heightPercent = Math.max(Math.round((m.revenue / maxMonthRev) * 100), 15);
                     return (
-                      <div key={idx} className="flex flex-col items-center gap-2 h-full justify-end group">
-                        <span className="text-[10px] font-mono font-semibold text-[#335038] opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div key={idx} className="flex flex-col items-center gap-1.5 sm:gap-2 h-full justify-end group">
+                        <span className="text-[9px] sm:text-[10px] font-mono font-semibold text-[#335038] opacity-0 group-hover:opacity-100 transition-opacity">
                           {Math.round(m.revenue / 1000000)}Tr
                         </span>
                         <div
                           style={{ height: `${heightPercent}%` }}
                           className="w-full max-w-[48px] bg-gradient-to-t from-[#1C3320] to-[#347642] rounded-t-lg transition-all group-hover:brightness-110 shadow-xs"
                         />
-                        <span className="text-[11px] font-medium text-[#46604B]">{m.month}</span>
+                        <span className="text-[10px] sm:text-[11px] font-medium text-[#46604B] truncate">{m.month}</span>
                       </div>
                     );
                   })}
@@ -1465,8 +1471,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               TAB 3: ACCOUNT MANAGEMENT (QUẢN LÝ TÀI KHOẢN)
               ========================================================= */}
           {activeTab === 'accounts' && (
-            <div className="p-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div className="p-3.5 sm:p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-6">
                 <div>
                   <h3 className="text-base font-serif font-bold text-[#142817]">
                     Quản Lý Tài Khoản Thành Viên & Quản Trị
@@ -1488,7 +1494,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* Filters & Search */}
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-6 p-4 bg-[#F8FAF7] rounded-xl border border-[#2B402E]/10">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 mb-6 p-3 sm:p-4 bg-[#F8FAF7] rounded-xl border border-[#2B402E]/10">
                 <div className="sm:col-span-8 relative">
                   <Search className="w-4 h-4 text-[#69806E] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
@@ -1514,8 +1520,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* Users Table */}
-              <div className="overflow-x-auto border border-[#2B402E]/10 rounded-xl">
-                <table className="w-full text-left text-xs">
+              <div className="overflow-x-auto border border-[#2B402E]/10 rounded-xl w-full max-w-full">
+                <table className="w-full min-w-[640px] text-left text-xs">
                   <thead className="bg-[#FAFBF9] border-b border-[#2B402E]/10 text-[#4B634F] font-semibold uppercase tracking-wider text-[11px]">
                     <tr>
                       <th className="p-3">Người Dùng</th>
@@ -1603,7 +1609,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               TAB 4: ORDERS MANAGEMENT
               ========================================================= */}
           {activeTab === 'orders' && (
-            <div className="p-6">
+            <div className="p-3.5 sm:p-6">
               <div className="flex items-center justify-between gap-3 mb-6">
                 <div>
                   <h3 className="text-base font-serif font-bold text-[#142817]">
@@ -1628,10 +1634,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   {orders.map((order) => (
                     <div
                       key={order.id}
-                      className="p-5 rounded-2xl bg-[#FAFBF9] border border-[#2B402E]/10 space-y-3"
+                      className="p-4 sm:p-5 rounded-2xl bg-[#FAFBF9] border border-[#2B402E]/10 space-y-3"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#2B402E]/10 pb-3">
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2 sm:gap-3">
                           <span className="font-mono font-bold text-sm text-[#18361E]">
                             Mã: {order.id}
                           </span>
@@ -1639,9 +1645,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             {new Date(order.createdAt).toLocaleString('vi-VN')}
                           </span>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <div className="flex items-center gap-1.5 bg-white border border-[#2B402E]/20 rounded-xl px-2.5 py-1 shadow-2xs">
-                            <Truck className="w-3.5 h-3.5 text-emerald-700" />
+                            <Truck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                             <select
                               value={order.deliveryStatus}
                               onChange={(e) => handleUpdateOrderStatus(order.id, e.target.value as any)}
@@ -1699,7 +1705,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               TAB: ACTIVITY LOGS (QUẢN LÝ NHẬT KÝ HOẠT ĐỘNG)
               ========================================================= */}
           {activeTab === 'logs' && (
-            <div className="p-6">
+            <div className="p-3.5 sm:p-6">
               {/* Header & Quick Action Buttons */}
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
                 <div>
@@ -2016,7 +2022,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               TAB 5: VOUCHERS
               ========================================================= */}
           {activeTab === 'vouchers' && (
-            <div className="p-6">
+            <div className="p-3.5 sm:p-6">
               <div className="mb-6">
                 <h3 className="text-base font-serif font-bold text-[#142817]">
                   Kho Mã Ưu Đãi & Khuyến Mãi 3L Garden
@@ -2027,7 +2033,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-5 rounded-2xl bg-[#FAFBF9] border border-[#2B402E]/10 flex flex-col justify-between">
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#FAFBF9] border border-[#2B402E]/10 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-mono font-bold text-sm text-[#1B3A21] bg-white px-2 py-1 rounded border border-[#2B402E]/15">
@@ -2044,7 +2050,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-[#FAFBF9] border border-[#2B402E]/10 flex flex-col justify-between">
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#FAFBF9] border border-[#2B402E]/10 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-mono font-bold text-sm text-[#1B3A21] bg-white px-2 py-1 rounded border border-[#2B402E]/15">
@@ -2061,7 +2067,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-[#FAFBF9] border border-[#2B402E]/10 flex flex-col justify-between">
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#FAFBF9] border border-[#2B402E]/10 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-mono font-bold text-sm text-[#1B3A21] bg-white px-2 py-1 rounded border border-[#2B402E]/15">
@@ -2078,7 +2084,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-[#FAFBF9] border border-[#2B402E]/10 flex flex-col justify-between">
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#FAFBF9] border border-[#2B402E]/10 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-mono font-bold text-sm text-[#1B3A21] bg-white px-2 py-1 rounded border border-[#2B402E]/15">
@@ -2102,7 +2108,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               TAB 6: SETTINGS
               ========================================================= */}
           {activeTab === 'settings' && (
-            <div className="p-6">
+            <div className="p-3.5 sm:p-6">
               <div className="mb-6">
                 <h3 className="text-base font-serif font-bold text-[#142817]">
                   Thông Tin Cửa Hàng & Vườn Ươm 3L Garden
@@ -2171,20 +2177,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
           <div className="relative bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-[#2B402E]/15 overflow-hidden my-auto max-h-[92vh] flex flex-col">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-[#2B402E]/10 bg-[#FAFBF9] flex items-center justify-between">
-              <h3 className="text-base font-serif font-bold text-[#182C1C]">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#2B402E]/10 bg-[#FAFBF9] flex items-center justify-between">
+              <h3 className="text-sm sm:text-base font-serif font-bold text-[#182C1C] truncate pr-2">
                 {editingProduct ? `Sửa Tác Phẩm: ${editingProduct.name}` : 'Thêm Cây Cảnh Mới Vào Vườn'}
               </h3>
               <button
                 onClick={() => setIsProductModalOpen(false)}
-                className="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Scrollable Form */}
-            <form onSubmit={handleSaveProduct} className="p-6 overflow-y-auto space-y-4 text-xs">
+            <form onSubmit={handleSaveProduct} className="p-4 sm:p-6 overflow-y-auto space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-[#182C1C] mb-1">
@@ -2458,8 +2464,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           MODAL: XÁC NHẬN XÓA SẢN PHẨM
           ========================================================= */}
       {productToDelete && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-red-200 text-center space-y-4">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-in fade-in">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-4 sm:p-6 shadow-2xl border border-red-200 text-center space-y-4">
             <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
               <Trash2 className="w-6 h-6" />
             </div>
@@ -2495,19 +2501,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {isAccountModalOpen && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in">
           <div className="relative bg-white rounded-2xl max-w-md w-full shadow-2xl border border-[#2B402E]/15 overflow-hidden my-auto">
-            <div className="px-6 py-4 border-b border-[#2B402E]/10 bg-[#FAFBF9] flex items-center justify-between">
-              <h3 className="text-base font-serif font-bold text-[#182C1C]">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#2B402E]/10 bg-[#FAFBF9] flex items-center justify-between">
+              <h3 className="text-sm sm:text-base font-serif font-bold text-[#182C1C] truncate pr-2">
                 {editingUser ? `Chỉnh Sửa Tài Khoản: ${editingUser.fullName}` : 'Thêm Tài Khoản Mới'}
               </h3>
               <button
                 onClick={() => setIsAccountModalOpen(false)}
-                className="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveAccount} className="p-6 space-y-3.5 text-xs">
+            <form onSubmit={handleSaveAccount} className="p-4 sm:p-6 space-y-3.5 text-xs">
               <div>
                 <label className="block font-semibold text-[#182C1C] mb-1">
                   Họ và tên <span className="text-red-500">*</span>
@@ -2617,8 +2623,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           MODAL: XÁC NHẬN XÓA TÀI KHOẢN
           ========================================================= */}
       {userToDelete && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-red-200 text-center space-y-4">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-in fade-in">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-4 sm:p-6 shadow-2xl border border-red-200 text-center space-y-4">
             <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
               <Trash2 className="w-6 h-6" />
             </div>
@@ -2653,30 +2659,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           ========================================================= */}
       {selectedLogDetail && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in">
-          <div className="relative bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-[#2B402E]/15 overflow-hidden my-auto">
-            <div className="px-6 py-4 border-b border-[#2B402E]/10 bg-[#FAFBF9] flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <History className="w-4 h-4 text-emerald-800" />
-                <h3 className="text-base font-serif font-bold text-[#182C1C]">
+          <div className="relative bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-[#2B402E]/15 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#2B402E]/10 bg-[#FAFBF9] flex items-center justify-between">
+              <div className="flex items-center gap-2 min-w-0 pr-2">
+                <History className="w-4 h-4 text-emerald-800 shrink-0" />
+                <h3 className="text-sm sm:text-base font-serif font-bold text-[#182C1C] truncate">
                   Chi Tiết Sự Kiện #{selectedLogDetail.id}
                 </h3>
               </div>
               <button
                 onClick={() => setSelectedLogDetail(null)}
-                className="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-6 space-y-4 text-xs">
+            <div className="p-4 sm:p-6 space-y-4 text-xs overflow-y-auto">
               <div className="p-3 bg-stone-50 rounded-xl border border-stone-200">
                 <div className="text-stone-500 text-[11px] mb-1">Tiêu đề sự kiện:</div>
                 <div className="text-sm font-bold text-[#182C1C]">{selectedLogDetail.title}</div>
                 <div className="text-stone-600 mt-1 leading-relaxed">{selectedLogDetail.description}</div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="p-3 bg-[#FAFBF9] rounded-xl border border-[#2B402E]/10">
                   <div className="text-[11px] text-stone-500">Người thực hiện:</div>
                   <div className="font-semibold text-[#182C1C] mt-0.5">{selectedLogDetail.actor}</div>
@@ -2694,7 +2700,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="p-3 bg-[#FAFBF9] rounded-xl border border-[#2B402E]/10">
                   <div className="text-[11px] text-stone-500">Danh mục & Hành động:</div>
                   <div className="font-semibold text-[#182C1C] mt-0.5 capitalize">
@@ -2715,35 +2721,35 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               <div className="p-3 bg-stone-50 rounded-xl border border-stone-200 space-y-1.5 font-mono text-[11px]">
-                <div className="flex justify-between text-stone-600">
-                  <span className="text-stone-400">Địa chỉ IP:</span>
-                  <span className="font-semibold text-stone-800">{selectedLogDetail.ipAddress || '127.0.0.1'}</span>
+                <div className="flex justify-between text-stone-600 gap-2">
+                  <span className="text-stone-400 shrink-0">Địa chỉ IP:</span>
+                  <span className="font-semibold text-stone-800 truncate">{selectedLogDetail.ipAddress || '127.0.0.1'}</span>
                 </div>
-                <div className="flex justify-between text-stone-600">
-                  <span className="text-stone-400">Thiết bị / Browser:</span>
+                <div className="flex justify-between text-stone-600 gap-2">
+                  <span className="text-stone-400 shrink-0">Thiết bị / Browser:</span>
                   <span className="font-semibold text-stone-800 text-right truncate max-w-xs">{selectedLogDetail.device || 'Desktop Web Client'}</span>
                 </div>
-                <div className="flex justify-between text-stone-600">
-                  <span className="text-stone-400">ISO Timestamp:</span>
-                  <span className="font-semibold text-stone-800">{selectedLogDetail.timestamp}</span>
+                <div className="flex justify-between text-stone-600 gap-2">
+                  <span className="text-stone-400 shrink-0">ISO Timestamp:</span>
+                  <span className="font-semibold text-stone-800 truncate">{selectedLogDetail.timestamp}</span>
                 </div>
               </div>
 
-              <div className="pt-2 flex items-center justify-end gap-2">
+              <div className="pt-2 flex flex-wrap items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => {
                     navigator.clipboard?.writeText(JSON.stringify(selectedLogDetail, null, 2));
                     showToast('Đã sao chép dữ liệu JSON của bản ghi log!');
                   }}
-                  className="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+                  className="px-3.5 sm:px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold rounded-xl transition-colors cursor-pointer"
                 >
                   Sao Chép JSON
                 </button>
                 <button
                   type="button"
                   onClick={() => setSelectedLogDetail(null)}
-                  className="px-5 py-2 bg-[#1B3620] hover:bg-[#284E2F] text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+                  className="px-4 sm:px-5 py-2 bg-[#1B3620] hover:bg-[#284E2F] text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer"
                 >
                   Đóng
                 </button>
@@ -2758,23 +2764,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           ========================================================= */}
       {isAddLogNoteOpen && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in">
-          <div className="relative bg-white rounded-2xl max-w-md w-full shadow-2xl border border-[#2B402E]/15 overflow-hidden my-auto">
-            <div className="px-6 py-4 border-b border-[#2B402E]/10 bg-[#FAFBF9] flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Plus className="w-4 h-4 text-emerald-800" />
-                <h3 className="text-base font-serif font-bold text-[#182C1C]">
+          <div className="relative bg-white rounded-2xl max-w-md w-full shadow-2xl border border-[#2B402E]/15 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#2B402E]/10 bg-[#FAFBF9] flex items-center justify-between">
+              <div className="flex items-center gap-2 min-w-0 pr-2">
+                <Plus className="w-4 h-4 text-emerald-800 shrink-0" />
+                <h3 className="text-sm sm:text-base font-serif font-bold text-[#182C1C] truncate">
                   Ghi Nhận Nhật Ký Hoạt Động
                 </h3>
               </div>
               <button
                 onClick={() => setIsAddLogNoteOpen(false)}
-                className="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveManualNote} className="p-6 space-y-3.5 text-xs">
+            <form onSubmit={handleSaveManualNote} className="p-4 sm:p-6 space-y-3.5 text-xs overflow-y-auto">
               <div>
                 <label className="block font-semibold text-[#182C1C] mb-1">
                   Tiêu đề hoạt động <span className="text-red-500">*</span>
@@ -2862,8 +2868,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           MODAL: XÁC NHẬN ĐẶT LẠI HOẶC XÓA NHẬT KÝ
           ========================================================= */}
       {isResetLogsModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-stone-200 text-center space-y-4">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-in fade-in">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-4 sm:p-6 shadow-2xl border border-stone-200 text-center space-y-4">
             <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
               <RotateCcw className="w-6 h-6" />
             </div>

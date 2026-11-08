@@ -148,9 +148,9 @@ export const AiChatWidget: React.FC = () => {
   return (
     <>
       {/* Floating Launcher Button */}
-      <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-2">
+      <div className="fixed bottom-16 right-3 sm:bottom-6 sm:right-6 z-40 flex items-center gap-2">
         {!isOpen && (
-          <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 bg-white/95 backdrop-blur-md rounded-full shadow-md border border-[#2D5A34]/20 text-xs font-medium text-[#1A3320] animate-bounce duration-1000">
+          <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 bg-white/95 backdrop-blur-md rounded-full shadow-md border border-[#2D5A34]/20 text-xs font-medium text-[#1A3320] animate-bounce duration-1000">
             <span className="w-2 h-2 rounded-full bg-[#3FB85B] animate-pulse" />
             <span>Tư vấn cây cảnh AI</span>
           </div>
@@ -158,22 +158,22 @@ export const AiChatWidget: React.FC = () => {
         <button
           onClick={toggleChat}
           aria-label={isOpen ? 'Đóng cửa sổ tư vấn AI' : 'Mở cuộc trò chuyện với AI 3L Garden'}
-          className={`relative group w-14 h-14 rounded-full flex items-center justify-center shadow-xl transition-all duration-300 cursor-pointer ${
+          className={`relative group w-11 h-11 sm:w-14 sm:h-14 rounded-full flex items-center justify-center shadow-lg sm:shadow-xl transition-all duration-300 cursor-pointer ${
             isOpen
               ? 'bg-[#1C3220] text-white rotate-90 scale-95 hover:bg-[#28482E]'
               : 'bg-gradient-to-tr from-[#172D1B] via-[#24472A] to-[#3B7244] text-white hover:scale-105 hover:shadow-2xl'
           }`}
         >
           {isOpen ? (
-            <X className="w-6 h-6" />
+            <X className="w-5 h-5 sm:w-6 sm:h-6" />
           ) : (
             <>
               <div className="relative">
-                <Sprout className="w-6 h-6 text-[#7BDE8F] group-hover:rotate-12 transition-transform duration-300" />
-                <Sparkles className="w-3.5 h-3.5 text-amber-300 absolute -top-1 -right-1 animate-pulse" />
+                <Sprout className="w-5 h-5 sm:w-6 sm:h-6 text-[#7BDE8F] group-hover:rotate-12 transition-transform duration-300" />
+                <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-300 absolute -top-1 -right-1 animate-pulse" />
               </div>
               {/* Online Pulse Dot */}
-              <span className="absolute top-0 right-0 w-3.5 h-3.5 bg-[#4ADE80] border-2 border-white rounded-full" />
+              <span className="absolute top-0 right-0 w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 bg-[#4ADE80] border-2 border-white rounded-full" />
             </>
           )}
         </button>
@@ -185,7 +185,7 @@ export const AiChatWidget: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-label="Cửa sổ trò chuyện với Trợ lý AI 3L Garden"
-          className="fixed bottom-24 right-4 sm:bottom-24 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[420px] max-h-[calc(100vh-7rem)] sm:max-h-[620px] h-[580px] bg-[#FDFEFC] rounded-2xl shadow-2xl border border-[#2B402E]/20 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-300"
+          className="fixed bottom-16 sm:bottom-24 right-2 sm:right-6 z-50 w-[calc(100vw-1rem)] sm:w-[420px] max-h-[calc(100vh-5rem)] sm:max-h-[620px] h-[540px] sm:h-[580px] bg-[#FDFEFC] rounded-2xl shadow-2xl border border-[#2B402E]/20 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-300"
         >
           {/* Header */}
           <div className="bg-[#172D1B] text-white px-4 py-3.5 flex items-center justify-between border-b border-[#2D5A34]/30 shrink-0">

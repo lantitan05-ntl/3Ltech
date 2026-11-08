@@ -12,7 +12,7 @@ export const HomeCareGuideSection: React.FC = () => {
             <span className="text-xs font-semibold tracking-wider text-[#3D6944] uppercase block mb-1">
               Kiến Thức Cây Cảnh Thực Chiến
             </span>
-            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#162719]">
+            <h2 className="text-lg sm:text-xl font-serif font-bold text-[#162719]">
               Sổ Tay Chăm Cây & Bác Sĩ Cây Cảnh
             </h2>
           </div>

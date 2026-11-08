@@ -37,7 +37,7 @@ export const HomeVoucherSection: React.FC = () => {
             <span className="text-xs font-semibold tracking-wider text-[#3D6944] uppercase block mb-1">
               Đặc Quyền Khách Hàng
             </span>
-            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#162719]">
+            <h2 className="text-lg sm:text-xl font-serif font-bold text-[#162719]">
               Kho Mã Giảm Giá & Miễn Phí Vận Chuyển
             </h2>
           </div>

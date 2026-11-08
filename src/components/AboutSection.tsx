@@ -10,10 +10,10 @@ export const AboutSection: React.FC = () => {
           <span className="text-xs font-semibold tracking-wider text-[#3D6944] uppercase block mb-2">
             Về Chúng Tôi · 3L Garden
           </span>
-          <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#162719] mb-4 [text-wrap:balance]">
+          <h2 className="text-lg sm:text-2xl font-serif font-bold text-[#162719] mb-3 [text-wrap:balance]">
             Khởi nguồn từ tình yêu tĩnh tại và nghệ thuật tạo tác thiên nhiên
           </h2>
-          <p className="text-xs sm:text-base text-[#526655] leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#526655] leading-relaxed">
             Đặt tại <strong>Số 11 đường số 10, Phường Lưu Kiếm, TP. Hải Phòng</strong>, 3L Garden là không gian vườn ươm chuyên biệt cho cây cảnh nội thất thuần khí hậu và các tác phẩm bonsai nghệ thuật tạo hình công phu.
           </p>
         </div>
@@ -25,7 +25,7 @@ export const AboutSection: React.FC = () => {
               <div className="w-12 h-12 rounded-xl bg-[#1C3220] text-white flex items-center justify-center font-serif text-xl font-bold mb-4 shadow-sm">
                 L
               </div>
-              <h3 className="text-base font-semibold text-[#182C1C] mb-2">LÀNH · Sức Sống Tự Nhiên</h3>
+              <h3 className="text-sm font-semibold text-[#182C1C] mb-2">LÀNH · Sức Sống Tự Nhiên</h3>
               <p className="text-xs text-[#526855] leading-relaxed">
                 Mỗi chậu cây đều thuần khí hậu nhiệt đới, dưỡng rễ tơ tự nhiên trong giá thể hữu cơ vi sinh không hóa chất, nhả oxy tươi làm lành không gian sống.
               </p>
@@ -40,7 +40,7 @@ export const AboutSection: React.FC = () => {
               <div className="w-12 h-12 rounded-xl bg-[#1C3220] text-white flex items-center justify-center font-serif text-xl font-bold mb-4 shadow-sm">
                 L
               </div>
-              <h3 className="text-base font-semibold text-[#182C1C] mb-2">LỘC · Vượng Khí Gia Trạch</h3>
+              <h3 className="text-sm font-semibold text-[#182C1C] mb-2">LỘC · Vượng Khí Gia Trạch</h3>
               <p className="text-xs text-[#526855] leading-relaxed">
                 Được tuyển chọn chuẩn mực theo ngũ hành tương sinh (Kim - Mộc - Thủy - Hỏa - Thổ), mang lại may mắn, tài lộc dồi dào và năng lượng tích cực cho gia chủ.
               </p>
@@ -55,7 +55,7 @@ export const AboutSection: React.FC = () => {
               <div className="w-12 h-12 rounded-xl bg-[#1C3220] text-white flex items-center justify-center font-serif text-xl font-bold mb-4 shadow-sm">
                 L
               </div>
-              <h3 className="text-base font-semibold text-[#182C1C] mb-2">LÂU · Bền Bỉ Trường Tồn</h3>
+              <h3 className="text-sm font-semibold text-[#182C1C] mb-2">LÂU · Bền Bỉ Trường Tồn</h3>
               <p className="text-xs text-[#526855] leading-relaxed">
                 Kết hợp chậu gốm sa sành thủ công Bát Tràng nung củi 1250°C có độ bền trên 20 năm, đi kèm chính sách hỗ trợ kỹ thuật và chăm sóc cây trọn đời.
               </p>
@@ -72,7 +72,7 @@ export const AboutSection: React.FC = () => {
             <span className="text-xs font-semibold tracking-wider text-[#73CE87] uppercase block">
               Không Gian Vườn Ươm Hải Phòng
             </span>
-            <h3 className="text-2xl sm:text-3xl font-serif font-bold text-white">
+            <h3 className="text-lg sm:text-xl font-serif font-bold text-white">
               Vườn cây dưỡng ẩm & tạo tác bonsai thủ công
             </h3>
             <p className="text-xs sm:text-sm text-[#D1E0D4] leading-relaxed">
@@ -93,19 +93,19 @@ export const AboutSection: React.FC = () => {
 
           <div className="lg:col-span-5 grid grid-cols-2 gap-4 text-center">
             <div className="p-4 rounded-xl bg-white/10 border border-white/10 backdrop-blur-xs">
-              <span className="text-3xl font-serif font-bold text-[#86DCA0] block font-mono">5.000m²</span>
+              <span className="text-xl sm:text-2xl font-serif font-bold text-[#86DCA0] block font-mono">5.000m²</span>
               <span className="text-xs text-white/80 mt-1 block">Diện tích vườn ươm</span>
             </div>
             <div className="p-4 rounded-xl bg-white/10 border border-white/10 backdrop-blur-xs">
-              <span className="text-3xl font-serif font-bold text-[#86DCA0] block font-mono">2.400+</span>
+              <span className="text-xl sm:text-2xl font-serif font-bold text-[#86DCA0] block font-mono">2.400+</span>
               <span className="text-xs text-white/80 mt-1 block">Gia chủ đồng hành</span>
             </div>
             <div className="p-4 rounded-xl bg-white/10 border border-white/10 backdrop-blur-xs">
-              <span className="text-3xl font-serif font-bold text-[#86DCA0] block font-mono">100%</span>
+              <span className="text-xl sm:text-2xl font-serif font-bold text-[#86DCA0] block font-mono">100%</span>
               <span className="text-xs text-white/80 mt-1 block">Cây thuần chậu khỏe</span>
             </div>
             <div className="p-4 rounded-xl bg-white/10 border border-white/10 backdrop-blur-xs">
-              <span className="text-3xl font-serif font-bold text-[#86DCA0] block font-mono">30 Ngày</span>
+              <span className="text-xl sm:text-2xl font-serif font-bold text-[#86DCA0] block font-mono">30 Ngày</span>
               <span className="text-xs text-white/80 mt-1 block">Bảo hành 1 đổi 1</span>
             </div>
           </div>

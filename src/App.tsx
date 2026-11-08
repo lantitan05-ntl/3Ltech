@@ -199,7 +199,7 @@ function ShopContent() {
   }, [products]);
 
   return (
-    <div className="min-h-screen bg-[#FBFBFA] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#FBFBFA] flex flex-col font-sans w-full max-w-full overflow-x-hidden">
       {/* Top Header Navigation (Cố định ở đầu trang với các mục điều hướng chuyển trang) */}
       <Header
         currentPage={currentPage}
@@ -234,7 +234,7 @@ function ShopContent() {
                     <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Bộ Sưu Tập Tiêu Biểu</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#142918]">
+                  <h2 className="text-lg sm:text-xl font-serif font-bold text-[#142918]">
                     Tác Phẩm Cây Cảnh & Bonsai Bán Chạy Nhất
                   </h2>
                 </div>
@@ -280,7 +280,7 @@ function ShopContent() {
                   <span className="text-xs font-semibold tracking-wider text-[#3D6944] uppercase block">
                     Cẩm Nang Dưỡng Cây
                   </span>
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#142817] leading-tight">
+                  <h2 className="text-lg sm:text-xl font-serif font-bold text-[#142817] leading-tight">
                     Nuôi cây không khó khi bạn hiểu nhịp thở của tự nhiên
                   </h2>
                   <p className="text-xs sm:text-sm text-[#546A57] leading-relaxed">
@@ -346,7 +346,7 @@ function ShopContent() {
                 <span className="text-xs font-semibold tracking-wider text-[#3D6944] uppercase block mb-1">
                   Đánh Giá Từ Khách Hàng
                 </span>
-                <h2 className="text-2xl font-serif font-bold text-[#162719]">
+                <h2 className="text-lg sm:text-xl font-serif font-bold text-[#162719]">
                   Cảm Nhận Từ Những Gia Chủ Yêu Thiên Nhiên
                 </h2>
               </div>
@@ -399,7 +399,7 @@ function ShopContent() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="bg-[#172D1B] text-white rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-md">
                 <div className="space-y-2 text-center lg:text-left">
-                  <h3 className="text-xl sm:text-2xl font-serif font-bold">
+                  <h3 className="text-base sm:text-lg font-serif font-bold">
                     Bạn chưa biết chọn loại cây nào hợp với không gian và bản mệnh?
                   </h3>
                   <p className="text-xs sm:text-sm text-[#D1E0D4] max-w-xl">
@@ -455,7 +455,7 @@ function ShopContent() {
                   <div className="text-xs font-semibold tracking-wider text-[#3D6944] uppercase mb-1">
                     Cửa Hàng 3L Garden · Tuyển Chọn Thuần Khí Hậu
                   </div>
-                  <h1 className="text-2xl sm:text-4xl font-serif font-bold text-[#142817]">
+                  <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">
                     Tất Cả Tác Phẩm Cây Cảnh & Bonsai
                   </h1>
                 </div>
@@ -531,7 +531,7 @@ function ShopContent() {
           {/* Quick CTA to explore catalog or visit showroom */}
           <section className="bg-[#F8F9F7] py-12 border-b border-[#2A3B2C]/10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-2xl mx-auto">
-              <h3 className="text-xl font-serif font-bold text-[#152B19] mb-2">
+              <h3 className="text-base sm:text-lg font-serif font-bold text-[#152B19] mb-2">
                 Bạn muốn ngắm nhìn các tác phẩm tại vườn?
               </h3>
               <p className="text-xs text-[#556D58] mb-6">
@@ -670,7 +670,7 @@ function ShopContent() {
                   <div className="text-xs font-semibold tracking-wider text-[#3D6944] uppercase mb-1">
                     Bộ Sưu Tập Của Bạn
                   </div>
-                  <h1 className="text-2xl sm:text-4xl font-serif font-bold text-[#142817]">
+                  <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">
                     Danh Sách Cây Cảnh Yêu Thích ({favoriteProducts.length})
                   </h1>
                 </div>

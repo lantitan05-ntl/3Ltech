@@ -125,7 +125,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
         </div>
 
         {/* Category Segmented Controls (Section 1.A: Functional buttons with click handlers) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none w-full max-w-full min-w-0">
           {categories.map((cat) => {
             const isActive = currentCategory === cat.id;
             return (

@@ -38,23 +38,23 @@ export const OrderLookupModal: React.FC = () => {
         className="relative bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-[#2B402E]/15 overflow-hidden my-auto max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-6 py-4 border-b border-[#2B402E]/10 bg-[#FBFBFA] flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <PackageCheck className="w-5 h-5 text-[#2C5E35]" />
-            <h2 className="text-base font-serif font-bold text-[#182C1C]">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#2B402E]/10 bg-[#FBFBFA] flex items-center justify-between">
+          <div className="flex items-center gap-2 min-w-0">
+            <PackageCheck className="w-5 h-5 text-[#2C5E35] shrink-0" />
+            <h2 className="text-sm sm:text-base font-serif font-bold text-[#182C1C] truncate">
               Tra Cứu Đơn Hàng Cây Cảnh
             </h2>
           </div>
           <button
             onClick={closeOrderLookup}
             aria-label="Đóng tra cứu"
-            className="p-1.5 rounded-lg text-[#526855] hover:text-[#182C1C] hover:bg-[#EEF1EB] transition-colors"
+            className="p-1.5 rounded-lg text-[#526855] hover:text-[#182C1C] hover:bg-[#EEF1EB] transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-5">
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4 sm:space-y-5">
           {/* Search Bar */}
           <form onSubmit={handleSearch} className="flex gap-2">
             <div className="relative flex-1">

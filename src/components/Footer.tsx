@@ -187,11 +187,11 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
 
         {/* Copyright Row */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-[#8EA091] gap-2">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-[#8EA091] gap-2 text-center sm:text-left">
           <div>
             © 2026 3L Garden. Bản quyền thuộc về Vườn Cây Cảnh Tinh Tế Hải Phòng.
           </div>
-          <div className="flex items-center gap-4 text-[11px]">
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-3 gap-y-1 text-[11px]">
             <span>Chính sách bảo mật</span>
             <span>·</span>
             <span>Điều khoản dịch vụ</span>

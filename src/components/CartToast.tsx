@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Check, ShoppingBag, X, ArrowRight, Sprout } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { formatVND } from '../utils/format';
+import { getSafeImageUrl, handleImageError } from '../utils/imageFallback';
 
 export const CartToast: React.FC = () => {
   const { toastNotification, dismissToast, openCart } = useCart();
@@ -79,9 +80,10 @@ export const CartToast: React.FC = () => {
           <div className="flex items-start gap-3">
             <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden bg-[#F2F1EC] shrink-0 border border-[#2B402E]/10">
               <img
-                src={product.image}
+                src={getSafeImageUrl(product.image)}
                 alt={product.name}
                 className="w-full h-full object-cover object-center"
+                onError={handleImageError}
               />
             </div>
 

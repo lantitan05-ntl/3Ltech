@@ -29,7 +29,7 @@ export const ContactSection: React.FC = () => {
           <span className="text-xs font-semibold tracking-wider text-[#3D6944] uppercase block mb-1">
             Kết Nối & Hỗ Trợ
           </span>
-          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#162719] mb-3">
+          <h2 className="text-lg sm:text-xl font-serif font-bold text-[#162719] mb-2">
             Liên Hệ 3L Garden
           </h2>
           <p className="text-xs sm:text-sm text-[#546857] leading-relaxed">

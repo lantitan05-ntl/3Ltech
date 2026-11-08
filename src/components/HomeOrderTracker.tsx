@@ -1,10 +1,15 @@
 import React, { useState } from 'react';
-import { Search, PackageCheck, Clock, MapPin, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
+import { Search, PackageCheck, Clock, MapPin, CheckCircle2, AlertCircle, ArrowRight, X, Printer, ShieldCheck } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { Order } from '../types';
 import { formatVND, formatDate } from '../utils/format';
+import { getSafeImageUrl, handleImageError } from '../utils/imageFallback';
 
-export const HomeOrderTracker: React.FC = () => {
+interface HomeOrderTrackerProps {
+  onClose?: () => void;
+}
+
+export const HomeOrderTracker: React.FC<HomeOrderTrackerProps> = ({ onClose }) => {
   const { orders, setCurrentOrder } = useCart();
   const [query, setQuery] = useState('');
   const [searched, setSearched] = useState(false);
@@ -95,19 +100,45 @@ export const HomeOrderTracker: React.FC = () => {
   const displayOrder = foundOrder;
 
   return (
-    <section id="tra-cuu" className="py-16 bg-white border-b border-[#2A3B2C]/10 scroll-mt-20">
+    <section id="tra-cuu" className="py-12 sm:py-16 bg-white border-b border-[#2A3B2C]/10 scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Top Header Row with Exit Button */}
+        <div className="flex items-center justify-between gap-4 pb-6 mb-8 border-b border-[#2B402E]/10">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold border border-emerald-300">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Chức Năng Quản Trị Viên (Admin Only)
+            </span>
+            <span className="text-xs text-[#526B56] hidden sm:inline">
+              Kiểm tra lộ trình, xuất bìa in biên nhận & điều phối đơn hàng
+            </span>
+          </div>
+
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Thoát tra cứu đơn"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#18361E] bg-[#EEF2EC] hover:bg-[#DEE6DC] border border-[#2B402E]/15 rounded-xl transition-all cursor-pointer shadow-2xs"
+              title="Thoát về trang chính"
+            >
+              <X className="w-4 h-4 text-[#2C5E35]" />
+              <span>Thoát Tra Cứu</span>
+            </button>
+          )}
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left: Search input & description */}
           <div className="lg:col-span-5">
             <span className="text-xs font-semibold tracking-wider text-[#3D6944] uppercase block mb-1">
-              Chức Năng Trực Tuyến
+              Bộ Phận Điều Phối Vận Đơn
             </span>
-            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#162719] mb-3">
-              Tra Cứu Lộ Trình Đơn Hàng Cây Cảnh
+            <h2 className="text-lg sm:text-xl font-serif font-bold text-[#162719] mb-2">
+              Tra Cứu Lộ Trình & In Biên Nhận
             </h2>
             <p className="text-xs sm:text-sm text-[#526655] leading-relaxed mb-6">
-              Theo dõi trực tiếp quá trình kỹ sư vườn ươm 3L Garden tuyển chọn cây, dưỡng ẩm bầu đất, bọc khung gỗ cố định và điều phối đội xe giao hoả tốc.
+              Tra cứu nhanh chóng tình trạng các đơn cây cảnh trong hệ thống, kiểm tra chi tiết người nhận, gói bảo hiểm rễ và mở bìa in biên nhận phục vụ giao hàng.
             </p>
 
             <form onSubmit={handleSearch} className="space-y-3">
@@ -140,7 +171,7 @@ export const HomeOrderTracker: React.FC = () => {
             </form>
 
             <div className="mt-4 text-[11px] text-[#697E6D]">
-              💡 <em>Đơn hàng của bạn sẽ được lưu tự động trên trình duyệt ngay khi bạn đặt mua tại website.</em>
+              💡 <em>Chức năng này lưu trữ toàn bộ các đơn hàng đã đặt để Quản trị viên theo dõi và in ấn biên lai.</em>
             </div>
           </div>
 
@@ -164,10 +195,19 @@ export const HomeOrderTracker: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setCurrentOrder(displayOrder)}
-                      className="text-xs text-[#2A5E33] hover:underline font-semibold flex items-center gap-0.5"
+                      className="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-[#18361E] bg-white border border-[#2B402E]/20 rounded-lg hover:bg-[#E8EFE9] transition-colors shadow-2xs cursor-pointer"
                     >
-                      <span>In biên nhận</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <Printer className="w-3.5 h-3.5 text-[#2C5E35]" />
+                      <span>In Bìa Biên Nhận</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFoundOrder(null)}
+                      className="p-1 rounded-lg text-[#5A735E] hover:text-[#182C1C] hover:bg-[#E4ECE5] transition-colors cursor-pointer"
+                      title="Đóng kết quả đơn hàng"
+                      aria-label="Đóng kết quả"
+                    >
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
@@ -221,10 +261,11 @@ export const HomeOrderTracker: React.FC = () => {
                       {displayOrder.items.map((item) => (
                         <div key={item.id} className="flex items-center gap-2.5">
                           <img
-                            src={item.product.image}
+                            src={getSafeImageUrl(item.product.image)}
                             alt={item.product.name}
                             className="w-10 h-10 rounded-lg object-cover border border-[#2B402E]/10 shrink-0"
                             referrerPolicy="no-referrer"
+                            onError={handleImageError}
                           />
                           <div className="min-w-0">
                             <span className="font-medium text-[#182C1C] truncate block">

@@ -20,13 +20,23 @@ Triết lý thương hiệu 3L:
 - Lâu: Bonsai tuyển chọn gốc già khỏe, sức sống dẻo dai, kết hợp chậu gốm sa sành Bát Tràng đun củi bền thế kỷ.
 
 Danh mục sản phẩm chính tại vườn:
-1. Tùng La Hán Dáng Trực (1.850.000₫) - Bonsai nghệ thuật 8 năm tuổi, hợp mệnh Thủy, Mộc. Ý nghĩa trường thọ, uy phong.
-2. Monstera Deliciosa Nam Mỹ Lá Xẻ (480.000₫) - Cây nội thất lọc bụi mịn PM2.5, hợp mệnh Mộc, Thổ, Hỏa.
-3. Bàng Singapore Thân Gỗ Dáng Thẳng (560.000₫) - Cây dáng kiến trúc Bắc Âu, tôn không gian phòng khách, lọc formaldehyde.
-4. Kim Ngân 5 Thân Bím Tóc (380.000₫) - Cây chiêu tài tấn bảo, ngũ hành tương sinh, hợp mọi mệnh đặc biệt là Mộc & Hỏa.
-5. Lưỡi Hổ Hoàng Kim (290.000₫) - Thuộc top cây nhả oxy ban đêm (CAM), trừ tà khí, chịu bóng râm và khô hạn cực tốt.
-6. Calathea Orbifolia Đuôi Công Táo (340.000₫) - Lá tròn vân bạc cẩm thạch sang trọng, hợp bàn làm việc và không gian mát mẻ.
-7. Chậu Gốm Sa Sành Men Mộc Bát Tràng (220.000₫) - Chế tác thủ công đun củi 1.250°C, giữ ẩm và rễ thoáng khí.
+1. Tùng La Hán Dáng Trực (3.850.000₫) - Bonsai nghệ thuật 6 năm tuổi, hợp mệnh Thủy, Mộc. Ý nghĩa trường thọ, uy phong.
+2. Bonsai Mai Chiếu Thủy Dáng Huyền (2.850.000₫) - Hoa trắng li ti thơm ngát quanh năm, tĩnh tâm an thần, biểu trưng cát tường.
+3. Bonsai Sanh Cổ Thụ Ôm Đá Dáng Làng (4.600.000₫) - Nghệ nhân 8 năm uốn rễ, rễ cuồn cuộn bám đá cổ, gia đạo hưng thịnh vững như núi.
+4. Cây Hạnh Phúc Đại Cát Bình An (1.150.000₫) - Tán lá răng cưa kép xanh mướt xếp tầng, biểu tượng gia đình ấm êm, sum vầy.
+5. Monstera Deliciosa Nam Mỹ Lá Xẻ (950.000₫) - Cây nội thất lọc bụi mịn PM2.5, hợp mệnh Mộc, Thổ, Hỏa.
+6. Đa Búp Đỏ Cẩm Thạch Ruby (890.000₫) - Lá bóng dày loang hồng ruby sang trọng quý phái, lọc độc tố không khí.
+7. Trầu Bà Thanh Xuân Xanadu Lá Xòe (790.000₫) - Tán lá xẻ thùy bồng bềnh tựa tay Phật che chở, tươi trẻ thanh xuân.
+8. Bàng Singapore Thân Gỗ Dáng Thẳng (1.350.000₫) - Dáng kiến trúc Bắc Âu, tôn không gian phòng khách, lọc formaldehyde.
+9. Kim Ngân 5 Thân Bím Tóc (680.000₫) - Chiêu tài tấn bảo, ngũ hành tương sinh, hợp mọi mệnh đặc biệt là Mộc & Hỏa.
+10. Lưỡi Hổ Hoàng Kim (450.000₫) - Top cây nhả oxy ban đêm (CAM), trừ tà khí, chịu bóng râm và khô hạn cực tốt.
+11. Cây Phú Quý Lá Đỏ May Mắn (340.000₫) - Sắc đỏ son rực rỡ đón vận may, chiêu tài lộc bàn làm việc và quầy thu ngân.
+12. Kim Tiền Mini Để Bàn (390.000₫) - Chịu máy lạnh số 1, giải tỏa căng thẳng mắt, đường thăng tiến vững chắc.
+13. Lan Ý Lọc Bức Xạ Máy In (420.000₫) - Hoa buồm trắng, NASA khuyên dùng lọc benzene và bụi mực in.
+14. Trầu Bà Đế Vương Đỏ (480.000₫) - Khẳng định uy quyền lãnh đạo, lá nhung đỏ tía hút từ tính màn hình.
+15. Chậu Thạch Bích & Sen Đá (290.000₫) - Siêu gọn gàng chống bức xạ máy tính cho dân văn phòng, IT.
+16. Cỏ Lan Chi Dây Nhện (260.000₫) - Máy lọc không khí sinh học, hấp thụ 95% khí độc CO trong phòng kín.
+17. Bộ Chậu Gốm Sa Sành Men Mộc Wabi-Sabi Bát Tràng (490.000₫) - Thủ công đun củi 1.250°C, giữ ẩm rễ thoáng khí.
 
 Chính sách & Khuyến mãi:
 - Mã giảm giá: "3LGARDEN" (giảm 10% toàn bộ đơn hàng), "FREESHIP" (miễn phí vận chuyển cho đơn từ 500.000₫), "VUONXANH10" (giảm 15% đơn hàng đầu tiên).

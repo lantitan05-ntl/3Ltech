@@ -4,6 +4,7 @@ import { PlantProduct } from '../types';
 import { useCart } from '../context/CartContext';
 import { useFavorites } from '../context/FavoritesContext';
 import { formatVND } from '../utils/format';
+import { getSafeImageUrl, handleImageError } from '../utils/imageFallback';
 
 interface ProductCardProps {
   product: PlantProduct;
@@ -36,11 +37,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onOpenDetails
       {/* Product Image Slot with 4:3 Aspect Ratio */}
       <div className="relative aspect-[4/3] bg-[#F2F1ED] overflow-hidden">
         <img
-          src={product.image}
+          src={getSafeImageUrl(product.image)}
           alt={product.name}
           className="w-full h-full object-cover object-center group-hover:scale-103 transition-transform duration-500 ease-out"
           loading="lazy"
           referrerPolicy="no-referrer"
+          onError={handleImageError}
         />
 
         {/* Quiet 1-Line Text Kicker at top left if present (No rounded pill badge) */}
@@ -97,7 +99,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onOpenDetails
             <span>{product.height}</span>
           </div>
 
-          <h3 className="text-base font-semibold text-[#182B1C] line-clamp-1 group-hover:text-[#2A5E33] transition-colors">
+          <h3 className="text-sm sm:text-base font-semibold text-[#182B1C] line-clamp-1 group-hover:text-[#2A5E33] transition-colors">
             {product.name}
           </h3>
 

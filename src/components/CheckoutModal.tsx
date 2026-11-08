@@ -105,25 +105,25 @@ export const CheckoutModal: React.FC = () => {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Checkout Header */}
-        <div className="px-6 py-4 border-b border-[#2B402E]/10 bg-[#FBFBFA] flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="px-3.5 sm:px-6 py-3.5 sm:py-4 border-b border-[#2B402E]/10 bg-[#FBFBFA] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => {
                 closeCheckout();
                 openCart();
               }}
-              className="p-1.5 rounded-lg text-[#526855] hover:text-[#182C1C] hover:bg-[#EEF1EB] transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-[#526855] hover:text-[#182C1C] hover:bg-[#EEF1EB] transition-colors cursor-pointer shrink-0"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
-            <div>
-              <h2 className="text-base sm:text-lg font-serif font-bold text-[#182C1C]">
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-lg font-serif font-bold text-[#182C1C] truncate">
                 Thanh Toán Đơn Hàng Cây Cảnh
               </h2>
-              <div className="text-xs text-[#526855] flex items-center gap-1.5">
-                <Lock className="w-3 h-3 text-[#33633A]" />
-                <span>Cổng thanh toán mã hóa bảo mật 256-bit SSL</span>
+              <div className="text-[11px] sm:text-xs text-[#526855] flex items-center gap-1.5 truncate">
+                <Lock className="w-3 h-3 text-[#33633A] shrink-0" />
+                <span className="truncate">Cổng thanh toán bảo mật 256-bit SSL</span>
               </div>
             </div>
           </div>

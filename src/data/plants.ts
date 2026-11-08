@@ -447,6 +447,224 @@ export const PLANT_PRODUCTS: PlantProduct[] = [
       proTip: 'Cắt các cây con mọc ở đầu cành cắm vào ly nước là bạn đã nhân giống được thêm một chậu cây mới cho đồng nghiệp.'
     },
     inStock: true
+  },
+  {
+    id: 'bonsai-mai-chieu-thuy-nghe-thuat',
+    name: 'Bonsai Mai Chiếu Thủy Hoa Trắng Thơm Ngát',
+    vietnameseName: 'Mai Chiếu Thủy Cổ Dáng Huyền',
+    scientificName: 'Wrightia religiosa',
+    category: 'bonsai',
+    categoryLabel: 'Bonsai Nghệ Thuật',
+    price: 2850000,
+    originalPrice: 3400000,
+    rating: 5.0,
+    reviewCount: 42,
+    image: '/src/assets/images/plant_water_jasmine_1794140395178.jpg',
+    badge: 'Hoa Nở Quanh Năm & Thơm Thanh Khiết',
+    shortDescription: 'Thân xù xì cổ kính uốn lượn mềm mại, hoa nhỏ màu trắng buông rủ thơm ngát dịu dàng, biểu tượng trường thọ và cát tường phong thủy.',
+    fullDescription: 'Mai Chiếu Thủy (Water Jasmine) được coi là linh hồn của nghệ thuật Bonsai Nam Bộ. Cây sở hữu những chùm hoa trắng li ti luôn hướng mặt xuống đất như biểu thị sự khiêm nhường, tỏa hương thơm ngát dễ chịu giúp xoa dịu tinh thần sau giờ làm việc. Thân cây gân guốc được chăm sóc uốn nắn qua 5 năm, kết hợp chậu gốm đất nung men mộc truyền thống.',
+    careLevel: 'Dễ chăm sóc',
+    lightRequirement: 'Ưa nắng trực tiếp',
+    watering: '1-2 ngày/lần ưa ẩm',
+    height: '38cm - 45cm',
+    potMaterial: 'Chậu gốm đất nung tròn men mộc cổ có đôn gỗ',
+    fengShuiElement: 'Thủy',
+    benefits: [
+      'Hương hoa tự nhiên thơm ngát dịu êm, giúp tĩnh tâm an thần',
+      'Ra hoa liên tục nhiều đợt quanh năm khi đủ ánh nắng',
+      'Biểu trưng cho sự trường thọ, bền vững và phong thủy trấn trạch bình an'
+    ],
+    careGuide: {
+      light: 'Thích tắm nắng sớm 3-4 tiếng mỗi ngày ngoài ban công hoặc sân thượng.',
+      water: 'Ưa ẩm, tưới đều đặn mỗi sáng sớm. Mùa hè có thể tưới thêm một lần chiều mát.',
+      soil: 'Đất phù sa trộn xỉ than tổ ong, trấu hun và akadama hạt trung.',
+      fertilizer: 'Bón phân hữu cơ Dynamic hoặc bánh dầu ủ men 1 tháng/lần để kích đợt hoa sai trĩu.',
+      proTip: 'Sau mỗi đợt hoa tàn, bấm tỉa nhẹ ngọn cành để kích thích chồi mới và hoa đợt kế tiếp.'
+    },
+    inStock: true,
+    potVariants: [
+      { id: 'pot-standard', name: 'Chậu Gốm Đất Nung Tròn Men Mộc (Tiêu chuẩn)', extraPrice: 0 },
+      { id: 'pot-premium-stand', name: 'Chậu Kèm Đôn Gỗ Hương Chạm Khắc', extraPrice: 250000 }
+    ]
+  },
+  {
+    id: 'cay-hanh-phuc-3-tang-phong-thuy',
+    name: 'Cây Hạnh Phúc Đại Cát Bình An',
+    vietnameseName: 'Cây Hạnh Phúc (Radermachera Sinica)',
+    scientificName: 'Radermachera sinica',
+    category: 'indoor',
+    categoryLabel: 'Cây Trong Nhà',
+    price: 1150000,
+    originalPrice: 1450000,
+    rating: 4.9,
+    reviewCount: 64,
+    image: '/src/assets/images/plant_fortune_tree_1794140394758.jpg',
+    badge: 'Gia Đạo Êm Ấm & Bình An',
+    shortDescription: 'Tán lá răng cưa kép xanh mướt óng ả xếp tầng um tùm, mang lại cảm giác bình yên, ấm cúng và gắn kết tình cảm các thành viên trong gia đình.',
+    fullDescription: 'Cây Hạnh Phúc mang vẻ đẹp thanh lịch với những phiến lá răng cưa xanh bóng mướt mọng nước tràn đầy năng lượng. Trong phong thủy nội thất, cây tượng trưng cho tình yêu thương, sự sum vầy, niềm vui và sự gắn bó khăng khít. Cây rất thích hợp đặt tại góc sofa phòng khách, hành lang hoặc ban công có rèm che.',
+    careLevel: 'Dễ chăm sóc',
+    lightRequirement: 'Ánh sáng khuếch tán',
+    watering: '2 lần/tuần',
+    height: '95cm - 115cm',
+    potMaterial: 'Chậu gốm sọc khía trắng ngà Bắc Âu có đĩa lót',
+    fengShuiElement: 'Mộc',
+    benefits: [
+      'Tạo sinh khí tươi mới dồi dào, xua tan căng thẳng mệt mỏi',
+      'Biểu tượng số một cho gia đạo thuận hòa, con cháu ấm no',
+      'Hút bụi mịn, tăng cường độ ẩm tự nhiên trong phòng khách'
+    ],
+    careGuide: {
+      light: 'Thích ánh sáng gián tiếp chan hòa gần cửa sổ hoặc giếng trời.',
+      water: 'Tưới ẩm khi lớp đất bề mặt se khô khoảng 2-3cm, trung bình 3-4 ngày/lần.',
+      soil: 'Hỗn hợp đất thịt màu mỡ trộn xơ dừa băm và trấu hun vi sinh.',
+      fertilizer: 'Bón phân hữu cơ vi sinh 2 tháng/lần quanh gốc.',
+      proTip: 'Lau nhẹ mặt lá bằng khăn ẩm mềm để cây luôn quang hợp tốt và giữ màu xanh bóng mỡ.'
+    },
+    inStock: true,
+    potVariants: [
+      { id: 'pot-standard', name: 'Chậu Gốm Khía Trắng Bắc Âu (Tiêu chuẩn)', extraPrice: 0 },
+      { id: 'pot-ceramic-saucer', name: 'Chậu Composite Cao Cấp Có Bánh Xe Di Chuyển', extraPrice: 220000 }
+    ]
+  },
+  {
+    id: 'da-bup-do-cam-thach-ruby',
+    name: 'Đa Búp Đỏ Cẩm Thạch Ruby Quý Phái',
+    vietnameseName: 'Đa Búp Đỏ Cẩm Thạch (Ficus Elastica Ruby)',
+    scientificName: 'Ficus elastica Ruby',
+    category: 'indoor',
+    categoryLabel: 'Cây Trong Nhà',
+    price: 890000,
+    originalPrice: 1100000,
+    rating: 4.9,
+    reviewCount: 58,
+    image: '/src/assets/images/plant_ficus_ruby_1794140413786.jpg',
+    badge: 'Màu Hồng Ngọc Cẩm Thạch Hiếm Gặp',
+    shortDescription: 'Phiến lá dày bóng loáng loang màu hồng ngọc, kem sữa và xanh lục thẫm, lọc sạch độc tố không khí và tôn vinh không gian sống hiện đại.',
+    fullDescription: 'Đa Búp Đỏ Ruby là một trong những kiệt tác cây trong nhà được săn đón nhiều nhất trên thế giới. Từng chiếc lá dày dặn leathery bóng mỡ có sự kết hợp màu sắc mê hoặc giữa sắc hồng ruby rực rỡ khi còn búp non rồi chuyển dần sang cẩm thạch kem xanh. Cây có khả năng hút khí độc formaldehyde và khói thuốc lá tuyệt hảo.',
+    careLevel: 'Dễ chăm sóc',
+    lightRequirement: 'Ánh sáng khuếch tán',
+    watering: '5-7 ngày/lần khi đất khô ráo',
+    height: '65cm - 75cm',
+    potMaterial: 'Chậu đá mài thô xám xi măng cao cấp kèm đĩa lót',
+    fengShuiElement: 'Hỏa',
+    benefits: [
+      'Màu sắc cẩm thạch hồng ruby độc đáo làm sáng bừng căn phòng',
+      'Hấp thụ độc tố từ sơn tường, thảm trải và khói bụi',
+      'Biểu tượng cho sự kiên cường, trường tồn và tài lộc rực rỡ'
+    ],
+    careGuide: {
+      light: 'Cần nhiều ánh sáng khuếch tán để giữ màu hồng cẩm thạch rực rỡ.',
+      water: 'Chỉ tưới khi thấy đất khô ráo hoàn toàn. Tránh tưới quá nhiều làm úng rễ.',
+      soil: 'Giá thể xốp tơi: mùn dừa, đá perlite và phân trùn quế.',
+      fertilizer: 'Dùng phân bón lá loãng phun nhẹ 1 lần/tháng vào mùa xuân và hạ.',
+      proTip: 'Lau sạch bụi định kỳ trên phiến lá để lá giữ được lớp biểu bì bóng bẩy hút mắt.'
+    },
+    inStock: true
+  },
+  {
+    id: 'trau-ba-thanh-xuan-selloum',
+    name: 'Trầu Bà Thanh Xuân Xanadu Lá Xòe',
+    vietnameseName: 'Trầu Bà Tay Phật (Thanh Xuân Chân Vịt)',
+    scientificName: 'Philodendron xanadu / bipinnatifidum',
+    category: 'indoor',
+    categoryLabel: 'Cây Trong Nhà',
+    price: 790000,
+    originalPrice: 980000,
+    rating: 5.0,
+    reviewCount: 83,
+    image: '/src/assets/images/plant_selloum_leaf_1794140411477.jpg',
+    badge: 'Lá Xòe Cánh Bướm Tươi Trẻ',
+    shortDescription: 'Tán lá xẻ thùy uốn lượn bồng bềnh tựa tay Phật che chở, giữ không gian luôn tươi mát, trẻ trung tràn đầy nhựa sống tuổi thanh xuân.',
+    fullDescription: 'Trầu Bà Thanh Xuân được xem như vị thần mang lại sức trẻ và thịnh vượng trường tồn cho gia chủ. Lá cây xẻ nhiều rãnh sâu lượn sóng mềm mại, tỏa đều như đài sen hay bàn tay Phật che chở gia đình khỏi tai ương. Cây tỏa ra mùi thơm dịu nhẹ thoang thoảng của thảo mộc tự nhiên.',
+    careLevel: 'Dễ chăm sóc',
+    lightRequirement: 'Ánh sáng khuếch tán',
+    watering: '3-4 ngày/lần',
+    height: '55cm - 68cm',
+    potMaterial: 'Chậu đất nung Terracotta cổ điển kèm đĩa hứng',
+    fengShuiElement: 'Thủy',
+    benefits: [
+      'Tạo vẻ đẹp nhiệt đới xanh mướt bất tận cho góc làm việc và nhà ở',
+      'Tăng sinh khí, duy trì sự tươi trẻ và năng lượng sáng tạo tích cực',
+      'Bền bỉ dẻo dai, ít sâu bệnh, chịu bóng râm mát mẻ'
+    ],
+    careGuide: {
+      light: 'Thích bóng râm mát mẻ hoặc ánh sáng dịu qua cửa kính.',
+      water: 'Giữ ẩm đều cho đất trồng, tưới quanh thành chậu 3-4 ngày/lần.',
+      soil: 'Đất mùn tơi xốp trộn trấu hun và perlite giữ ẩm thoát nước tốt.',
+      fertilizer: 'Bón phân hữu cơ vi sinh 1 tháng/lần.',
+      proTip: 'Có thể phun sương làm mát tán lá vào những ngày hè oi bức.'
+    },
+    inStock: true
+  },
+  {
+    id: 'cay-phu-quy-la-do-tai-loc',
+    name: 'Cây Phú Quý Lá Đỏ Đón Vận May',
+    vietnameseName: 'Cây Phú Quý (Aglaonema Red Valentine)',
+    scientificName: "Aglaonema 'Red Valentine'",
+    category: 'desktop',
+    categoryLabel: 'Cây Để Bàn',
+    price: 340000,
+    originalPrice: 420000,
+    rating: 4.8,
+    reviewCount: 91,
+    image: '/src/assets/images/plant_aglaonema_red_1794140429220.jpg',
+    badge: 'Đỏ May Mắn Chiêu Tài Lộc',
+    shortDescription: 'Sắc đỏ son rực rỡ nổi bật trên nền xanh thẫm, mang lại nguồn năng lượng may mắn, giàu sang phú quý cho bàn làm việc và quầy thu ngân.',
+    fullDescription: 'Phú Quý đúng như tên gọi của mình, là biểu tượng của tiền tài danh vọng và cuộc sống no đủ. Những chiếc lá đỏ rực viền xanh đậm đà tạo điểm nhấn phong thủy rực rỡ trên bàn phím máy tính hoặc bàn tiếp khách. Cây quang hợp lọc không khí tốt, giúp tinh thần luôn hứng khởi, kích thích ý tưởng kinh doanh sinh lời.',
+    careLevel: 'Dễ chăm sóc',
+    lightRequirement: 'Ánh sáng khuếch tán',
+    watering: '5-7 ngày/lần',
+    height: '26cm - 34cm',
+    potMaterial: 'Chậu sứ trắng bóng men ngọc Bát Tràng có đĩa lót',
+    fengShuiElement: 'Hỏa',
+    benefits: [
+      'Sắc đỏ phong thủy kích hoạt cung tài lộc và vận may sự nghiệp',
+      'Thích nghi hoàn hảo môi trường máy lạnh điều hòa văn phòng',
+      'Quà tặng khai trương, thăng chức hoặc sinh nhật đồng nghiệp tinh tế'
+    ],
+    careGuide: {
+      light: 'Sống khỏe dưới ánh đèn huỳnh quang hoặc ánh sáng nhẹ phòng làm việc.',
+      water: 'Tưới vừa phải khi đất khô se bề mặt, khoảng 5-7 ngày/lần.',
+      soil: 'Hỗn hợp xơ dừa đã xả chát, trấu hun và cát hạt to.',
+      fertilizer: 'Bón phân tan chậm 3 tháng/lần.',
+      proTip: 'Không tưới đẫm ngập rễ vì củ phú quý rất nhạy cảm với nước đọng lâu ngày.'
+    },
+    inStock: true
+  },
+  {
+    id: 'bonsai-sanh-co-thu-dang-lang',
+    name: 'Bonsai Sanh Cổ Thụ Ôm Đá Dáng Làng',
+    vietnameseName: 'Cây Sanh Cổ Thụ Quấn Đá',
+    scientificName: 'Ficus microcarpa / benjamina',
+    category: 'bonsai',
+    categoryLabel: 'Bonsai Nghệ Thuật',
+    price: 4600000,
+    originalPrice: 5500000,
+    rating: 5.0,
+    reviewCount: 29,
+    image: '/src/assets/images/plant_sanh_bonsai_1794140429429.jpg',
+    badge: 'Tuyệt Tác Nghệ Nhân 8 Năm Uốn Rễ',
+    shortDescription: 'Bộ rễ cổ thụ cuồn cuộn ôm chặt khối đá tự nhiên, tán lá xanh mướt tầng mây vững chãi, biểu tượng gia tộc hưng thịnh vững bền tựa núi.',
+    fullDescription: 'Cây Sanh Dáng Làng Ôm Đá là tác phẩm tâm đắc bậc nhất tại vườn 3L Garden. Được nghệ nhân uốn nắn và nuôi rễ xuyên suốt 8 năm ròng, rễ cây buông rủ bện chặt vào đá tai mèo cổ thạch, tượng trưng cho nền móng vững chắc không thể lay chuyển của gia đình hay sự nghiệp doanh nghiệp. Tán cây phân tầng chuẩn mực theo nghệ thuật bonsai truyền thống.',
+    careLevel: 'Dễ chăm sóc',
+    lightRequirement: 'Ưa nắng trực tiếp',
+    watering: '1-2 ngày/lần',
+    height: '42cm - 52cm',
+    potMaterial: 'Khay gốm sứ men lam vẽ cổ tích Bát Tràng',
+    fengShuiElement: 'Mộc',
+    benefits: [
+      'Vượng khí gia viên hùng hậu, trấn trạch hóa giải sát khí',
+      'Sức sống trường sinh bất tử qua hàng chục năm',
+      'Khẳng định gu thẩm mỹ đỉnh cao và vị thế của gia chủ'
+    ],
+    careGuide: {
+      light: 'Thích nhiều nắng và gió tự nhiên, đặt ở sân vườn, sảnh lớn hoặc ban công đón sáng.',
+      water: 'Tưới đẫm rễ và phun sương lá mỗi ngày 1 lần vào buổi sáng sớm.',
+      soil: 'Đất phù sa màu mỡ trộn xơ dừa và phân hữu cơ hoai mục.',
+      fertilizer: 'Bón NPK cân đối hoặc phân trùn quế định kỳ 2 tháng/lần.',
+      proTip: 'Dùng kéo chuyên dụng bấm tỉa lá già và cành dăm vượt để giữ phom dáng tán mây hoàn hảo.'
+    },
+    inStock: true
   }
 ];
 
