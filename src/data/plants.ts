@@ -259,6 +259,194 @@ export const PLANT_PRODUCTS: PlantProduct[] = [
       proTip: 'Lót một lớp đất nung akadama hoặc đất sét nung phía đáy trước khi đổ đất.'
     },
     inStock: true
+  },
+  {
+    id: 'kim-tien-de-ban-van-phong',
+    name: 'Kim Tiền Mini Để Bàn Phát Tài',
+    vietnameseName: 'Cây Kim Tiền (Kim Phát Tài Văn Phòng)',
+    scientificName: 'Zamioculcas zamiifolia',
+    category: 'desktop',
+    categoryLabel: 'Cây Để Bàn',
+    price: 390000,
+    originalPrice: 480000,
+    rating: 5.0,
+    reviewCount: 86,
+    image: '/src/assets/images/plant_office_zz_1794107120209.jpg',
+    badge: 'Chịu Máy Lạnh Số 1',
+    shortDescription: 'Thân cành vươn thẳng mập mạp, phiến lá xanh mỡ màng sáng bóng, chịu điều hòa cực tốt và giúp giải tỏa căng thẳng mắt cho dân văn phòng.',
+    fullDescription: 'Kim Tiền (ZZ Plant) là loại cây văn phòng hoàn hảo nhất nhờ khả năng chịu đựng phòng máy lạnh khép kín và ánh sáng đèn LED. Cây tích trữ nước trong củ rễ nên dù bạn bận rộn cả tuần không tưới, cây vẫn luôn mướt xanh. Trong phong thủy công sở, Kim Tiền tượng trưng cho đường thăng tiến rộng mở, thu hút vận may và tài lộc.',
+    careLevel: 'Dễ chăm sóc',
+    lightRequirement: 'Ánh sáng khuếch tán',
+    watering: '7-10 ngày/lần khi đất khô ráo',
+    height: '28cm - 36cm',
+    potMaterial: 'Chậu gốm sa sành xám mộc nung củi Bát Tràng',
+    fengShuiElement: 'Mộc',
+    benefits: [
+      'Thích nghi hoàn hảo môi trường máy lạnh điều hòa 18-24°C',
+      'Hấp thụ bớt sóng bức xạ điện tử từ laptop và màn hình máy tính',
+      'Chiêu tài vượng lộc, hỗ trợ sự nghiệp hanh thông vững chắc',
+      'Lá xanh bóng loáng làm dịu mắt sau nhiều giờ nhìn màn hình'
+    ],
+    careGuide: {
+      light: 'Sống tốt dưới ánh đèn huỳnh quang hoặc đèn LED bàn làm việc. Tránh nắng gắt chiếu thẳng.',
+      water: 'Tưới vừa phải 7-10 ngày một lần. Thà để cây hơi khô ráo còn hơn tưới quá nhiều.',
+      soil: 'Giá thể xơ dừa vi sinh, tro trấu và đá perlite thoát nước tuyệt đối.',
+      fertilizer: 'Bón vài viên phân tan chậm gốc 3 tháng/lần.',
+      proTip: 'Lau nhẹ bụi trên phiến lá bằng khăn giấy ẩm để lá luôn xanh mọng phản chiếu ánh sáng văn phòng.'
+    },
+    inStock: true,
+    potVariants: [
+      { id: 'pot-standard', name: 'Chậu Gốm Xám Mộc Bát Tràng (Tiêu chuẩn)', extraPrice: 0 },
+      { id: 'pot-ceramic-gold', name: 'Chậu Gốm Sa Sành Men Rạn Kèm Đĩa Lót', extraPrice: 60000 }
+    ]
+  },
+  {
+    id: 'lan-y-loc-khong-khi-van-phong',
+    name: 'Lan Ý Lọc Bức Xạ & Khí Độc Mực In',
+    vietnameseName: 'Cây Lan Ý (Bạch Môn / Huệ Hòa Bình)',
+    scientificName: 'Spathiphyllum wallisii',
+    category: 'desktop',
+    categoryLabel: 'Cây Để Bàn',
+    price: 420000,
+    originalPrice: 520000,
+    rating: 4.9,
+    reviewCount: 67,
+    image: '/src/assets/images/plant_office_peacelily_1794107134540.jpg',
+    badge: 'Lọc Bụi Mực & NASA Khuyên Dùng',
+    shortDescription: 'Hoa cánh buồm trắng tinh khiết, lọc sạch khí độc phát tán từ máy in, máy photocopy và sóng máy tính, tăng độ ẩm chống khô da.',
+    fullDescription: 'Được cơ quan NASA xếp vào nhóm đầu các loài cây thanh lọc không khí trong nhà, Lan Ý có khả năng hấp thụ độc tố benzen, formaldehyde, trichloroethylene và các hợp chất hữu cơ bay hơi từ mực in văn phòng. Hoa trắng thanh nhã nở bền 1-2 tháng, mang lại cảm giác an yên, hòa thuận giữa các đồng nghiệp.',
+    careLevel: 'Dễ chăm sóc',
+    lightRequirement: 'Ưa bóng râm',
+    watering: '3-4 ngày/lần',
+    height: '32cm - 40cm',
+    potMaterial: 'Chậu gốm men rạn trắng ngà có đĩa hứng nước',
+    fengShuiElement: 'Kim',
+    benefits: [
+      'Phân giải các hợp chất xylene, toluene độc hại phát ra từ máy in và máy photocopy',
+      'Tăng độ ẩm tự nhiên 5% trong phòng điều hòa giúp da và mắt không bị khô',
+      'Hấp thụ sóng bức xạ Wi-Fi và thiết bị văn phòng',
+      'Biểu tượng của hòa bình, tinh thần sáng suốt và giải quyết công việc trôi chảy'
+    ],
+    careGuide: {
+      light: 'Thích bóng râm mát, đặt trên bàn làm việc hoặc góc phòng có ánh sáng khuếch tán.',
+      water: 'Tưới khi thấy đất mặt se ráo. Khi cây thiếu nước lá sẽ hơi rủ nhẹ, tưới nước vào lá sẽ tươi tỉnh lại ngay sau 30 phút.',
+      soil: 'Đất tơi xốp giàu mùn và chất hữu cơ thoát nước tốt.',
+      fertilizer: 'Tưới nước pha loãng B1 hoặc phân vi lượng 1 tháng/lần để kích hoa trắng nở to.',
+      proTip: 'Cắt bỏ cuống hoa khi hoa tàn ngả xanh để cây tiếp tục dồn sức nuôi đợt hoa mới.'
+    },
+    inStock: true,
+    potVariants: [
+      { id: 'pot-standard', name: 'Chậu Gốm Men Rạn Trắng Kèm Đĩa Lót', extraPrice: 0 },
+      { id: 'pot-ceramic-saucer', name: 'Chậu Men Cổ Sa Sành Nung Mộc', extraPrice: 70000 }
+    ]
+  },
+  {
+    id: 'trau-ba-de-vuong-do-van-phong',
+    name: 'Trầu Bà Đế Vương Đỏ Uy Quyền',
+    vietnameseName: 'Đế Vương Đỏ (Trầu Bà Cung Đình)',
+    scientificName: "Philodendron 'Imperial Red'",
+    category: 'desktop',
+    categoryLabel: 'Cây Để Bàn',
+    price: 480000,
+    originalPrice: 590000,
+    rating: 4.9,
+    reviewCount: 53,
+    image: '/src/assets/images/plant_office_imperial_red_1794107148898.jpg',
+    badge: 'Khẳng Định Vị Thế Quản Lý',
+    shortDescription: 'Lá non màu đỏ tía óng ả chuyển dần sang xanh thẫm quyền lực, hấp thụ từ tính màn hình, biểu tượng cho thăng tiến lãnh đạo.',
+    fullDescription: 'Trầu Bà Đế Vương Đỏ mang phong thái uy nghiêm, đĩnh đạc của bậc thủ lĩnh. Những chiếc lá dày dặn hình tim màu đỏ thẫm óng ánh tựa nhung lụa tạo điểm nhấn sang trọng cho bàn làm việc trưởng phòng, giám đốc hoặc quản lý dự án. Cây có sức sống dẻo dai, chống chịu khói bụi và môi trường khép kín tuyệt vời.',
+    careLevel: 'Dễ chăm sóc',
+    lightRequirement: 'Ánh sáng khuếch tán',
+    watering: '1 lần/tuần',
+    height: '30cm - 38cm',
+    potMaterial: 'Chậu đất nung men mộc Terracotta tối giản',
+    fengShuiElement: 'Hỏa',
+    benefits: [
+      'Gia tăng uy quyền, sự quyết đoán và năng lượng lãnh đạo',
+      'Hấp thụ bức xạ sóng điện từ và khí độc thải ra từ thảm trải sàn',
+      'Lá to bản dày dặn giữ ẩm và làm mát bầu không khí',
+      'Rất hợp người mệnh Hỏa và mệnh Thổ mong muốn bứt phá sự nghiệp'
+    ],
+    careGuide: {
+      light: 'Thích ánh sáng đèn văn phòng hoặc ánh sáng tán xạ qua kính cửa sổ.',
+      water: 'Tưới 1 lần mỗi tuần khi đất khô. Tránh tưới đẫm nước ngập củ rễ.',
+      soil: 'Giá thể xơ dừa, perlite, vỏ thông vụn giúp rễ thở thoáng.',
+      fertilizer: 'Bón phân hữu cơ viên nén chậm tan định kỳ 2 tháng/lần.',
+      proTip: 'Lau nhẹ mặt lá bằng khăn mềm thấm nước để lá luôn bóng bẩy phản chiếu ánh đèn.'
+    },
+    inStock: true
+  },
+  {
+    id: 'sen-da-thach-bich-hut-buc-xa',
+    name: 'Chậu Thạch Bích & Sen Đá Chống Bức Xạ',
+    vietnameseName: 'Cây Thạch Bích Mini (Ngọc Bích Hút Bức Xạ)',
+    scientificName: 'Crassula ovata & Echeveria Desk Planter',
+    category: 'desktop',
+    categoryLabel: 'Cây Để Bàn',
+    price: 290000,
+    originalPrice: 360000,
+    rating: 5.0,
+    reviewCount: 128,
+    image: '/src/assets/images/plant_office_jade_succulent_1794107162908.jpg',
+    badge: 'Chuyên Chống Bức Xạ Máy Tính',
+    shortDescription: 'Kích thước siêu nhỏ gọn đặt sát bàn phím máy tính, lá mọng nước dày dặn hấp thụ tia bức xạ có hại, 2 tuần mới cần tưới 1 lần.',
+    fullDescription: 'Tiểu cảnh Thạch Bích (Ngọc Bích) kết hợp Sen Đá được thiết kế chuyên biệt cho bàn làm việc dân IT, kế toán, văn phòng thường xuyên ngồi trước màn hình máy tính 8-10 tiếng mỗi ngày. Các phiến lá mọng nước xanh ngọc có cơ chế quang hợp hấp thụ tia tử ngoại và bức xạ điện tử, giảm mỏi mắt tức thì.',
+    careLevel: 'Dễ chăm sóc',
+    lightRequirement: 'Ánh sáng khuếch tán',
+    watering: '10-14 ngày/lần (cực kỳ ít nước)',
+    height: '18cm - 24cm (Siêu gọn gàng)',
+    potMaterial: 'Chậu gốm hoa lam vẽ tay Bát Tràng cao cấp',
+    fengShuiElement: 'Mộc',
+    benefits: [
+      'Lá dày mọng nước chuyên hấp thụ tia bức xạ điện tử từ màn hình vi tính và điện thoại',
+      'Kích thước cực kỳ nhỏ gọn, không chiếm diện tích bàn làm việc',
+      'Độ bền cao, dù bận rộn quên tưới 2 tuần cây vẫn xanh tươi',
+      'Tượng trưng cho sự tích lũy của cải, thăng tiến thuận lợi và gắn kết đồng đội'
+    ],
+    careGuide: {
+      light: 'Thích ánh sáng sáng sủa, để cạnh màn hình máy tính gần nguồn sáng phòng.',
+      water: 'Chỉ tưới rất ít quanh gốc khi đất khô cong (khoảng 10-14 ngày/lần). Không tưới đọng lên ngọn sen đá.',
+      soil: 'Hỗn hợp xỉ than, đá perlite, trấu hun tơi xốp thoát nước chớp nhoáng.',
+      fertilizer: 'Hầu như không cần phân bón, 6 tháng rắc vài hạt phân tan chậm.',
+      proTip: 'Nếu cuối tuần nghỉ làm, có thể mang chậu ra gần cửa sổ hứng chút nắng sớm thứ Hai cây sẽ càng căng mọng.'
+    },
+    inStock: true
+  },
+  {
+    id: 'co-lan-chi-day-nhen-van-phong',
+    name: 'Cỏ Lan Chi Dây Nhện Hút Khí Độc',
+    vietnameseName: 'Cỏ Lan Chi (Cây Dây Nhện / Mẫu Tử)',
+    scientificName: 'Chlorophytum comosum',
+    category: 'desktop',
+    categoryLabel: 'Cây Để Bàn',
+    price: 260000,
+    originalPrice: 320000,
+    rating: 4.8,
+    reviewCount: 49,
+    image: '/src/assets/images/plant_office_spider_plant_1794107178461.jpg',
+    badge: 'Máy Lọc Khí Tự Nhiên',
+    shortDescription: 'Tán lá thuôn dài sọc trắng xanh mềm mại rủ nhẹ, quang hợp hấp thụ 95% lượng khí CO và Formaldehyde trong văn phòng kín.',
+    fullDescription: 'Cỏ Lan Chi (Spider Plant) được ví như chiếc máy lọc không khí sinh học mini của bàn làm việc. Với những dải lá thanh mảnh điểm sọc kem trang nhã rủ mềm xung quanh thành chậu, cây tạo cảm giác thư giãn nhẹ nhàng, giải tỏa áp lực deadline. Cây còn mọc các nhánh cây con vươn ra ngoài tượng trưng cho sự sinh sôi nảy nở.',
+    careLevel: 'Dễ chăm sóc',
+    lightRequirement: 'Ánh sáng khuếch tán',
+    watering: '4-5 ngày/lần',
+    height: '25cm - 32cm',
+    potMaterial: 'Chậu gốm sa sành dáng tròn mộc Bát Tràng',
+    fengShuiElement: 'Kim',
+    benefits: [
+      'Loại bỏ đến 95% khí CO và khí độc tích tụ trong phòng kín điều hòa',
+      'An toàn tuyệt đối, điều hòa tâm trạng và giảm stress căng thẳng',
+      'Dễ trồng, nhanh ra nhánh con mang ý nghĩa may mắn tài lộc con đàn cháu đống',
+      'Chi phí hợp lý, độ bền cao phù hợp cho mọi góc làm việc'
+    ],
+    careGuide: {
+      light: 'Ánh sáng tán xạ nhẹ nhàng hoặc ánh đèn huỳnh quang văn phòng.',
+      water: 'Tưới giữ ẩm đều 4-5 ngày/lần. Tránh để chậu bị khô hạn lâu ngày.',
+      soil: 'Đất tơi xốp trộn mùn dừa và trùn quế dinh dưỡng nhẹ.',
+      fertilizer: 'Bón phân loãng 1 tháng/lần vào mùa sinh trưởng.',
+      proTip: 'Cắt các cây con mọc ở đầu cành cắm vào ly nước là bạn đã nhân giống được thêm một chậu cây mới cho đồng nghiệp.'
+    },
+    inStock: true
   }
 ];
 

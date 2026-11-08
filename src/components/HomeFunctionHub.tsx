@@ -83,7 +83,7 @@ export const HomeFunctionHub: React.FC<HomeFunctionHubProps> = ({ onNavigate }) 
     { id: 'bonsai', label: 'Bonsai Nghệ Thuật', desc: 'Dáng thế wabi-sabi' },
     { id: 'indoor', label: 'Cây Lọc Không Khí', desc: 'Thanh lọc phòng khách' },
     { id: 'fengshui', label: 'Cây Phong Thủy', desc: 'Chiêu tài hút lộc' },
-    { id: 'desktop', label: 'Cây Để Bàn Mini', desc: 'Gọn gàng bàn làm việc' },
+    { id: 'desktop', label: 'Cây Để Bàn Văn Phòng', desc: 'Chống bức xạ, chịu máy lạnh' },
     { id: 'planters', label: 'Chậu Gốm Sa Sành', desc: 'Gốm thủ công Bát Tràng' }
   ];
 

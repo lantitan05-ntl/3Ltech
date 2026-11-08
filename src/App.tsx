@@ -7,6 +7,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { CartProvider, useCart } from './context/CartContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AiChatProvider, useAiChat } from './context/AiChatContext';
+import { FavoritesProvider, useFavorites } from './context/FavoritesContext';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { HomeFunctionHub } from './components/HomeFunctionHub';
@@ -25,6 +26,7 @@ import { AuthModal } from './components/AuthModal';
 import { ProductModal } from './components/ProductModal';
 import { CartDrawer } from './components/CartDrawer';
 import { CartToast } from './components/CartToast';
+import { FavoritesToast } from './components/FavoritesToast';
 import { CheckoutModal } from './components/CheckoutModal';
 import { OrderSuccessModal } from './components/OrderSuccessModal';
 import { OrderLookupModal } from './components/OrderLookupModal';
@@ -33,17 +35,18 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { Footer } from './components/Footer';
 import { FadeIn } from './components/FadeIn';
 import { PLANT_PRODUCTS } from './data/plants';
-import { PlantCategory, PageId } from './types';
-import { Sprout, Sparkles, Quote, PhoneCall, ArrowRight, BookOpen, Compass, ShieldCheck } from 'lucide-react';
+import { PlantCategory, PageId, PlantProduct } from './types';
+import { Sprout, Sparkles, Quote, PhoneCall, ArrowRight, BookOpen, Compass, ShieldCheck, Heart } from 'lucide-react';
 
 function ShopContent() {
   const { selectedProduct, setSelectedProduct, openCareGuide } = useCart();
   const { openChat } = useAiChat();
+  const { favoriteProducts } = useFavorites();
 
   // Active page state with URL hash synchronization
   const [currentPage, setCurrentPage] = useState<PageId>(() => {
     const rawHash = window.location.hash.replace('#', '');
-    const validPages: PageId[] = ['home', 'products', 'about', 'guide', 'tracking', 'vouchers', 'contact', 'admin'];
+    const validPages: PageId[] = ['home', 'products', 'about', 'guide', 'tracking', 'vouchers', 'contact', 'admin', 'favorites'];
     if (validPages.includes(rawHash as PageId)) {
       return rawHash as PageId;
     }
@@ -54,6 +57,7 @@ function ShopContent() {
     if (rawHash === 'uu-dai') return 'vouchers';
     if (rawHash === 'lien-he') return 'contact';
     if (rawHash === 'quan-tri' || rawHash === 'admin') return 'admin';
+    if (rawHash === 'yeu-thich' || rawHash === 'favorites') return 'favorites';
     return 'home';
   });
 
@@ -63,11 +67,43 @@ function ShopContent() {
   const [selectedFengShui, setSelectedFengShui] = useState('all');
   const [sortBy, setSortBy] = useState('featured');
 
+  // Persistent Custom Products state managed by Admin (CRUD)
+  const [products, setProducts] = useState<PlantProduct[]>(() => {
+    try {
+      const saved = localStorage.getItem('3l_garden_custom_products');
+      if (saved) {
+        const parsed: PlantProduct[] = JSON.parse(saved);
+        const existingIds = new Set(parsed.map((p) => p.id));
+        const missingDefaults = PLANT_PRODUCTS.filter((p) => !existingIds.has(p.id));
+        if (missingDefaults.length > 0) {
+          const merged = [...parsed, ...missingDefaults];
+          try {
+            localStorage.setItem('3l_garden_custom_products', JSON.stringify(merged));
+          } catch {}
+          return merged;
+        }
+        return parsed;
+      }
+      return PLANT_PRODUCTS;
+    } catch {
+      return PLANT_PRODUCTS;
+    }
+  });
+
+  const handleUpdateProducts = (updated: PlantProduct[]) => {
+    setProducts(updated);
+    try {
+      localStorage.setItem('3l_garden_custom_products', JSON.stringify(updated));
+    } catch (e) {
+      console.error('Failed to save products:', e);
+    }
+  };
+
   // Handle browser Back / Forward buttons & URL hash changes
   useEffect(() => {
     const handleHashChange = () => {
       const rawHash = window.location.hash.replace('#', '');
-      const validPages: PageId[] = ['home', 'products', 'about', 'guide', 'tracking', 'vouchers', 'contact', 'admin'];
+      const validPages: PageId[] = ['home', 'products', 'about', 'guide', 'tracking', 'vouchers', 'contact', 'admin', 'favorites'];
       if (validPages.includes(rawHash as PageId)) {
         setCurrentPage(rawHash as PageId);
         window.scrollTo({ top: 0, behavior: 'instant' });
@@ -91,6 +127,9 @@ function ShopContent() {
         window.scrollTo({ top: 0, behavior: 'instant' });
       } else if (rawHash === 'quan-tri' || rawHash === 'admin') {
         setCurrentPage('admin');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      } else if (rawHash === 'yeu-thich' || rawHash === 'favorites') {
+        setCurrentPage('favorites');
         window.scrollTo({ top: 0, behavior: 'instant' });
       } else if (!rawHash) {
         setCurrentPage('home');
@@ -121,7 +160,7 @@ function ShopContent() {
 
   // Filtered & Sorted Plants for Product Catalog
   const filteredProducts = useMemo(() => {
-    return PLANT_PRODUCTS.filter((product) => {
+    return products.filter((product) => {
       if (currentCategory !== 'all' && product.category !== currentCategory) {
         return false;
       }
@@ -140,7 +179,7 @@ function ShopContent() {
         const matchName = product.name.toLowerCase().includes(query);
         const matchVietName = product.vietnameseName.toLowerCase().includes(query);
         const matchCategory = product.categoryLabel.toLowerCase().includes(query);
-        const matchBenefit = product.benefits.some((b) => b.toLowerCase().includes(query));
+        const matchBenefit = product.benefits.some((b: string) => b.toLowerCase().includes(query));
         if (!matchName && !matchVietName && !matchCategory && !matchBenefit) {
           return false;
         }
@@ -152,12 +191,12 @@ function ShopContent() {
       if (sortBy === 'rating') return b.rating - a.rating;
       return 0;
     });
-  }, [currentCategory, selectedLight, selectedFengShui, searchQuery, sortBy]);
+  }, [products, currentCategory, selectedLight, selectedFengShui, searchQuery, sortBy]);
 
   // Featured 6 plants displayed on Homepage
   const featuredHomepagePlants = useMemo(() => {
-    return PLANT_PRODUCTS.slice(0, 6);
-  }, []);
+    return products.slice(0, 6);
+  }, [products]);
 
   return (
     <div className="min-h-screen bg-[#FBFBFA] flex flex-col font-sans">
@@ -203,7 +242,7 @@ function ShopContent() {
                   onClick={() => navigateTo('products')}
                   className="inline-flex items-center gap-2 text-xs font-semibold text-[#1F4C27] hover:text-[#123118] bg-[#EAEFEA] hover:bg-[#DEE7DE] px-4 py-2.5 rounded-xl transition-all cursor-pointer self-start sm:self-auto group border border-[#2B402E]/10"
                 >
-                  <span>Xem tất cả 18+ tác phẩm</span>
+                  <span>Xem tất cả {products.length}+ tác phẩm</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </button>
               </div>
@@ -403,7 +442,7 @@ function ShopContent() {
           <Breadcrumb
             items={[
               { label: 'Sản Phẩm & Bonsai' },
-              ...(currentCategory !== 'all' ? [{ label: PLANT_PRODUCTS.find(p => p.category === currentCategory)?.categoryLabel || currentCategory }] : [])
+              ...(currentCategory !== 'all' ? [{ label: products.find(p => p.category === currentCategory)?.categoryLabel || currentCategory }] : [])
             ]}
             onNavigate={navigateTo}
           />
@@ -467,7 +506,7 @@ function ShopContent() {
                     }}
                     className="mt-5 px-5 py-2.5 bg-[#1C3220] text-white text-xs font-semibold rounded-xl hover:bg-[#28482E] transition-colors cursor-pointer"
                   >
-                    Xem tất cả 18+ cây cảnh
+                    Xem tất cả {products.length}+ cây cảnh
                   </button>
                 </div>
               )}
@@ -607,7 +646,66 @@ function ShopContent() {
             items={[{ label: 'Bảng Quản Lý Trang Web (Admin)' }]}
             onNavigate={navigateTo}
           />
-          <AdminDashboard onNavigate={navigateTo} />
+          <AdminDashboard
+            onNavigate={navigateTo}
+            products={products}
+            onUpdateProducts={handleUpdateProducts}
+          />
+        </main>
+      )}
+
+      {/* ========================================================
+          PAGE 9: DANH SÁCH YÊU THÍCH (FAVORITES)
+          ======================================================== */}
+      {currentPage === 'favorites' && (
+        <main className="flex-1">
+          <Breadcrumb
+            items={[{ label: 'Cây Cảnh Yêu Thích' }]}
+            onNavigate={navigateTo}
+          />
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <FadeIn direction="up">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 pb-6 border-b border-[#2A3B2C]/10">
+                <div>
+                  <div className="text-xs font-semibold tracking-wider text-[#3D6944] uppercase mb-1">
+                    Bộ Sưu Tập Của Bạn
+                  </div>
+                  <h1 className="text-2xl sm:text-4xl font-serif font-bold text-[#142817]">
+                    Danh Sách Cây Cảnh Yêu Thích ({favoriteProducts.length})
+                  </h1>
+                </div>
+                <p className="text-xs sm:text-sm text-[#546A57] max-w-md">
+                  Những tác phẩm bạn đã lưu lại để tham khảo, nhận tư vấn phong thủy hoặc đặt mua sau.
+                </p>
+              </div>
+
+              {favoriteProducts.length > 0 ? (
+                <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                  {favoriteProducts.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      onOpenDetails={(p) => setSelectedProduct(p)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="my-16 p-12 bg-white rounded-2xl border border-[#2B402E]/10 text-center max-w-md mx-auto shadow-xs">
+                  <Heart className="w-12 h-12 text-rose-400 mx-auto mb-3 opacity-60" />
+                  <h3 className="text-base font-semibold text-[#182C1C]">Chưa có cây cảnh yêu thích</h3>
+                  <p className="text-xs text-[#586D5B] mt-1.5 leading-relaxed">
+                    Hãy bấm vào biểu tượng trái tim ở từng cây cảnh để lưu lại tác phẩm yêu thích của bạn.
+                  </p>
+                  <button
+                    onClick={() => navigateTo('products')}
+                    className="mt-5 px-5 py-2.5 bg-[#1C3220] text-white text-xs font-semibold rounded-xl hover:bg-[#28482E] transition-colors cursor-pointer"
+                  >
+                    Khám phá bộ sưu tập cây
+                  </button>
+                </div>
+              )}
+            </FadeIn>
+          </div>
         </main>
       )}
 
@@ -627,6 +725,9 @@ function ShopContent() {
 
       {/* Added to Cart Toast Notification */}
       <CartToast />
+
+      {/* Favorites Toast Notification */}
+      <FavoritesToast onNavigate={navigateTo} />
 
       <CheckoutModal />
 
@@ -658,11 +759,13 @@ function ShopContent() {
 export default function App() {
   return (
     <AuthProvider>
-      <CartProvider>
-        <AiChatProvider>
-          <ShopContent />
-        </AiChatProvider>
-      </CartProvider>
+      <FavoritesProvider>
+        <CartProvider>
+          <AiChatProvider>
+            <ShopContent />
+          </AiChatProvider>
+        </CartProvider>
+      </FavoritesProvider>
     </AuthProvider>
   );
 }

@@ -48,6 +48,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
             <span className="font-semibold uppercase tracking-wider text-[#315736]">{product.categoryLabel}</span>
             <span aria-hidden="true">·</span>
             <span>{product.scientificName}</span>
+          </div>
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => toggleFavorite(product)}

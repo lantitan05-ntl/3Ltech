@@ -36,7 +36,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
     { id: 'indoor', label: 'Cây Trong Nhà' },
     { id: 'bonsai', label: 'Bonsai Nghệ Thuật' },
     { id: 'fengshui', label: 'Cây Phong Thủy' },
-    { id: 'desktop', label: 'Cây Để Bàn' },
+    { id: 'desktop', label: 'Cây Để Bàn & Văn Phòng' },
     { id: 'planters', label: 'Chậu & Phụ Kiện' }
   ];
 
@@ -81,7 +81,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Tìm theo tên cây (Monstera, Tùng La Hán, Bàng...)"
+              placeholder="Tìm theo tên cây (Kim Tiền, Lan Ý, Thạch Bích, Lưỡi Hổ...)"
               className="w-full pl-10 pr-9 py-2.5 bg-white border border-[#2B402E]/15 rounded-lg text-sm text-[#182C1C] placeholder-[#758B79] focus:outline-none focus:ring-1 focus:ring-[#2C5A34] focus:border-[#2C5A34] transition-all"
             />
             {searchQuery && (

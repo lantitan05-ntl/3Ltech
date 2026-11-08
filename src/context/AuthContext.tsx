@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 export interface User {
   id: string;
@@ -7,6 +7,9 @@ export interface User {
   phone: string;
   role?: 'admin' | 'customer';
   isAdmin?: boolean;
+  status?: 'active' | 'locked';
+  totalOrders?: number;
+  totalSpent?: number;
   registeredAt: string;
 }
 
@@ -15,10 +18,14 @@ interface AuthContextType {
   isAdmin: boolean;
   isAuthOpen: boolean;
   authMode: 'login' | 'register';
+  allUsers: User[];
   openAuth: (mode?: 'login' | 'register') => void;
   closeAuth: () => void;
   login: (emailOrPhone: string, password: string) => { success: boolean; message: string; isAdmin?: boolean };
   register: (fullName: string, phone: string, email: string, password: string) => { success: boolean; message: string };
+  addUser: (userData: { fullName: string; phone: string; email: string; password?: string; role?: 'admin' | 'customer' }) => { success: boolean; message: string };
+  updateUser: (userId: string, data: Partial<User & { password?: string }>) => { success: boolean; message: string };
+  deleteUser: (userId: string) => { success: boolean; message: string };
   logout: () => void;
   isMenuOpen: boolean;
   openMenu: () => void;
@@ -68,7 +75,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [currentUser]);
 
-  const getUsersDatabase = (): Array<User & { password: string }> => {
+  const getUsersDatabase = useCallback((): Array<User & { password: string }> => {
     try {
       const raw = localStorage.getItem(USERS_DB_KEY);
       let users: Array<User & { password: string }> = [];
@@ -93,7 +100,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         password: ADMIN_CREDENTIALS.password,
         role: 'admin' as const,
         isAdmin: true,
-        registeredAt: new Date('2026-01-01').toISOString()
+        status: 'active' as const,
+        registeredAt: '2026-01-01T00:00:00.000Z'
       };
 
       if (adminIndex === -1) {
@@ -105,7 +113,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         };
       }
 
-      // Seed default demo customer if empty
+      // Seed default demo customers if empty
       if (!users.some((u) => u.id === 'u-demo')) {
         users.push({
           id: 'u-demo',
@@ -115,7 +123,42 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           password: '123',
           role: 'customer',
           isAdmin: false,
-          registeredAt: new Date().toISOString()
+          status: 'active',
+          totalOrders: 3,
+          totalSpent: 4250000,
+          registeredAt: '2026-02-14T08:30:00.000Z'
+        });
+      }
+
+      if (!users.some((u) => u.id === 'u-demo-2')) {
+        users.push({
+          id: 'u-demo-2',
+          fullName: 'Lê Thu Trang',
+          phone: '0988776655',
+          email: 'trang.le@gmail.com',
+          password: '123',
+          role: 'customer',
+          isAdmin: false,
+          status: 'active',
+          totalOrders: 2,
+          totalSpent: 2800000,
+          registeredAt: '2026-03-02T14:20:00.000Z'
+        });
+      }
+
+      if (!users.some((u) => u.id === 'u-demo-3')) {
+        users.push({
+          id: 'u-demo-3',
+          fullName: 'Trần Văn Hưng',
+          phone: '0905123456',
+          email: 'hung.tran@gmail.com',
+          password: '123',
+          role: 'customer',
+          isAdmin: false,
+          status: 'active',
+          totalOrders: 1,
+          totalSpent: 1850000,
+          registeredAt: '2026-03-10T10:15:00.000Z'
         });
       }
 
@@ -124,7 +167,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch {
       return [];
     }
-  };
+  }, []);
+
+  const [allUsers, setAllUsers] = useState<User[]>(() => {
+    return getUsersDatabase().map(({ password: _, ...rest }) => rest);
+  });
+
+  const syncUsersState = useCallback(() => {
+    const db = getUsersDatabase();
+    setAllUsers(db.map(({ password: _, ...rest }) => rest));
+  }, [getUsersDatabase]);
 
   const login = (emailOrPhone: string, password: string) => {
     const cleanId = emailOrPhone.trim().toLowerCase();
@@ -144,19 +196,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           phone: ADMIN_CREDENTIALS.phone,
           role: 'admin',
           isAdmin: true,
-          registeredAt: new Date().toISOString()
+          status: 'active',
+          registeredAt: '2026-01-01T00:00:00.000Z'
         };
         setCurrentUser(adminUser);
         setIsAuthOpen(false);
         return {
           success: true,
-          message: 'Đăng nhập thành công với quyền Quản Trị Viên (Admin)! Đã mở bảng quản lý trang web.',
+          message: 'Đăng nhập thành công với quyền Quản Trị Viên (Admin)!',
           isAdmin: true
         };
       } else {
         return {
           success: false,
-          message: 'Mật khẩu quản trị viên không chính xác (Mật khẩu mặc định là admin1235).'
+          message: 'Mật khẩu quản trị viên không chính xác.'
         };
       }
     }
@@ -170,6 +223,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
 
     if (user) {
+      if (user.status === 'locked') {
+        return { success: false, message: 'Tài khoản này hiện đang bị tạm khóa. Vui lòng liên hệ quản trị viên.' };
+      }
+
       const isUserAdmin = user.role === 'admin' || user.isAdmin === true || user.fullName.toLowerCase() === 'admin';
       const authUser: User = {
         id: user.id,
@@ -178,6 +235,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         phone: user.phone,
         role: user.role || (isUserAdmin ? 'admin' : 'customer'),
         isAdmin: isUserAdmin,
+        status: user.status || 'active',
         registeredAt: user.registeredAt
       };
       setCurrentUser(authUser);
@@ -185,7 +243,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return {
         success: true,
         message: isUserAdmin
-          ? 'Chào mừng Admin đã đăng nhập vào hệ thống quản lý!'
+          ? 'Chào mừng Admin đã đăng nhập vào hệ thống!'
           : `Chào mừng ${user.fullName} đã đăng nhập thành công!`,
         isAdmin: isUserAdmin
       };
@@ -195,18 +253,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (cleanId.includes('@') || cleanId.length >= 9) {
       const newId = `u-${Date.now()}`;
       const nameFromId = cleanId.includes('@') ? cleanId.split('@')[0] : 'Thành Viên 3L';
-      const autoUser: User = {
+      const autoUser = {
         id: newId,
         fullName: nameFromId.charAt(0).toUpperCase() + nameFromId.slice(1),
         email: cleanId.includes('@') ? cleanId : `${cleanId}@3lgarden.vn`,
         phone: cleanId.includes('@') ? '0988776655' : cleanId,
-        role: 'customer',
+        role: 'customer' as const,
         isAdmin: false,
+        status: 'active' as const,
         registeredAt: new Date().toISOString()
       };
       db.push({ ...autoUser, password: cleanPassword || '123' });
       localStorage.setItem(USERS_DB_KEY, JSON.stringify(db));
       setCurrentUser(autoUser);
+      syncUsersState();
       setIsAuthOpen(false);
       return { success: true, message: `Đăng nhập thành công với tài khoản ${autoUser.fullName}!` };
     }
@@ -234,22 +294,96 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { success: false, message: 'Email hoặc số điện thoại này đã được đăng ký trước đó.' };
     }
 
-    const newUser: User = {
+    const newUser = {
       id: `u-${Date.now()}`,
       fullName: fullName.trim(),
       phone: phone.trim(),
       email: email.trim().toLowerCase(),
-      role: 'customer',
+      role: 'customer' as const,
       isAdmin: false,
+      status: 'active' as const,
       registeredAt: new Date().toISOString()
     };
 
     db.push({ ...newUser, password: password || '123' });
     localStorage.setItem(USERS_DB_KEY, JSON.stringify(db));
     setCurrentUser(newUser);
+    syncUsersState();
     setIsAuthOpen(false);
 
     return { success: true, message: `Đăng ký tài khoản ${fullName} thành công!` };
+  };
+
+  // Admin Account Management Methods
+  const addUser = (userData: { fullName: string; phone: string; email: string; password?: string; role?: 'admin' | 'customer' }) => {
+    const db = getUsersDatabase();
+    const existing = db.find(
+      (u) =>
+        (userData.email && u.email.toLowerCase() === userData.email.trim().toLowerCase()) ||
+        (userData.phone && u.phone.trim() === userData.phone.trim())
+    );
+
+    if (existing) {
+      return { success: false, message: 'Email hoặc số điện thoại đã tồn tại trên hệ thống.' };
+    }
+
+    const newUser = {
+      id: `u-${Date.now()}`,
+      fullName: userData.fullName.trim(),
+      phone: userData.phone.trim(),
+      email: userData.email.trim().toLowerCase(),
+      role: userData.role || 'customer',
+      isAdmin: userData.role === 'admin',
+      status: 'active' as const,
+      registeredAt: new Date().toISOString()
+    };
+
+    db.push({ ...newUser, password: userData.password || '123' });
+    localStorage.setItem(USERS_DB_KEY, JSON.stringify(db));
+    syncUsersState();
+    return { success: true, message: `Đã thêm tài khoản "${newUser.fullName}" thành công!` };
+  };
+
+  const updateUser = (userId: string, data: Partial<User & { password?: string }>) => {
+    const db = getUsersDatabase();
+    const index = db.findIndex((u) => u.id === userId);
+    if (index === -1) {
+      return { success: false, message: 'Không tìm thấy tài khoản cần cập nhật.' };
+    }
+
+    const updated = {
+      ...db[index],
+      ...data,
+      isAdmin: data.role === 'admin' ? true : data.role === 'customer' ? false : db[index].isAdmin
+    };
+
+    db[index] = updated;
+    localStorage.setItem(USERS_DB_KEY, JSON.stringify(db));
+    syncUsersState();
+
+    if (currentUser?.id === userId) {
+      const { password: _, ...cleanUser } = updated;
+      setCurrentUser(cleanUser);
+    }
+
+    return { success: true, message: 'Cập nhật tài khoản thành công!' };
+  };
+
+  const deleteUser = (userId: string) => {
+    if (userId === 'admin-root' || userId === ADMIN_CREDENTIALS.username) {
+      return { success: false, message: 'Không thể xóa tài khoản Quản Trị Viên gốc (Root Admin)!' };
+    }
+
+    const db = getUsersDatabase();
+    const filtered = db.filter((u) => u.id !== userId);
+    localStorage.setItem(USERS_DB_KEY, JSON.stringify(filtered));
+    syncUsersState();
+
+    if (currentUser?.id === userId) {
+      setCurrentUser(null);
+    }
+
+    return { success: true, message: 'Đã xóa tài khoản thành công!' };
   };
 
   const logout = () => {
@@ -272,10 +406,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAdmin,
         isAuthOpen,
         authMode,
+        allUsers,
         openAuth,
         closeAuth,
         login,
         register,
+        addUser,
+        updateUser,
+        deleteUser,
         logout,
         isMenuOpen,
         openMenu: () => setIsMenuOpen(true),

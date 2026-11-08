@@ -152,10 +152,10 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({ currentPage, onNavigate 
               <div className="space-y-3">
                 <div>
                   <span className="text-xs font-semibold text-[#182C1C] block">
-                    Tài Khoản & Quản Trị
+                    Tài Khoản Thành Viên
                   </span>
                   <p className="text-[11px] text-[#556F59] mt-0.5">
-                    Đăng nhập tài khoản khách hàng hoặc Quản trị viên (Admin / admin1235).
+                    Đăng nhập để nhận voucher 15% và theo dõi đơn hàng dễ dàng.
                   </p>
                 </div>
 

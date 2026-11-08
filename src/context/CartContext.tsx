@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { PlantProduct, CartItem, Coupon, Order, CustomerInfo, PaymentMethod } from '../types';
 import { AVAILABLE_COUPONS } from '../data/plants';
+import { appendActivityLog } from '../data/activityLogs';
 
 export interface CartToastData {
   id: string;
@@ -48,6 +49,7 @@ interface CartContextType {
   openOrderLookup: () => void;
   closeOrderLookup: () => void;
   orders: Order[];
+  updateOrderStatus: (orderId: string, status: Order['deliveryStatus']) => void;
   currentOrder: Order | null;
   setCurrentOrder: (order: Order | null) => void;
   submitOrder: (customer: CustomerInfo, paymentMethod: PaymentMethod) => Promise<Order>;
@@ -259,7 +261,29 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     clearCart();
     setIsCheckoutOpen(false);
 
+    try {
+      appendActivityLog({
+        actor: `Khách hàng ${customer.fullName}`,
+        actorRole: 'customer',
+        category: 'order',
+        action: 'CREATE_ORDER',
+        title: `Đơn hàng mới tiếp nhận #${orderId}`,
+        description: `Khách hàng đặt mua ${items.length} tác phẩm, tổng tiền ${total.toLocaleString('vi-VN')}₫ qua hình thức ${paymentMethod.toUpperCase()}.`,
+        status: 'success',
+        targetId: orderId,
+        device: 'Trình duyệt Web Khách Hàng'
+      });
+    } catch (e) {
+      console.error('Failed to log order activity:', e);
+    }
+
     return newOrder;
+  };
+
+  const updateOrderStatus = (orderId: string, status: Order['deliveryStatus']) => {
+    setOrders((prev) =>
+      prev.map((o) => (o.id === orderId ? { ...o, deliveryStatus: status } : o))
+    );
   };
 
   return (
@@ -300,6 +324,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         openOrderLookup: () => setIsOrderLookupOpen(true),
         closeOrderLookup: () => setIsOrderLookupOpen(false),
         orders,
+        updateOrderStatus,
         currentOrder,
         setCurrentOrder,
         submitOrder

@@ -1,6 +1,6 @@
 export type PlantCategory = 'all' | 'indoor' | 'bonsai' | 'fengshui' | 'desktop' | 'planters';
 
-export type PageId = 'home' | 'products' | 'about' | 'guide' | 'tracking' | 'vouchers' | 'contact' | 'admin';
+export type PageId = 'home' | 'products' | 'about' | 'guide' | 'tracking' | 'vouchers' | 'contact' | 'admin' | 'favorites';
 
 export type CareLevel = 'Dễ chăm sóc' | 'Trung bình' | 'Cần kinh nghiệm';
 export type LightRequirement = 'Ưa bóng râm' | 'Ánh sáng khuếch tán' | 'Ưa nắng trực tiếp';
@@ -78,4 +78,23 @@ export interface Order {
   total: number;
   appliedCoupon?: string;
   deliveryStatus: 'confirmed' | 'packing' | 'shipping' | 'delivered';
+}
+
+export type ActivityLogCategory = 'product' | 'order' | 'account' | 'revenue' | 'auth' | 'system';
+export type ActivityLogStatus = 'success' | 'warning' | 'info' | 'error';
+export type ActivityLogActorRole = 'admin' | 'customer' | 'system';
+
+export interface ActivityLog {
+  id: string;
+  timestamp: string;
+  actor: string;
+  actorRole: ActivityLogActorRole;
+  category: ActivityLogCategory;
+  action: string;
+  title: string;
+  description: string;
+  status: ActivityLogStatus;
+  targetId?: string;
+  ipAddress?: string;
+  device?: string;
 }
