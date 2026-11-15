@@ -686,6 +686,18 @@ export const AVAILABLE_COUPONS: Coupon[] = [
     discountPercent: 10,
     description: 'Giảm 10% cho đơn hàng cây phong thủy & bonsai',
     minOrder: 300000
+  },
+  {
+    code: 'LEHOIXANH20',
+    discountPercent: 20,
+    description: 'Phiếu giảm giá ngày lễ: Giảm 20% mừng Đại Lễ & Cuối Tuần Xanh',
+    minOrder: 700000
+  },
+  {
+    code: 'NGAYLE100K',
+    discountAmount: 100000,
+    description: 'Phiếu quà tặng ngày lễ: Trừ thẳng 100.000₫ cho mọi đơn hàng cây cảnh',
+    minOrder: 900000
   }
 ];
 

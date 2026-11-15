@@ -19,7 +19,7 @@ interface CartContextType {
     quantity?: number,
     selectedPotVariant?: { id: string; name: string; extraPrice: number },
     openDrawer?: boolean
-  ) => void;
+  ) => boolean;
   updateQuantity: (itemId: string, newQuantity: number) => void;
   removeFromCart: (itemId: string) => void;
   clearCart: () => void;
@@ -59,14 +59,15 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const CART_STORAGE_KEY = 'moc_nhien_cart_v1';
+const CART_STORAGE_PREFIX = 'moc_nhien_cart_v1_';
 const ORDERS_STORAGE_KEY = 'moc_nhien_orders_v1';
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { currentUser } = useAuth();
+  const { currentUser, openAuth } = useAuth();
   const [items, setItems] = useState<CartItem[]>(() => {
+    if (!currentUser?.id) return [];
     try {
-      const saved = localStorage.getItem(CART_STORAGE_KEY);
+      const saved = localStorage.getItem(`${CART_STORAGE_PREFIX}${currentUser.id}`);
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -116,14 +117,31 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setToastNotification(null);
   };
 
-  // Sync cart to local storage
+  // Load user-scoped cart when auth state changes; clear visible cart when logged out
   useEffect(() => {
+    if (!currentUser?.id) {
+      setItems([]);
+      setCoupon(null);
+      setToastNotification(null);
+      return;
+    }
     try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+      const saved = localStorage.getItem(`${CART_STORAGE_PREFIX}${currentUser.id}`);
+      setItems(saved ? JSON.parse(saved) : []);
+    } catch {
+      setItems([]);
+    }
+  }, [currentUser?.id]);
+
+  // Sync authenticated user's cart to localStorage
+  useEffect(() => {
+    if (!currentUser?.id) return;
+    try {
+      localStorage.setItem(`${CART_STORAGE_PREFIX}${currentUser.id}`, JSON.stringify(items));
     } catch (e) {
       console.error('Failed to save cart to localStorage', e);
     }
-  }, [items]);
+  }, [items, currentUser?.id]);
 
   // Sync orders to local storage
   useEffect(() => {
@@ -139,7 +157,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     quantity = 1,
     selectedPotVariant?: { id: string; name: string; extraPrice: number },
     openDrawer = false
-  ) => {
+  ): boolean => {
+    if (!currentUser) {
+      openAuth(
+        'login',
+        'Vui lòng đăng nhập hoặc đăng ký tài khoản (Khách hàng, Nhân viên hoặc Admin) để thêm và xem sản phẩm trong giỏ hàng.'
+      );
+      return false;
+    }
+
     const itemId = selectedPotVariant ? `${product.id}-${selectedPotVariant.id}` : product.id;
     setItems((prevItems) => {
       const existing = prevItems.find((item) => item.id === itemId);
@@ -172,6 +198,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (openDrawer) {
       setIsCartOpen(true);
     }
+
+    return true;
   };
 
   const updateQuantity = (itemId: string, newQuantity: number) => {
@@ -220,6 +248,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
 
   const applyCoupon = (code: string) => {
+    if (!currentUser) {
+      openAuth('login', 'Vui lòng đăng nhập để sử dụng mã ưu đãi trong giỏ hàng.');
+      return { success: false, message: 'Vui lòng đăng nhập tài khoản trước khi áp dụng mã.' };
+    }
     const cleanCode = code.trim().toUpperCase();
     const found = AVAILABLE_COUPONS.find((c) => c.code === cleanCode);
     if (!found) {
@@ -334,6 +366,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setSelectedProduct,
         isCheckoutOpen,
         openCheckout: () => {
+          if (!currentUser) {
+            openAuth('login', 'Vui lòng đăng nhập hoặc đăng ký tài khoản trước khi tiến hành đặt hàng.');
+            return;
+          }
           setIsCartOpen(false);
           setIsCheckoutOpen(true);
         },

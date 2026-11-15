@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { validateStrongPassword } from '../utils/password';
 
 export type UserRole = 'admin' | 'staff' | 'customer';
 
@@ -21,8 +22,9 @@ interface AuthContextType {
   isStaff: boolean;
   isAuthOpen: boolean;
   authMode: 'login' | 'register';
+  authPromptMessage: string | null;
   allUsers: User[];
-  openAuth: (mode?: 'login' | 'register') => void;
+  openAuth: (mode?: 'login' | 'register', promptMessage?: string) => void;
   closeAuth: () => void;
   login: (emailOrPhone: string, password: string) => { success: boolean; message: string; isAdmin?: boolean };
   register: (fullName: string, phone: string, email: string, password: string) => { success: boolean; message: string };
@@ -59,6 +61,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [authPromptMessage, setAuthPromptMessage] = useState<string | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const isAdmin = Boolean(
@@ -221,6 +224,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           registeredAt: '2026-01-01T00:00:00.000Z'
         };
         setCurrentUser(adminUser);
+        setAuthPromptMessage(null);
         setIsAuthOpen(false);
         return {
           success: true,
@@ -260,6 +264,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         registeredAt: user.registeredAt
       };
       setCurrentUser(authUser);
+      setAuthPromptMessage(null);
       setIsAuthOpen(false);
       return {
         success: true,
@@ -288,6 +293,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem(USERS_DB_KEY, JSON.stringify(db));
       setCurrentUser(autoUser);
       syncUsersState();
+      setAuthPromptMessage(null);
       setIsAuthOpen(false);
       return { success: true, message: `Đăng nhập thành công với tài khoản ${autoUser.fullName}!` };
     }
@@ -301,6 +307,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return {
         success: false,
         message: 'Tên hoặc Email này được bảo lưu cho Quản trị viên (Admin). Vui lòng chọn thông tin khác.'
+      };
+    }
+
+    // Validate strong password policy: min 6 chars + uppercase + lowercase + number + special char
+    const pwValidation = validateStrongPassword(password);
+    if (!pwValidation.isValid) {
+      return {
+        success: false,
+        message: pwValidation.errorMessage || 'Mật khẩu chưa đạt yêu cầu bảo mật.'
       };
     }
 
@@ -326,10 +341,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       registeredAt: new Date().toISOString()
     };
 
-    db.push({ ...newUser, password: password || '123' });
+    db.push({ ...newUser, password });
     localStorage.setItem(USERS_DB_KEY, JSON.stringify(db));
     setCurrentUser(newUser);
     syncUsersState();
+    setAuthPromptMessage(null);
     setIsAuthOpen(false);
 
     return { success: true, message: `Đăng ký tài khoản ${fullName} thành công!` };
@@ -425,13 +441,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCurrentUser(null);
   };
 
-  const openAuth = (mode: 'login' | 'register' = 'login') => {
+  const openAuth = (mode: 'login' | 'register' = 'login', promptMessage?: string) => {
     setAuthMode(mode);
+    setAuthPromptMessage(promptMessage ?? null);
     setIsAuthOpen(true);
   };
 
   const closeAuth = () => {
     setIsAuthOpen(false);
+    setAuthPromptMessage(null);
   };
 
   return (
@@ -442,6 +460,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isStaff,
         isAuthOpen,
         authMode,
+        authPromptMessage,
         allUsers,
         openAuth,
         closeAuth,

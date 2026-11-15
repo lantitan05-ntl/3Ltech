@@ -19,9 +19,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onOpenDetails
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
-    addToCart(product, 1);
-    setJustAdded(true);
-    setTimeout(() => setJustAdded(false), 1600);
+    const added = addToCart(product, 1);
+    if (added) {
+      setJustAdded(true);
+      setTimeout(() => setJustAdded(false), 1600);
+    }
   };
 
   const handleToggleFavorite = (e: React.MouseEvent) => {

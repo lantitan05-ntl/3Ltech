@@ -82,7 +82,7 @@ export const HomeVoucherSection: React.FC = () => {
                   )}
                   {coupon.discountAmount && (
                     <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-[#EAF1EB] text-[#234F2A]">
-                      -40.000₫
+                      -{formatVND(coupon.discountAmount)}
                     </span>
                   )}
                 </div>

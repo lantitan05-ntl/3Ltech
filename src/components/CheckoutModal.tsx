@@ -11,12 +11,15 @@ import {
   Lock,
   ArrowLeft,
   ChevronRight,
-  AlertCircle
+  AlertCircle,
+  Clock,
+  MapPin
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { CustomerInfo, PaymentMethod } from '../types';
 import { formatVND } from '../utils/format';
+import { calculateShippingEstimate } from '../utils/shippingEstimate';
 
 export const CheckoutModal: React.FC = () => {
   const { isCheckoutOpen, closeCheckout, items, subtotal, discount, shippingFee, total, submitOrder, openCart } =
@@ -60,6 +63,13 @@ export const CheckoutModal: React.FC = () => {
   }, [isCheckoutOpen, currentUser]);
 
   if (!isCheckoutOpen) return null;
+
+  const shippingEstimate = calculateShippingEstimate({
+    city: customer.city,
+    district: customer.district,
+    address: customer.address,
+    items
+  });
 
   const handleCopy = (text: string, fieldName: string) => {
     navigator.clipboard.writeText(text);
@@ -274,6 +284,44 @@ export const CheckoutModal: React.FC = () => {
                     {formErrors.address && (
                       <p className="text-xs text-red-500 mt-1">{formErrors.address}</p>
                     )}
+                  </div>
+
+                  {/* Live Pre-Order Shipping Duration Estimate Box */}
+                  <div className="p-3.5 sm:p-4 rounded-xl bg-[#EFF5F0] border border-[#2C5E35]/20 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#17331C]">
+                        <Clock className="w-4 h-4 text-[#2C5E35] shrink-0" />
+                        <span>Thời Gian Vận Chuyển Dự Kiến</span>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-lg bg-[#1C3220] text-white text-xs font-mono font-bold">
+                        {shippingEstimate.durationLabel}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-[#314A35]">
+                      <div className="flex items-start gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#2C5E35] shrink-0 mt-0.5" />
+                        <span>
+                          Tuyến giao: <strong>{shippingEstimate.zoneLabel}</strong>
+                          {customer.district ? ` (${customer.district})` : ''}
+                        </span>
+                      </div>
+                      <div className="flex items-start gap-1.5 sm:justify-end">
+                        <Truck className="w-3.5 h-3.5 text-[#2C5E35] shrink-0 mt-0.5" />
+                        <span className="font-semibold text-[#1B4923]">
+                          {shippingEstimate.estimatedDateRange}
+                        </span>
+                      </div>
+                    </div>
+
+                    <p className="text-[11px] text-[#49634D] leading-relaxed border-t border-[#2C5E35]/15 pt-2">
+                      <strong>{shippingEstimate.methodLabel}:</strong> {shippingEstimate.packagingNote}
+                      {!shippingEstimate.hasProvidedDetailAddress && (
+                        <span className="block mt-0.5 text-amber-800 font-medium">
+                          * Nhập địa chỉ chi tiết phía trên để xác nhận chính xác lộ trình giao cây trước khi đặt hàng.
+                        </span>
+                      )}
+                    </p>
                   </div>
 
                   <div>
@@ -604,6 +652,23 @@ export const CheckoutModal: React.FC = () => {
                     <span className="font-mono text-[#193720] text-lg tabular-nums">
                       {formatVND(total)}
                     </span>
+                  </div>
+                </div>
+
+                {/* Pre-Order Delivery Time Summary Card */}
+                <div className="p-3 rounded-xl bg-white border border-[#2C5E35]/20 space-y-1 text-xs">
+                  <div className="flex items-center justify-between gap-2 font-semibold text-[#182C1C]">
+                    <span className="flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-[#2C5E35]" />
+                      Thời gian vận chuyển
+                    </span>
+                    <span className="font-mono font-bold text-[#25592E]">
+                      {shippingEstimate.durationLabel}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-[#4E6652] flex items-center justify-between gap-2">
+                    <span>{shippingEstimate.zoneLabel}</span>
+                    <span className="font-medium text-[#1E4725]">{shippingEstimate.estimatedDateRange}</span>
                   </div>
                 </div>
 

@@ -71,7 +71,8 @@ const getDeliveryStatusLabel = (status: Order['deliveryStatus']) => {
 const renderTrackerCard = (
   order: Order,
   onPrintReceipt: (order: Order) => void,
-  onCloseCard?: () => void
+  onCloseCard?: () => void,
+  onUpdateStatus?: (orderId: string, status: Order['deliveryStatus']) => void
 ) => {
   const activeStepIdx = getDeliveryStatusIndex(order.deliveryStatus);
 
@@ -96,6 +97,30 @@ const renderTrackerCard = (
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {onUpdateStatus && order.deliveryStatus !== 'delivered' && (
+            <button
+              type="button"
+              onClick={() => {
+                const next: Order['deliveryStatus'] =
+                  order.deliveryStatus === 'confirmed'
+                    ? 'packing'
+                    : order.deliveryStatus === 'packing'
+                    ? 'shipping'
+                    : 'delivered';
+                onUpdateStatus(order.id, next);
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-[#1C3320] hover:bg-[#28482E] rounded-xl transition-colors shadow-2xs cursor-pointer"
+            >
+              <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+              <span>
+                {order.deliveryStatus === 'confirmed'
+                  ? 'Duyệt & Đóng Gói'
+                  : order.deliveryStatus === 'packing'
+                  ? 'Xuất Giao Hàng'
+                  : 'Xác Nhận Đã Giao'}
+              </span>
+            </button>
+          )}
           <span className="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#E2ECE3] text-[#224A29]">
             {order.paymentMethod === 'cod' ? 'Thanh toán COD' : 'Đã thanh toán trực tuyến'}
           </span>
@@ -224,8 +249,9 @@ const renderTrackerCard = (
 };
 
 export const HomeOrderTracker: React.FC<HomeOrderTrackerProps> = ({ onClose, onNavigate }) => {
-  const { orders, myOrders, setCurrentOrder } = useCart();
-  const { currentUser, isAdmin, openAuth } = useAuth();
+  const { orders, myOrders, setCurrentOrder, updateOrderStatus } = useCart();
+  const { currentUser, isAdmin, isStaff, openAuth } = useAuth();
+  const isStaffOrAdmin = isAdmin || isStaff;
 
   // Admin lookup state
   const [query, setQuery] = useState('');
@@ -274,20 +300,26 @@ export const HomeOrderTracker: React.FC<HomeOrderTrackerProps> = ({ onClose, onN
   };
 
   // ==============================================================
-  // VIEW 1: ADMIN VIEW (Tra cứu toàn bộ đơn hàng hệ thống)
+  // VIEW 1: ADMIN & STAFF VIEW (Tra cứu & duyệt đơn hàng hệ thống)
   // ==============================================================
-  if (isAdmin) {
+  if (isStaffOrAdmin) {
     return (
       <section id="tra-cuu" className="py-12 sm:py-16 bg-white border-b border-[#2A3B2C]/10 scroll-mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-[#2B402E]/10">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-300">
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
+                  isAdmin
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                    : 'bg-sky-100 text-sky-800 border-sky-300'
+                }`}
+              >
                 <ShieldCheck className="w-4 h-4" />
-                Chế Độ Quản Trị Viên (Admin)
+                {isAdmin ? 'Chế Độ Quản Trị Viên (Admin)' : 'Chế Độ Nhân Viên (Staff)'}
               </span>
               <span className="text-xs sm:text-sm text-[#526B56]">
-                Tra cứu toàn bộ vận đơn, tiến độ giao hàng & xuất bìa in biên nhận
+                Tra cứu toàn bộ vận đơn, duyệt đơn hàng & xuất bìa in biên nhận
               </span>
             </div>
 
@@ -384,7 +416,12 @@ export const HomeOrderTracker: React.FC<HomeOrderTrackerProps> = ({ onClose, onN
             {/* Right: Live Result Viewer */}
             <div className="lg:col-span-7">
               {adminFoundOrder ? (
-                renderTrackerCard(adminFoundOrder, setCurrentOrder, () => setAdminFoundOrder(null))
+                renderTrackerCard(
+                  adminFoundOrder,
+                  setCurrentOrder,
+                  () => setAdminFoundOrder(null),
+                  updateOrderStatus
+                )
               ) : searched ? (
                 <div className="h-full min-h-[260px] bg-[#F8F9F7] rounded-2xl border border-dashed border-[#2B402E]/20 p-8 flex flex-col items-center justify-center text-center">
                   <AlertCircle className="w-10 h-10 text-[#A83226] mb-2 opacity-80" />

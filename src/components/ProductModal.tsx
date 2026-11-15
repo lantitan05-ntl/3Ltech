@@ -15,7 +15,10 @@ import {
   MessageSquareQuote,
   Reply,
   Send,
-  CheckCircle2
+  CheckCircle2,
+  Truck,
+  MapPin,
+  Clock
 } from 'lucide-react';
 import { PlantProduct, ProductReview } from '../types';
 import { useCart } from '../context/CartContext';
@@ -23,6 +26,7 @@ import { useAuth } from '../context/AuthContext';
 import { useFavorites } from '../context/FavoritesContext';
 import { formatVND } from '../utils/format';
 import { getStoredReviews, saveStoredReviews } from '../data/reviews';
+import { calculateShippingEstimate } from '../utils/shippingEstimate';
 
 interface ProductModalProps {
   product: PlantProduct | null;
@@ -46,6 +50,10 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
   const [reviewTitle, setReviewTitle] = useState('');
   const [reviewComment, setReviewComment] = useState('');
   const [reviewSubmittedNotice, setReviewSubmittedNotice] = useState(false);
+
+  // Pre-order shipping estimator state
+  const [previewCity, setPreviewCity] = useState('Hải Phòng');
+  const [previewAddress, setPreviewAddress] = useState('');
 
   useEffect(() => {
     setSelectedVariant(product?.potVariants?.[0]);
@@ -101,15 +109,25 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
   const unitPrice = product.price + currentExtra;
   const totalPrice = unitPrice * quantity;
 
+  const shippingPreview = calculateShippingEstimate({
+    city: previewCity,
+    address: previewAddress,
+    product
+  });
+
   const handleAddToCart = () => {
-    addToCart(product, quantity, selectedVariant);
-    onClose();
+    const added = addToCart(product, quantity, selectedVariant);
+    if (added) {
+      onClose();
+    }
   };
 
   const handleBuyNow = () => {
-    addToCart(product, quantity, selectedVariant);
-    onClose();
-    openCheckout();
+    const added = addToCart(product, quantity, selectedVariant);
+    if (added) {
+      onClose();
+      openCheckout();
+    }
   };
 
   return (
@@ -491,8 +509,53 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
                 </div>
               </div>
 
-              {/* Quantity Stepper & Action Buttons */}
+              {/* Quantity Stepper, Pre-Order Shipping Preview & Action Buttons */}
               <div className="mt-6 pt-4 border-t border-[#2B402E]/10 space-y-3.5">
+                {/* Pre-Order Delivery Time Estimator */}
+                <div className="p-3 rounded-xl bg-[#F4F7F3] border border-[#2B402E]/12 space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-[#182C1C] flex items-center gap-1.5">
+                      <Truck className="w-3.5 h-3.5 text-[#2C5E35]" />
+                      <span>Dự kiến thời gian giao theo địa chỉ</span>
+                    </span>
+                    <span className="font-mono font-bold text-[#23592C] bg-white px-2 py-0.5 rounded-md border border-emerald-700/20">
+                      {shippingPreview.durationLabel}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <select
+                      value={previewCity}
+                      onChange={(e) => setPreviewCity(e.target.value)}
+                      className="px-2.5 py-1.5 bg-white border border-[#2B402E]/15 rounded-lg text-xs text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732] cursor-pointer"
+                    >
+                      <option value="Hải Phòng">TP. Hải Phòng</option>
+                      <option value="Hà Nội">Hà Nội</option>
+                      <option value="Quảng Ninh">Quảng Ninh</option>
+                      <option value="Hải Dương">Hải Dương</option>
+                      <option value="Đà Nẵng">Đà Nẵng</option>
+                      <option value="Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                      <option value="Tỉnh khác">Tỉnh / Thành khác</option>
+                    </select>
+                    <div className="relative">
+                      <MapPin className="w-3.5 h-3.5 text-[#647D68] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={previewAddress}
+                        onChange={(e) => setPreviewAddress(e.target.value)}
+                        placeholder="Nhập quận/huyện hoặc địa chỉ..."
+                        className="w-full pl-7 pr-2.5 py-1.5 bg-white border border-[#2B402E]/15 rounded-lg text-xs text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-[#455C49]">
+                    <span className="flex items-center gap-1 font-medium text-[#224A29]">
+                      <Clock className="w-3 h-3 shrink-0" />
+                      {shippingPreview.estimatedDateRange}
+                    </span>
+                    <span className="text-[#5C7260]">{shippingPreview.zoneLabel}</span>
+                  </div>
+                </div>
+
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <span className="text-xs sm:text-sm text-[#526855] font-medium">Số lượng:</span>
