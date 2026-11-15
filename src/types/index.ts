@@ -67,6 +67,7 @@ export interface CustomerInfo {
 
 export interface Order {
   id: string;
+  userId?: string;
   createdAt: string;
   items: CartItem[];
   customer: CustomerInfo;
@@ -98,3 +99,21 @@ export interface ActivityLog {
   ipAddress?: string;
   device?: string;
 }
+
+export type ReviewStatus = 'approved' | 'pending' | 'hidden';
+
+export interface ProductReview {
+  id: string;
+  productId: string;
+  customerName: string;
+  customerEmail?: string;
+  rating: number;
+  title?: string;
+  comment: string;
+  createdAt: string;
+  status: ReviewStatus;
+  verifiedPurchase?: boolean;
+  adminReply?: string;
+  adminReplyAt?: string;
+}
+

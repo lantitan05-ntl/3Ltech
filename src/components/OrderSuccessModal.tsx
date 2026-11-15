@@ -53,10 +53,10 @@ export const OrderSuccessModal: React.FC = () => {
         </div>
 
         {/* Order Details Body */}
-        <div className="overflow-y-auto p-5 sm:p-7 flex-1 space-y-6 text-xs text-[#283C2C]">
+        <div className="overflow-y-auto p-5 sm:p-7 flex-1 space-y-6 text-xs sm:text-sm text-[#283C2C]">
           {/* Timeline tracker */}
           <div className="p-4 bg-[#F7F9F6] rounded-xl border border-[#2B402E]/10">
-            <h3 className="font-semibold text-xs text-[#182C1C] uppercase tracking-wider mb-3">
+            <h3 className="font-semibold text-xs sm:text-sm text-[#182C1C] uppercase tracking-wider mb-3">
               Tiến Trình Xử Lý Cây Cảnh
             </h3>
 
@@ -188,13 +188,13 @@ export const OrderSuccessModal: React.FC = () => {
         </div>
 
         {/* Modal Actions */}
-        <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FBFBFA] border-t border-[#2B402E]/10 flex items-center justify-between gap-2">
+        <div className="px-4 sm:px-6 py-4 bg-[#FBFBFA] border-t border-[#2B402E]/10 flex items-center justify-between gap-2.5">
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#304B34] bg-white border border-[#2B402E]/20 rounded-lg hover:bg-[#EEF1EB] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#304B34] bg-white border border-[#2B402E]/20 rounded-xl hover:bg-[#EEF1EB] transition-colors cursor-pointer"
           >
-            <Printer className="w-3.5 h-3.5" />
+            <Printer className="w-4 h-4" />
             <span className="hidden xs:inline">In Biên Nhận</span>
             <span className="xs:hidden">In</span>
           </button>
@@ -202,7 +202,7 @@ export const OrderSuccessModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setCurrentOrder(null)}
-            className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 text-xs font-semibold text-white bg-[#1B321F] rounded-lg hover:bg-[#28482E] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#1B321F] rounded-xl hover:bg-[#28482E] transition-colors cursor-pointer"
           >
             <span>Tiếp Tục Mua Sắm</span>
             <ArrowRight className="w-4 h-4" />

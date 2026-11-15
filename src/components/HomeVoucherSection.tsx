@@ -34,14 +34,14 @@ export const HomeVoucherSection: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
           <div>
-            <span className="text-xs font-semibold tracking-wider text-[#3D6944] uppercase block mb-1">
+            <span className="text-xs sm:text-sm font-semibold tracking-wider text-[#3D6944] uppercase block mb-1">
               Đặc Quyền Khách Hàng
             </span>
-            <h2 className="text-lg sm:text-xl font-serif font-bold text-[#162719]">
+            <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#162719]">
               Kho Mã Giảm Giá & Miễn Phí Vận Chuyển
             </h2>
           </div>
-          <p className="text-xs sm:text-sm text-[#546857] max-w-sm">
+          <p className="text-sm sm:text-base text-[#546857] max-w-sm">
             Áp dụng trực tiếp tại giỏ hàng để nhận ưu đãi thanh toán cho các tác phẩm cây cảnh & bonsai.
           </p>
         </div>
@@ -105,12 +105,12 @@ export const HomeVoucherSection: React.FC = () => {
                   </button>
                 </div>
 
-                <p className="text-xs text-[#485E4C] leading-relaxed mb-2">
+                <p className="text-xs sm:text-sm text-[#485E4C] leading-relaxed mb-2">
                   {coupon.description}
                 </p>
 
                 {coupon.minOrder && (
-                  <span className="text-[11px] text-[#718874] block">
+                  <span className="text-xs text-[#718874] block">
                     Đơn tối thiểu: <strong className="font-mono">{formatVND(coupon.minOrder)}</strong>
                   </span>
                 )}
@@ -120,7 +120,7 @@ export const HomeVoucherSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleCopy(coupon.code)}
-                  className="text-xs text-[#526D56] hover:text-[#182C1C] transition-colors"
+                  className="text-xs sm:text-sm text-[#526D56] hover:text-[#182C1C] transition-colors cursor-pointer"
                 >
                   {copiedCode === coupon.code ? 'Đã sao chép!' : 'Sao chép mã'}
                 </button>
@@ -128,10 +128,10 @@ export const HomeVoucherSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleApplyNow(coupon.code)}
-                  className="inline-flex items-center gap-1 px-3.5 py-1.5 bg-[#1B321F] hover:bg-[#28482E] text-white text-xs font-semibold rounded-lg shadow-xs transition-all active:scale-98 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#1B321F] hover:bg-[#28482E] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-all active:scale-98 cursor-pointer"
                 >
                   <span>Áp Dụng Ngay</span>
-                  <ArrowRight className="w-3 h-3" />
+                  <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             </div>

@@ -9,14 +9,14 @@ export const HomeCareGuideSection: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
           <div>
-            <span className="text-xs font-semibold tracking-wider text-[#3D6944] uppercase block mb-1">
+            <span className="text-xs sm:text-sm font-semibold tracking-wider text-[#3D6944] uppercase block mb-1">
               Kiến Thức Cây Cảnh Thực Chiến
             </span>
-            <h2 className="text-lg sm:text-xl font-serif font-bold text-[#162719]">
+            <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#162719]">
               Sổ Tay Chăm Cây & Bác Sĩ Cây Cảnh
             </h2>
           </div>
-          <p className="text-xs sm:text-sm text-[#546857] max-w-sm">
+          <p className="text-sm sm:text-base text-[#546857] max-w-sm">
             Kỹ thuật chăm sóc chuẩn khoa học từ đội ngũ nghệ nhân vườn 3L Garden giúp cây phát triển bền bỉ nhiều năm.
           </p>
         </div>
@@ -26,52 +26,52 @@ export const HomeCareGuideSection: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('water')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`flex items-center gap-2 px-4 sm:px-5 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'water'
                 ? 'bg-[#1C3220] text-white shadow-sm'
                 : 'bg-[#F4F6F2] text-[#425946] hover:bg-[#EAEFE8]'
             }`}
           >
-            <Droplets className="w-3.5 h-3.5" />
+            <Droplets className="w-4 h-4" />
             <span>1. Kỹ Thuật Tưới Nước "Bất Can Bất Tưới"</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('light')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`flex items-center gap-2 px-4 sm:px-5 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'light'
                 ? 'bg-[#1C3220] text-white shadow-sm'
                 : 'bg-[#F4F6F2] text-[#425946] hover:bg-[#EAEFE8]'
             }`}
           >
-            <Sun className="w-3.5 h-3.5" />
+            <Sun className="w-4 h-4" />
             <span>2. Ánh Sáng Phòng Máy Lạnh</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('firstaid')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`flex items-center gap-2 px-4 sm:px-5 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'firstaid'
                 ? 'bg-[#1C3220] text-white shadow-sm'
                 : 'bg-[#F4F6F2] text-[#425946] hover:bg-[#EAEFE8]'
             }`}
           >
-            <AlertTriangle className="w-3.5 h-3.5" />
+            <AlertTriangle className="w-4 h-4" />
             <span>3. Cấp Cứu Vàng Lá & Khô Chóp</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('soil')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`flex items-center gap-2 px-4 sm:px-5 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'soil'
                 ? 'bg-[#1C3220] text-white shadow-sm'
                 : 'bg-[#F4F6F2] text-[#425946] hover:bg-[#EAEFE8]'
             }`}
           >
-            <Sprout className="w-3.5 h-3.5" />
+            <Sprout className="w-4 h-4" />
             <span>4. Giá Thể Vi Sinh & Bón Phân</span>
           </button>
         </div>
@@ -190,16 +190,16 @@ export const HomeCareGuideSection: React.FC = () => {
           )}
 
           {/* Hotline / Live Advice Bar */}
-          <div className="mt-6 pt-5 border-t border-[#2B402E]/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#2A442E]">
+          <div className="mt-6 pt-5 border-t border-[#2B402E]/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-[#2A442E]">
             <div className="flex items-center gap-2 font-medium">
-              <ShieldCheck className="w-4 h-4 text-[#2E6B36]" />
+              <ShieldCheck className="w-4 h-4 text-[#2E6B36] shrink-0" />
               <span>Cây của bạn có dấu hiệu bất thường? Gửi ảnh qua Zalo để kỹ sư tư vấn miễn phí.</span>
             </div>
             <a
               href="tel:19008829"
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#1B321F] hover:bg-[#28482E] text-white font-semibold text-xs rounded-lg transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1B321F] hover:bg-[#28482E] text-white font-semibold text-xs sm:text-sm rounded-xl transition-colors cursor-pointer shrink-0"
             >
-              <PhoneCall className="w-3.5 h-3.5" />
+              <PhoneCall className="w-4 h-4" />
               <span>Gọi Kỹ Sư: 1900 8829</span>
             </a>
           </div>

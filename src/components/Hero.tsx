@@ -24,36 +24,36 @@ export const Hero: React.FC<HeroProps> = ({ onExploreClick, onOpenCareGuide }) =
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           {/* Main Title & Description */}
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[#A7F3D0] text-[10px] sm:text-[11px] font-semibold tracking-wide uppercase mb-1.5 shadow-xs">
-              <Sparkles className="w-2.5 h-2.5 text-[#6EE7B7]" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[#A7F3D0] text-[11px] sm:text-xs font-semibold tracking-wide uppercase mb-1.5 shadow-xs">
+              <Sparkles className="w-3 h-3 text-[#6EE7B7]" />
               <span>Vườn Cây Cảnh & Bonsai Thuần Khí Hậu 3L Garden</span>
             </div>
 
-            <h1 className="text-xs sm:text-base lg:text-lg font-serif font-bold text-white leading-snug tracking-tight mb-1 drop-shadow-sm">
+            <h1 className="text-sm sm:text-lg lg:text-xl font-serif font-bold text-white leading-snug tracking-tight mb-1 drop-shadow-sm">
               Đưa thiên nhiên tĩnh tại và vượng khí vào không gian sống
             </h1>
 
-            <p className="text-[11px] sm:text-xs text-emerald-100/85 leading-relaxed line-clamp-1 sm:line-clamp-2 max-w-2xl font-light">
+            <p className="text-xs sm:text-sm text-emerald-100/85 leading-relaxed line-clamp-1 sm:line-clamp-2 max-w-2xl font-light">
               Mỗi tác phẩm đều được dưỡng rễ khỏe mạnh từ 6 đến 24 tháng trong chậu gốm sa sành thủ công, sẵn sàng thanh lọc không khí và trường tồn cùng gia đình bạn.
             </p>
           </div>
 
           {/* Action Buttons & Fast Stats */}
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               onClick={onExploreClick}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 bg-[#2E683E] hover:bg-[#387D4B] text-white font-semibold text-xs rounded-lg shadow-sm border border-emerald-400/25 transition-all active:scale-98 cursor-pointer whitespace-nowrap group"
+              className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 bg-[#2E683E] hover:bg-[#387D4B] text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm border border-emerald-400/25 transition-all active:scale-98 cursor-pointer whitespace-nowrap group"
             >
               <span>Xem Bộ Sưu Tập</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
             </button>
 
             <button
               onClick={onOpenCareGuide}
-              className="inline-flex items-center justify-center gap-1 px-3 py-1.5 sm:py-2 bg-white/10 hover:bg-white/20 text-white font-medium text-xs rounded-lg border border-white/25 backdrop-blur-md transition-all active:scale-98 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 sm:py-2.5 bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm rounded-xl border border-white/25 backdrop-blur-md transition-all active:scale-98 cursor-pointer whitespace-nowrap"
             >
               <span>Sổ Tay Chăm Cây</span>
             </button>
@@ -63,23 +63,23 @@ export const Hero: React.FC<HeroProps> = ({ onExploreClick, onOpenCareGuide }) =
         {/* Slim 4-Badge Micro Trust Bar */}
         <div className="mt-3 pt-2.5 border-t border-white/15 grid grid-cols-2 sm:grid-cols-4 gap-2 text-white">
           <div className="flex items-center gap-1.5 min-w-0">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            <span className="text-[10px] sm:text-[11px] text-emerald-100/90 truncate">Bảo hành 30 ngày 1-1</span>
+            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span className="text-[11px] sm:text-xs text-emerald-100/90 truncate">Bảo hành 30 ngày 1-1</span>
           </div>
 
           <div className="flex items-center gap-1.5 min-w-0">
-            <Truck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            <span className="text-[10px] sm:text-[11px] text-emerald-100/90 truncate">Đóng gói khung gỗ chống dập</span>
+            <Truck className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span className="text-[11px] sm:text-xs text-emerald-100/90 truncate">Đóng gói khung gỗ chống dập</span>
           </div>
 
           <div className="flex items-center gap-1.5 min-w-0">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            <span className="text-[10px] sm:text-[11px] text-emerald-100/90 truncate">Giá thể dinh dưỡng hữu cơ</span>
+            <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span className="text-[11px] sm:text-xs text-emerald-100/90 truncate">Giá thể dinh dưỡng hữu cơ</span>
           </div>
 
           <div className="flex items-center gap-1.5 min-w-0">
-            <Award className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            <span className="text-[10px] sm:text-[11px] text-emerald-100/90 truncate">Đánh giá 4.9/5★ (2.400+ gia chủ)</span>
+            <Award className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span className="text-[11px] sm:text-xs text-emerald-100/90 truncate">Đánh giá 4.9/5★ (2.400+ gia chủ)</span>
           </div>
         </div>
       </div>

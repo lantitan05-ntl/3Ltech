@@ -47,7 +47,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onOpenDetails
 
         {/* Quiet 1-Line Text Kicker at top left if present (No rounded pill badge) */}
         {product.badge && (
-          <div className="absolute top-3 left-3 bg-[#1B2F1F]/85 backdrop-blur-sm text-[#E7EFE8] text-[11px] font-medium px-2.5 py-1 rounded">
+          <div className="absolute top-3 left-3 bg-[#1B2F1F]/85 backdrop-blur-sm text-[#E7EFE8] text-xs font-medium px-2.5 py-1 rounded">
             {product.badge}
           </div>
         )}
@@ -58,7 +58,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onOpenDetails
           onClick={handleToggleFavorite}
           aria-label={isFav ? `Bỏ lưu yêu thích cây ${product.name}` : `Thêm cây ${product.name} vào yêu thích`}
           title={isFav ? 'Bỏ yêu thích' : 'Yêu thích (Lưu lại)'}
-          className={`absolute top-3 right-3 z-10 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 shadow-sm backdrop-blur-xs cursor-pointer ${
+          className={`absolute top-3 right-3 z-10 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 shadow-sm backdrop-blur-xs cursor-pointer ${
             isFav
               ? 'bg-white text-rose-600 scale-100 ring-2 ring-rose-500/30 shadow-md'
               : 'bg-white/85 hover:bg-white text-[#2B402E] hover:text-rose-600 opacity-90 sm:opacity-0 sm:group-hover:opacity-100'
@@ -79,9 +79,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onOpenDetails
               e.stopPropagation();
               onOpenDetails(product);
             }}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white/95 text-[#182C1C] text-xs font-semibold rounded-md shadow-sm hover:bg-white transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 bg-white/95 text-[#182C1C] text-xs sm:text-sm font-semibold rounded-lg shadow-sm hover:bg-white transition-colors"
           >
-            <Eye className="w-3.5 h-3.5" />
+            <Eye className="w-4 h-4" />
             <span>Xem chi tiết</span>
           </button>
         </div>
@@ -92,23 +92,23 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onOpenDetails
         <div>
           {/* Clean Unboxed Metadata with Typographic Separator */}
           <div className="flex items-center gap-2 text-xs text-[#5C7260] mb-1.5">
-            <span className="uppercase tracking-wider font-semibold text-[11px] text-[#446648]">
+            <span className="uppercase tracking-wider font-semibold text-xs text-[#446648]">
               {product.categoryLabel}
             </span>
             <span aria-hidden="true">·</span>
             <span>{product.height}</span>
           </div>
 
-          <h3 className="text-sm sm:text-base font-semibold text-[#182B1C] line-clamp-1 group-hover:text-[#2A5E33] transition-colors">
+          <h3 className="text-base sm:text-lg font-semibold text-[#182B1C] line-clamp-1 group-hover:text-[#2A5E33] transition-colors">
             {product.name}
           </h3>
 
-          <p className="text-xs text-[#526855] line-clamp-2 mt-1.5 leading-relaxed font-sans">
+          <p className="text-xs sm:text-sm text-[#526855] line-clamp-2 mt-1.5 leading-relaxed font-sans">
             {product.shortDescription}
           </p>
 
           {/* Plant Care Attribute Specs - Clean unboxed text */}
-          <div className="mt-3 pt-3 border-t border-[#233525]/8 flex items-center justify-between text-[11px] text-[#556958]">
+          <div className="mt-3 pt-3 border-t border-[#233525]/8 flex items-center justify-between text-xs text-[#556958]">
             <span>{product.lightRequirement}</span>
             <span aria-hidden="true">·</span>
             <span>Tưới {product.watering}</span>
@@ -118,19 +118,19 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onOpenDetails
         </div>
 
         {/* Pricing and Action Row */}
-        <div className="mt-4 pt-3 flex items-center justify-between border-t border-[#233525]/8">
+        <div className="mt-4 pt-3 flex items-center justify-between border-t border-[#233525]/8 gap-2">
           <div>
             <div className="flex items-baseline gap-2">
-              <span className="text-base sm:text-lg font-bold font-mono text-[#182C1C] tabular-nums">
+              <span className="text-lg sm:text-xl font-bold font-mono text-[#182C1C] tabular-nums">
                 {formatVND(product.price)}
               </span>
               {product.originalPrice && (
-                <span className="text-xs line-through text-[#849987] font-mono tabular-nums">
+                <span className="text-xs sm:text-sm line-through text-[#849987] font-mono tabular-nums">
                   {formatVND(product.originalPrice)}
                 </span>
               )}
             </div>
-            <div className="text-[11px] text-[#697E6C] mt-0.5">
+            <div className="text-xs text-[#697E6C] mt-0.5">
               ★ {product.rating} ({product.reviewCount} đánh giá)
             </div>
           </div>
@@ -139,7 +139,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onOpenDetails
             type="button"
             onClick={handleQuickAdd}
             aria-label={`Thêm ${product.name} vào giỏ hàng`}
-            className={`p-2.5 rounded-lg font-medium text-xs flex items-center justify-center transition-all cursor-pointer ${
+            className={`px-3 py-2.5 rounded-xl font-medium text-xs sm:text-sm flex items-center justify-center transition-all cursor-pointer shrink-0 ${
               justAdded
                 ? 'bg-[#295932] text-white shadow-sm'
                 : 'bg-[#EEF2EC] hover:bg-[#1E3722] hover:text-white text-[#1E3722]'
@@ -148,12 +148,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onOpenDetails
             {justAdded ? (
               <span className="flex items-center gap-1">
                 <Check className="w-4 h-4 text-white" />
-                <span className="text-[11px] font-semibold hidden sm:inline">Đã thêm</span>
+                <span className="text-xs font-semibold hidden sm:inline">Đã thêm</span>
               </span>
             ) : (
               <span className="flex items-center gap-1">
                 <Plus className="w-4 h-4" />
-                <span className="text-[11px] font-semibold hidden sm:inline">Chọn mua</span>
+                <span className="text-xs font-semibold hidden sm:inline">Chọn mua</span>
               </span>
             )}
           </button>

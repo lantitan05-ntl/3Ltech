@@ -1,6 +1,7 @@
 import React from 'react';
 import { Phone, Mail, MapPin, ShieldCheck, HeartHandshake, ArrowRight, Tag } from 'lucide-react';
 import { PageId } from '../types';
+import { useAuth } from '../context/AuthContext';
 
 interface FooterProps {
   onNavigate: (page: PageId, catId?: string) => void;
@@ -13,8 +14,10 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenCareGuide,
   onOpenOrderLookup
 }) => {
+  const { isAdmin } = useAuth();
+
   return (
-    <footer className="bg-[#142316] text-[#D0DBD2] pt-14 pb-20 md:pb-12 border-t border-white/10">
+    <footer className="bg-[#142316] text-[#D0DBD2] pt-14 pb-24 md:pb-12 border-t border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-12 pb-12 border-b border-white/10">
           {/* Brand & Story (5 cols) */}
@@ -45,11 +48,11 @@ export const Footer: React.FC<FooterProps> = ({
               </span>
             </button>
 
-            <p className="text-xs text-[#A9B8AC] leading-relaxed max-w-sm">
+            <p className="text-xs sm:text-sm text-[#A9B8AC] leading-relaxed max-w-sm">
               Không gian sáng tạo và vườn ươm cây cảnh cao cấp tại TP. Hải Phòng. Chúng tôi mang đến những tác phẩm bonsai nghệ thuật và cây cảnh nội thất thuần khí hậu, kết hợp chậu gốm sa sành thủ công tinh tế.
             </p>
 
-            <div className="pt-2 flex flex-col gap-2 text-xs text-[#C5D5C8]">
+            <div className="pt-2 flex flex-col gap-2 text-xs sm:text-sm text-[#C5D5C8]">
               <button
                 onClick={() => onNavigate('contact')}
                 className="flex items-start gap-2 hover:text-white transition-colors text-left cursor-pointer"
@@ -70,10 +73,10 @@ export const Footer: React.FC<FooterProps> = ({
 
           {/* Dedicated Page Links (3 cols) */}
           <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-white">
+            <h4 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-white">
               Chuyển Sang Từng Trang
             </h4>
-            <ul className="space-y-2 text-xs text-[#B2C4B5]">
+            <ul className="space-y-2.5 text-xs sm:text-sm text-[#B2C4B5]">
               <li>
                 <button
                   onClick={() => onNavigate('home')}
@@ -111,7 +114,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onNavigate('tracking')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
-                  Tra Cứu Lộ Trình Đơn Hàng
+                  {isAdmin ? 'Tra Cứu Lộ Trình Đơn Hàng' : 'Theo Dõi Đơn Hàng Của Bạn'}
                 </button>
               </li>
               <li>
@@ -135,10 +138,10 @@ export const Footer: React.FC<FooterProps> = ({
 
           {/* Customer Service & Policies (4 cols) */}
           <div className="lg:col-span-4 space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-white">
+            <h4 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-white">
               Dịch Vụ & Bảo Đảm
             </h4>
-            <ul className="space-y-2 text-xs text-[#B2C4B5]">
+            <ul className="space-y-2.5 text-xs sm:text-sm text-[#B2C4B5]">
               <li>
                 <button
                   onClick={() => onNavigate('guide')}
@@ -154,7 +157,7 @@ export const Footer: React.FC<FooterProps> = ({
                   className="hover:text-white transition-colors cursor-pointer flex items-center gap-1.5"
                 >
                   <ArrowRight className="w-3.5 h-3.5 text-[#5ED074]" />
-                  <span>Tra cứu tiến độ đơn hàng và mã vận đơn</span>
+                  <span>{isAdmin ? 'Tra cứu tiến độ đơn hàng và mã vận đơn' : 'Theo dõi tiến độ đơn hàng của tài khoản'}</span>
                 </button>
               </li>
               <li>

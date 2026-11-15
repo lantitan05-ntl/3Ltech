@@ -1,7 +1,8 @@
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useMemo } from 'react';
 import { PlantProduct, CartItem, Coupon, Order, CustomerInfo, PaymentMethod } from '../types';
 import { AVAILABLE_COUPONS } from '../data/plants';
 import { appendActivityLog } from '../data/activityLogs';
+import { useAuth } from './AuthContext';
 
 export interface CartToastData {
   id: string;
@@ -49,6 +50,7 @@ interface CartContextType {
   openOrderLookup: () => void;
   closeOrderLookup: () => void;
   orders: Order[];
+  myOrders: Order[];
   updateOrderStatus: (orderId: string, status: Order['deliveryStatus']) => void;
   currentOrder: Order | null;
   setCurrentOrder: (order: Order | null) => void;
@@ -61,6 +63,7 @@ const CART_STORAGE_KEY = 'moc_nhien_cart_v1';
 const ORDERS_STORAGE_KEY = 'moc_nhien_orders_v1';
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { currentUser } = useAuth();
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
       const saved = localStorage.getItem(CART_STORAGE_KEY);
@@ -243,6 +246,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const newOrder: Order = {
       id: orderId,
+      userId: currentUser?.id,
       createdAt: new Date().toISOString(),
       items: [...items],
       customer,
@@ -286,6 +290,23 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
   };
 
+  const myOrders = useMemo(() => {
+    if (!currentUser) return [];
+    const userEmail = (currentUser.email || '').trim().toLowerCase();
+    const userPhone = (currentUser.phone || '').replace(/\D/g, '');
+
+    return orders.filter((order) => {
+      if (order.userId) {
+        return order.userId === currentUser.id;
+      }
+      const orderEmail = (order.customer?.email || '').trim().toLowerCase();
+      const orderPhone = (order.customer?.phone || '').replace(/\D/g, '');
+      const matchEmail = Boolean(userEmail && orderEmail && userEmail === orderEmail);
+      const matchPhone = Boolean(userPhone && orderPhone && userPhone === orderPhone);
+      return matchEmail || matchPhone;
+    });
+  }, [orders, currentUser]);
+
   return (
     <CartContext.Provider
       value={{
@@ -324,6 +345,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         openOrderLookup: () => setIsOrderLookupOpen(true),
         closeOrderLookup: () => setIsOrderLookupOpen(false),
         orders,
+        myOrders,
         updateOrderStatus,
         currentOrder,
         setCurrentOrder,

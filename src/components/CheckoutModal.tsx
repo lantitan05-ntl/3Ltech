@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   CreditCard,
@@ -14,12 +14,14 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 import { CustomerInfo, PaymentMethod } from '../types';
 import { formatVND } from '../utils/format';
 
 export const CheckoutModal: React.FC = () => {
   const { isCheckoutOpen, closeCheckout, items, subtotal, discount, shippingFee, total, submitOrder, openCart } =
     useCart();
+  const { currentUser } = useAuth();
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('vietqr');
   const [copiedField, setCopiedField] = useState<string | null>(null);
@@ -45,6 +47,17 @@ export const CheckoutModal: React.FC = () => {
   });
 
   const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({});
+
+  useEffect(() => {
+    if (isCheckoutOpen && currentUser) {
+      setCustomer((prev) => ({
+        ...prev,
+        fullName: prev.fullName || (currentUser.fullName === 'Admin' ? '' : currentUser.fullName || ''),
+        phone: prev.phone || currentUser.phone || '',
+        email: prev.email || currentUser.email || ''
+      }));
+    }
+  }, [isCheckoutOpen, currentUser]);
 
   if (!isCheckoutOpen) return null;
 
@@ -144,16 +157,16 @@ export const CheckoutModal: React.FC = () => {
             <div className="lg:col-span-7 space-y-6">
               {/* Step 1: Customer Information */}
               <div>
-                <h3 className="text-sm font-semibold text-[#182C1C] uppercase tracking-wider mb-3 flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-[#1C3220] text-white text-[11px] font-bold flex items-center justify-center font-mono">
+                <h3 className="text-sm sm:text-base font-semibold text-[#182C1C] uppercase tracking-wider mb-3 flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-[#1C3220] text-white text-xs font-bold flex items-center justify-center font-mono">
                     1
                   </span>
                   <span>Thông Tin Giao Cây Cảnh</span>
                 </h3>
 
-                <div className="space-y-3">
+                <div className="space-y-3.5">
                   <div>
-                    <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                    <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
                       Họ và tên người nhận <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -161,7 +174,7 @@ export const CheckoutModal: React.FC = () => {
                       value={customer.fullName}
                       onChange={(e) => setCustomer({ ...customer, fullName: e.target.value })}
                       placeholder="Ví dụ: Nguyễn Văn An"
-                      className={`w-full px-3.5 py-2.5 bg-white border rounded-lg text-xs text-[#182C1C] focus:outline-none focus:ring-1 ${
+                      className={`w-full px-3.5 py-3 bg-white border rounded-lg text-sm text-[#182C1C] focus:outline-none focus:ring-1 ${
                         formErrors.fullName
                           ? 'border-red-500 focus:ring-red-500'
                           : 'border-[#2B402E]/20 focus:ring-[#2C5732]'
@@ -174,9 +187,9 @@ export const CheckoutModal: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                      <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
                         Số điện thoại <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -184,19 +197,19 @@ export const CheckoutModal: React.FC = () => {
                         value={customer.phone}
                         onChange={(e) => setCustomer({ ...customer, phone: e.target.value })}
                         placeholder="0912 345 678"
-                        className={`w-full px-3.5 py-2.5 bg-white border rounded-lg text-xs text-[#182C1C] focus:outline-none focus:ring-1 ${
+                        className={`w-full px-3.5 py-3 bg-white border rounded-lg text-sm text-[#182C1C] focus:outline-none focus:ring-1 ${
                           formErrors.phone
                             ? 'border-red-500 focus:ring-red-500'
                             : 'border-[#2B402E]/20 focus:ring-[#2C5732]'
                         }`}
                       />
                       {formErrors.phone && (
-                        <p className="text-[11px] text-red-500 mt-1">{formErrors.phone}</p>
+                        <p className="text-xs text-red-500 mt-1">{formErrors.phone}</p>
                       )}
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                      <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
                         Email nhận cẩm nang & hóa đơn
                       </label>
                       <input
@@ -204,20 +217,20 @@ export const CheckoutModal: React.FC = () => {
                         value={customer.email}
                         onChange={(e) => setCustomer({ ...customer, email: e.target.value })}
                         placeholder="tenban@gmail.com"
-                        className="w-full px-3.5 py-2.5 bg-white border border-[#2B402E]/20 rounded-lg text-xs text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                        className="w-full px-3.5 py-3 bg-white border border-[#2B402E]/20 rounded-lg text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                      <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
                         Tỉnh / Thành phố
                       </label>
                       <select
                         value={customer.city}
                         onChange={(e) => setCustomer({ ...customer, city: e.target.value })}
-                        className="w-full px-3.5 py-2.5 bg-white border border-[#2B402E]/20 rounded-lg text-xs text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732] cursor-pointer"
+                        className="w-full px-3.5 py-3 bg-white border border-[#2B402E]/20 rounded-lg text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732] cursor-pointer"
                       >
                         <option value="Hải Phòng">TP. Hải Phòng (Giao hoả tốc)</option>
                         <option value="Hà Nội">Hà Nội (Bọc khung gỗ)</option>
@@ -230,7 +243,7 @@ export const CheckoutModal: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                      <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
                         Quận / Huyện
                       </label>
                       <input
@@ -238,13 +251,13 @@ export const CheckoutModal: React.FC = () => {
                         value={customer.district}
                         onChange={(e) => setCustomer({ ...customer, district: e.target.value })}
                         placeholder="Ví dụ: Quận Thủ Đức / Cầu Giấy"
-                        className="w-full px-3.5 py-2.5 bg-white border border-[#2B402E]/20 rounded-lg text-xs text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                        className="w-full px-3.5 py-3 bg-white border border-[#2B402E]/20 rounded-lg text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                    <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
                       Địa chỉ chi tiết (Số nhà, tên đường, tòa nhà) <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -252,19 +265,19 @@ export const CheckoutModal: React.FC = () => {
                       value={customer.address}
                       onChange={(e) => setCustomer({ ...customer, address: e.target.value })}
                       placeholder="Số 120 Hoàng Hoa Thám, Phường 13..."
-                      className={`w-full px-3.5 py-2.5 bg-white border rounded-lg text-xs text-[#182C1C] focus:outline-none focus:ring-1 ${
+                      className={`w-full px-3.5 py-3 bg-white border rounded-lg text-sm text-[#182C1C] focus:outline-none focus:ring-1 ${
                         formErrors.address
                           ? 'border-red-500 focus:ring-red-500'
                           : 'border-[#2B402E]/20 focus:ring-[#2C5732]'
                       }`}
                     />
                     {formErrors.address && (
-                      <p className="text-[11px] text-red-500 mt-1">{formErrors.address}</p>
+                      <p className="text-xs text-red-500 mt-1">{formErrors.address}</p>
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                    <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
                       Ghi chú vận chuyển cây cảnh
                     </label>
                     <textarea
@@ -272,7 +285,7 @@ export const CheckoutModal: React.FC = () => {
                       value={customer.note}
                       onChange={(e) => setCustomer({ ...customer, note: e.target.value })}
                       placeholder="Ví dụ: Giao giờ hành chính, chung cư có thang máy, gọi trước 15 phút..."
-                      className="w-full px-3.5 py-2 bg-white border border-[#2B402E]/20 rounded-lg text-xs text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                      className="w-full px-3.5 py-2.5 bg-white border border-[#2B402E]/20 rounded-lg text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
                     />
                   </div>
                 </div>
@@ -612,7 +625,7 @@ export const CheckoutModal: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-[#1C3220] hover:bg-[#28482E] disabled:bg-[#728574] text-white font-semibold text-sm rounded-xl shadow-md transition-all active:scale-98 cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 py-4 px-5 bg-[#1C3220] hover:bg-[#28482E] disabled:bg-[#728574] text-white font-semibold text-sm sm:text-base rounded-xl shadow-md transition-all active:scale-98 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <span className="flex items-center gap-2">
@@ -622,7 +635,7 @@ export const CheckoutModal: React.FC = () => {
                   ) : (
                     <span className="flex items-center gap-1.5">
                       <span>Xác Nhận Đặt Hàng ({formatVND(total)})</span>
-                      <ChevronRight className="w-4 h-4" />
+                      <ChevronRight className="w-5 h-5" />
                     </span>
                   )}
                 </button>

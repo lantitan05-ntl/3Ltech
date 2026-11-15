@@ -26,13 +26,13 @@ export const ContactSection: React.FC = () => {
     <section id="lien-he" className="py-16 sm:py-20 bg-[#F8F9F7] border-b border-[#2A3B2C]/10 scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs font-semibold tracking-wider text-[#3D6944] uppercase block mb-1">
+          <span className="text-xs sm:text-sm font-semibold tracking-wider text-[#3D6944] uppercase block mb-1">
             Kết Nối & Hỗ Trợ
           </span>
-          <h2 className="text-lg sm:text-xl font-serif font-bold text-[#162719] mb-2">
+          <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#162719] mb-2">
             Liên Hệ 3L Garden
           </h2>
-          <p className="text-xs sm:text-sm text-[#546857] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#546857] leading-relaxed">
             Bạn cần tư vấn chọn cây hợp mệnh, thiết kế mảng xanh văn phòng hoặc hỗ trợ kỹ thuật nuôi trồng? Đội ngũ kỹ sư 3L Garden luôn sẵn sàng hỗ trợ 24/7.
           </p>
         </div>
@@ -133,7 +133,7 @@ export const ContactSection: React.FC = () => {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                    <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
                       Họ và tên của bạn <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -142,12 +142,12 @@ export const ContactSection: React.FC = () => {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Ví dụ: Nguyễn Minh Đức"
-                      className="w-full px-3.5 py-2.5 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-xs text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                      className="w-full px-3.5 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                    <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
                       Số điện thoại (có Zalo) <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -156,14 +156,14 @@ export const ContactSection: React.FC = () => {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="0912 345 678"
-                      className="w-full px-3.5 py-2.5 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-xs text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                      className="w-full px-3.5 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                    <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
                       Địa chỉ Email
                     </label>
                     <input
@@ -171,18 +171,18 @@ export const ContactSection: React.FC = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="email@vidu.com"
-                      className="w-full px-3.5 py-2.5 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-xs text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                      className="w-full px-3.5 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                    <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
                       Nhu cầu hỗ trợ
                     </label>
                     <select
                       value={topic}
                       onChange={(e) => setTopic(e.target.value)}
-                      className="w-full px-3.5 py-2.5 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-xs text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732] cursor-pointer"
+                      className="w-full px-3.5 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732] cursor-pointer"
                     >
                       <option value="Tư vấn chọn cây phong thủy">Tư vấn chọn cây phong thủy theo mệnh</option>
                       <option value="Tư vấn cây nội thất chung cư">Tư vấn cây nội thất cho căn hộ/văn phòng</option>
@@ -194,7 +194,7 @@ export const ContactSection: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                  <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
                     Nội dung chi tiết hoặc diện tích phòng
                   </label>
                   <textarea
@@ -202,15 +202,15 @@ export const ContactSection: React.FC = () => {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Mô tả không gian (hướng nắng, diện tích, cây bạn yêu thích)..."
-                    className="w-full px-3.5 py-2.5 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-xs text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                    className="w-full px-3.5 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full py-3 px-4 bg-[#1C3220] hover:bg-[#28482E] text-white text-xs font-semibold rounded-xl shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full py-3.5 px-5 bg-[#1C3220] hover:bg-[#28482E] text-white text-sm sm:text-base font-semibold rounded-xl shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
-                  <Send className="w-3.5 h-3.5" />
+                  <Send className="w-4 h-4" />
                   <span>Gửi Yêu Cầu Tư Vấn Ngay</span>
                 </button>
               </form>

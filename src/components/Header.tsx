@@ -13,7 +13,7 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenSearch }) => {
   const { totalItems, openCart, isCartShaking } = useCart();
-  const { currentUser, isAdmin, openMenu } = useAuth();
+  const { currentUser, isAdmin, isStaff, openMenu } = useAuth();
   const { openChat } = useAiChat();
 
   const navItems: { id: PageId; label: string }[] = [
@@ -21,7 +21,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
     { id: 'products', label: 'Sản Phẩm' },
     { id: 'about', label: 'Giới Thiệu' },
     { id: 'guide', label: 'Sổ Tay Chăm Sóc' },
-    { id: 'tracking', label: 'Tra Cứu Đơn' },
+    { id: 'tracking', label: isAdmin ? 'Tra Cứu Đơn' : 'Theo Dõi Đơn' },
     { id: 'vouchers', label: 'Ưu Đãi' },
     { id: 'contact', label: 'Liên Hệ' }
   ];
@@ -29,7 +29,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
   return (
     <header className="sticky top-0 z-40 bg-[#FBFBFA]/95 backdrop-blur-md border-b border-[#2A3B2C]/10 transition-colors w-full max-w-full overflow-hidden">
       {/* Slim Promotional Trust Bar */}
-      <div className="bg-[#1A2E1D] text-[#DCE6DD] text-[11px] sm:text-xs py-1.5 px-3 sm:px-4 text-center font-medium tracking-wide">
+      <div className="bg-[#1A2E1D] text-[#DCE6DD] text-xs sm:text-sm py-2 px-3 sm:px-4 text-center font-medium tracking-wide">
         <div className="flex items-center justify-center flex-wrap gap-x-2 gap-y-0.5 max-w-7xl mx-auto">
           <button
             onClick={() => onNavigate('about')}
@@ -86,7 +86,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
         </button>
 
         {/* Zone 2: Multi-Page Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-6 text-[14px] font-medium text-[#465A49]">
+        <nav className="hidden lg:flex items-center gap-5 xl:gap-6 text-[15px] font-medium text-[#465A49]">
           {navItems.map((item) => {
             const isActive = currentPage === item.id;
             return (
@@ -112,14 +112,14 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
             <button
               onClick={() => onNavigate('admin')}
               aria-label="Mở bảng quản lý Admin"
-              className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs font-bold transition-all cursor-pointer shadow-xs shrink-0 ${
+              className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-xs shrink-0 ${
                 currentPage === 'admin'
                   ? 'bg-[#18361E] text-white border border-[#2B402E]'
                   : 'bg-emerald-100/90 hover:bg-emerald-200 text-emerald-950 border border-emerald-500/40'
               }`}
               title="Mở Bảng Quản Trị Website 3L Garden"
             >
-              <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-700 shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
               <span className="hidden sm:inline">Quản Trị</span>
             </button>
           )}
@@ -128,7 +128,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
           <button
             onClick={() => openChat()}
             aria-label="Trò chuyện với AI tư vấn cây cảnh"
-            className="hidden md:flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-[#EBF3ED] hover:bg-[#DEECDF] text-[#1A3821] border border-[#2D5A34]/20 transition-all cursor-pointer font-medium text-xs shadow-xs shrink-0"
+            className="hidden md:flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-[#EBF3ED] hover:bg-[#DEECDF] text-[#1A3821] border border-[#2D5A34]/20 transition-all cursor-pointer font-medium text-xs sm:text-sm shadow-xs shrink-0"
             title="Trò chuyện với Trợ lý AI 3L Garden 24/7"
           >
             <Sparkles className="w-4 h-4 text-[#2E6B39] animate-pulse" />
@@ -139,7 +139,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
           <button
             onClick={onOpenSearch}
             aria-label="Tìm kiếm sản phẩm cây cảnh"
-            className="p-1.5 sm:p-2 text-[#384A3B] hover:text-[#162719] hover:bg-[#EEF1EB] rounded-lg transition-colors cursor-pointer shrink-0"
+            className="p-2 text-[#384A3B] hover:text-[#162719] hover:bg-[#EEF1EB] rounded-xl transition-colors cursor-pointer shrink-0"
             title="Tìm kiếm cây cảnh"
           >
             <Search className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -149,19 +149,19 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
           <button
             onClick={openCart}
             aria-label="Mở giỏ hàng"
-            className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2.5 bg-[#1C3320] hover:bg-[#27452D] text-white text-xs sm:text-sm font-semibold rounded-lg shadow-sm transition-all active:scale-98 cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 bg-[#1C3320] hover:bg-[#27452D] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition-all active:scale-98 cursor-pointer whitespace-nowrap shrink-0 ${
               isCartShaking ? 'ring-2 ring-[#4CAF50]/60 ring-offset-2' : ''
             }`}
           >
             <ShoppingBag
-              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform ${
+              className={`w-4 h-4 transition-transform ${
                 isCartShaking ? 'animate-cart-shake text-[#88EB9E]' : ''
               }`}
             />
             <span className="hidden sm:inline">Giỏ Hàng</span>
             <span
               key={totalItems}
-              className={`px-1.5 py-0.5 rounded-md text-[11px] sm:text-xs font-mono font-bold transition-all ${
+              className={`px-1.5 py-0.5 rounded-md text-xs font-mono font-bold transition-all ${
                 isCartShaking
                   ? 'animate-badge-pop bg-[#43A047] text-white scale-110 shadow-sm'
                   : totalItems > 0
@@ -177,7 +177,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
           <button
             onClick={openMenu}
             aria-label="Mở menu tài khoản & điều hướng"
-            className={`flex items-center gap-1.5 sm:gap-2 p-1.5 sm:px-3 sm:py-2 rounded-lg border transition-all cursor-pointer shrink-0 ${
+            className={`flex items-center gap-1.5 sm:gap-2 p-2 sm:px-3.5 sm:py-2 rounded-xl border transition-all cursor-pointer shrink-0 ${
               isAdmin
                 ? 'bg-[#EAF3EC] border-emerald-600/40 text-[#14321A]'
                 : 'bg-[#EEF2EC] hover:bg-[#E0E7DC] text-[#1A3420] border-[#2B402E]/15'
@@ -186,8 +186,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
           >
             {currentUser ? (
               <div
-                className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full text-white text-[10px] sm:text-[11px] font-bold flex items-center justify-center uppercase shrink-0 ${
-                  isAdmin ? 'bg-emerald-800' : 'bg-[#1C3220]'
+                className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full text-white text-[11px] font-bold flex items-center justify-center uppercase shrink-0 ${
+                  isAdmin ? 'bg-emerald-800' : isStaff ? 'bg-sky-700' : 'bg-[#1C3220]'
                 }`}
               >
                 {isAdmin ? 'A' : currentUser.fullName.charAt(0)}
@@ -195,7 +195,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
             ) : (
               <Menu className="w-4 h-4 sm:w-5 sm:h-5 text-[#1C3220]" />
             )}
-            <span className="hidden md:inline text-xs font-semibold">
+            <span className="hidden md:inline text-xs sm:text-sm font-semibold">
               {currentUser ? (isAdmin ? 'Admin' : currentUser.fullName.split(' ').slice(-1)[0]) : 'Menu'}
             </span>
           </button>

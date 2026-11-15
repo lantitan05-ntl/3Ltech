@@ -12,6 +12,7 @@ import {
   Compass
 } from 'lucide-react';
 import { useAiChat } from '../context/AiChatContext';
+import { useAuth } from '../context/AuthContext';
 import { PageId, PlantCategory } from '../types';
 
 interface HomeFunctionHubProps {
@@ -20,6 +21,7 @@ interface HomeFunctionHubProps {
 
 export const HomeFunctionHub: React.FC<HomeFunctionHubProps> = ({ onNavigate }) => {
   const { openChat } = useAiChat();
+  const { isAdmin } = useAuth();
 
   const navigationPortals: {
     page: PageId;
@@ -55,8 +57,8 @@ export const HomeFunctionHub: React.FC<HomeFunctionHubProps> = ({ onNavigate }) 
     },
     {
       page: 'tracking',
-      title: 'Tra Cứu Đơn Hàng',
-      subtitle: 'Kiểm tra mã vận đơn & lộ trình giao 24/7',
+      title: isAdmin ? 'Tra Cứu Đơn Hàng' : 'Theo Dõi Đơn Hàng',
+      subtitle: isAdmin ? 'Kiểm tra mã vận đơn & lộ trình giao 24/7' : 'Xem tiến độ giao cây của tài khoản bạn',
       badge: 'Tiện Ích',
       icon: <PackageSearch className="w-5 h-5" />,
       colorClasses: 'bg-[#EEF1EB] text-[#2A4D32] group-hover:bg-[#213F29] group-hover:text-white'
@@ -93,19 +95,19 @@ export const HomeFunctionHub: React.FC<HomeFunctionHubProps> = ({ onNavigate }) 
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#3D6944] uppercase mb-1">
-              <Compass className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold tracking-wider text-[#3D6944] uppercase mb-1">
+              <Compass className="w-4 h-4" />
               <span>Mục Điều Hướng Trang Chính</span>
             </div>
-            <h2 className="text-lg sm:text-xl font-serif font-bold text-[#142918]">
+            <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#142918]">
               Khám Phá Các Phân Mục Chuyên Sâu Của 3L Garden
             </h2>
           </div>
           <button
             onClick={() => openChat()}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#24562D] hover:text-[#16381C] bg-[#EBF3ED] hover:bg-[#DEECDF] px-3.5 py-2 rounded-xl transition-all cursor-pointer self-start md:self-auto border border-[#2D5A34]/20"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#24562D] hover:text-[#16381C] bg-[#EBF3ED] hover:bg-[#DEECDF] px-4 py-2.5 rounded-xl transition-all cursor-pointer self-start md:self-auto border border-[#2D5A34]/20"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
+            <Sparkles className="w-4 h-4 text-amber-500 animate-pulse" />
             <span>Cần tư vấn ngay? Chat với AI 24/7</span>
           </button>
         </div>
@@ -126,13 +128,13 @@ export const HomeFunctionHub: React.FC<HomeFunctionHubProps> = ({ onNavigate }) 
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-1 mb-1">
-                  <span className="text-xs font-medium text-[#5A745E]">{portal.badge}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#869E8B] group-hover:text-[#18361E] group-hover:translate-x-1 transition-all" />
+                  <span className="text-xs sm:text-sm font-medium text-[#5A745E]">{portal.badge}</span>
+                  <ArrowRight className="w-4 h-4 text-[#869E8B] group-hover:text-[#18361E] group-hover:translate-x-1 transition-all" />
                 </div>
-                <h3 className="text-base font-semibold text-[#162919] group-hover:text-[#25562F] transition-colors truncate">
+                <h3 className="text-base sm:text-lg font-semibold text-[#162919] group-hover:text-[#25562F] transition-colors truncate">
                   {portal.title}
                 </h3>
-                <p className="text-xs text-[#526856] mt-0.5 line-clamp-1">
+                <p className="text-xs sm:text-sm text-[#526856] mt-0.5 line-clamp-1">
                   {portal.subtitle}
                 </p>
               </div>
@@ -143,7 +145,7 @@ export const HomeFunctionHub: React.FC<HomeFunctionHubProps> = ({ onNavigate }) 
         {/* Quick Category Jump Bar to Product Catalog */}
         <div className="pt-6 border-t border-[#2A3B2C]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-[#182C1C] uppercase tracking-wider">
+            <span className="text-xs sm:text-sm font-semibold text-[#182C1C] uppercase tracking-wider">
               Danh Mục Cây Nhanh:
             </span>
           </div>
@@ -152,10 +154,10 @@ export const HomeFunctionHub: React.FC<HomeFunctionHubProps> = ({ onNavigate }) 
               <button
                 key={cat.id}
                 onClick={() => onNavigate('products', cat.id)}
-                className="px-3.5 py-1.5 rounded-lg bg-[#F3F6F2] hover:bg-[#1E3B24] hover:text-white text-[#29452E] text-xs font-medium border border-[#2B402E]/10 transition-all cursor-pointer whitespace-nowrap shrink-0 group"
+                className="px-4 py-2 rounded-xl bg-[#F3F6F2] hover:bg-[#1E3B24] hover:text-white text-[#29452E] text-xs sm:text-sm font-medium border border-[#2B402E]/10 transition-all cursor-pointer whitespace-nowrap shrink-0 group"
               >
                 <span>{cat.label}</span>
-                <span className="text-[10px] text-[#637C67] group-hover:text-emerald-200 ml-1.5 opacity-80">
+                <span className="text-xs text-[#637C67] group-hover:text-emerald-200 ml-1.5 opacity-80">
                   →
                 </span>
               </button>

@@ -39,7 +39,8 @@ import { PlantCategory, PageId, PlantProduct } from './types';
 import { Sprout, Sparkles, Quote, PhoneCall, ArrowRight, BookOpen, Compass, ShieldCheck, Heart } from 'lucide-react';
 
 function ShopContent() {
-  const { selectedProduct, setSelectedProduct, openCareGuide } = useCart();
+  const { selectedProduct, setSelectedProduct } = useCart();
+  const { isAdmin } = useAuth();
   const { openChat } = useAiChat();
   const { favoriteProducts } = useFavorites();
 
@@ -53,7 +54,7 @@ function ShopContent() {
     if (rawHash === 'san-pham') return 'products';
     if (rawHash === 'gioi-thieu') return 'about';
     if (rawHash === 'cam-nang') return 'guide';
-    if (rawHash === 'tra-cuu') return 'tracking';
+    if (rawHash === 'tra-cuu' || rawHash === 'theo-doi') return 'tracking';
     if (rawHash === 'uu-dai') return 'vouchers';
     if (rawHash === 'lien-he') return 'contact';
     if (rawHash === 'quan-tri' || rawHash === 'admin') return 'admin';
@@ -116,7 +117,7 @@ function ShopContent() {
       } else if (rawHash === 'cam-nang') {
         setCurrentPage('guide');
         window.scrollTo({ top: 0, behavior: 'instant' });
-      } else if (rawHash === 'tra-cuu') {
+      } else if (rawHash === 'tra-cuu' || rawHash === 'theo-doi') {
         setCurrentPage('tracking');
         window.scrollTo({ top: 0, behavior: 'instant' });
       } else if (rawHash === 'uu-dai') {
@@ -230,20 +231,20 @@ function ShopContent() {
             <FadeIn direction="up">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#3D6944] uppercase mb-1">
-                    <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                  <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold tracking-wider text-[#3D6944] uppercase mb-1">
+                    <Sparkles className="w-4 h-4 text-emerald-600" />
                     <span>Bộ Sưu Tập Tiêu Biểu</span>
                   </div>
-                  <h2 className="text-lg sm:text-xl font-serif font-bold text-[#142918]">
+                  <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#142918]">
                     Tác Phẩm Cây Cảnh & Bonsai Bán Chạy Nhất
                   </h2>
                 </div>
                 <button
                   onClick={() => navigateTo('products')}
-                  className="inline-flex items-center gap-2 text-xs font-semibold text-[#1F4C27] hover:text-[#123118] bg-[#EAEFEA] hover:bg-[#DEE7DE] px-4 py-2.5 rounded-xl transition-all cursor-pointer self-start sm:self-auto group border border-[#2B402E]/10"
+                  className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#1F4C27] hover:text-[#123118] bg-[#EAEFEA] hover:bg-[#DEE7DE] px-5 py-3 rounded-xl transition-all cursor-pointer self-start sm:self-auto group border border-[#2B402E]/10"
                 >
                   <span>Xem tất cả {products.length}+ tác phẩm</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </button>
               </div>
 
@@ -262,11 +263,11 @@ function ShopContent() {
               <div className="mt-12 text-center">
                 <button
                   onClick={() => navigateTo('products')}
-                  className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#1B3520] hover:bg-[#284E2F] text-white font-semibold text-sm rounded-xl shadow-md transition-all active:scale-98 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-[#1B3520] hover:bg-[#284E2F] text-white font-semibold text-sm sm:text-base rounded-xl shadow-md transition-all active:scale-98 cursor-pointer"
                 >
-                  <Sprout className="w-4 h-4 text-emerald-400" />
+                  <Sprout className="w-5 h-5 text-emerald-400" />
                   <span>Khám Phá Toàn Bộ Cửa Hàng Cây Cảnh</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-5 h-5" />
                 </button>
               </div>
             </FadeIn>
@@ -277,26 +278,26 @@ function ShopContent() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-5 space-y-4">
-                  <span className="text-xs font-semibold tracking-wider text-[#3D6944] uppercase block">
+                  <span className="text-xs sm:text-sm font-semibold tracking-wider text-[#3D6944] uppercase block">
                     Cẩm Nang Dưỡng Cây
                   </span>
-                  <h2 className="text-lg sm:text-xl font-serif font-bold text-[#142817] leading-tight">
+                  <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#142817] leading-tight">
                     Nuôi cây không khó khi bạn hiểu nhịp thở của tự nhiên
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#546A57] leading-relaxed">
+                  <p className="text-sm sm:text-base text-[#546A57] leading-relaxed">
                     Tại 3L Garden, chúng tôi không chỉ bán cây mà còn đồng hành chăm sóc trọn đời. Từ kỹ thuật tưới nước "bất can bất tưới" đến cách đo ánh sáng phòng máy lạnh đều được nghệ nhân ghi chú tỉ mỉ.
                   </p>
                   <div className="pt-2 flex flex-wrap gap-3">
                     <button
                       onClick={() => navigateTo('guide')}
-                      className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#265730] hover:bg-[#316E3E] text-white text-xs font-semibold shadow-sm transition-all cursor-pointer"
+                      className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-[#265730] hover:bg-[#316E3E] text-white text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer"
                     >
                       <BookOpen className="w-4 h-4" />
                       <span>Xem Sổ Tay Chăm Sóc Chi Tiết</span>
                     </button>
                     <button
                       onClick={() => openChat()}
-                      className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#F0F4EF] hover:bg-[#E3EBE1] text-[#1E3E24] text-xs font-semibold border border-[#2B402E]/15 transition-all cursor-pointer"
+                      className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-[#F0F4EF] hover:bg-[#E3EBE1] text-[#1E3E24] text-xs sm:text-sm font-semibold border border-[#2B402E]/15 transition-all cursor-pointer"
                     >
                       <Sparkles className="w-4 h-4 text-emerald-600" />
                       <span>Hỏi Bác Sĩ Cây AI</span>
@@ -343,10 +344,10 @@ function ShopContent() {
           <section className="py-16 bg-[#F8F9F7] border-b border-[#2A3B2C]/10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center max-w-xl mx-auto mb-10">
-                <span className="text-xs font-semibold tracking-wider text-[#3D6944] uppercase block mb-1">
+                <span className="text-xs sm:text-sm font-semibold tracking-wider text-[#3D6944] uppercase block mb-1">
                   Đánh Giá Từ Khách Hàng
                 </span>
-                <h2 className="text-lg sm:text-xl font-serif font-bold text-[#162719]">
+                <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#162719]">
                   Cảm Nhận Từ Những Gia Chủ Yêu Thiên Nhiên
                 </h2>
               </div>
@@ -355,39 +356,39 @@ function ShopContent() {
                 <div className="bg-white p-6 rounded-2xl border border-[#2B402E]/10 flex flex-col justify-between shadow-xs">
                   <div>
                     <Quote className="w-6 h-6 text-[#2E5E36]/30 mb-3" />
-                    <p className="text-xs text-[#3E5242] leading-relaxed italic">
+                    <p className="text-xs sm:text-sm text-[#3E5242] leading-relaxed italic">
                       "Mình đặt cây Bonsai Tùng La Hán về Hải Phòng. Cây đóng thùng gỗ chắc chắn, mở ra lá xanh bóng mướt không rụng 1 cành. Rất thích phong cách gốm sa sành wabi-sabi của 3L Garden."
                     </p>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-xs">
+                  <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-xs sm:text-sm">
                     <strong className="block text-[#182C1C]">KTS. Hoàng Minh Trí</strong>
-                    <span className="text-[11px] text-[#697E6E]">Kiến trúc sư nội thất Hải Phòng</span>
+                    <span className="text-xs text-[#697E6E]">Kiến trúc sư nội thất Hải Phòng</span>
                   </div>
                 </div>
 
                 <div className="bg-white p-6 rounded-2xl border border-[#2B402E]/10 flex flex-col justify-between shadow-xs">
                   <div>
                     <Quote className="w-6 h-6 text-[#2E5E36]/30 mb-3" />
-                    <p className="text-xs text-[#3E5242] leading-relaxed italic">
+                    <p className="text-xs sm:text-sm text-[#3E5242] leading-relaxed italic">
                       "Cây Kim Ngân củ to và dáng vững chãi. Sau 3 tuần cây ra thêm 2 đọt non mập mạp. Rất hài lòng về chất lượng đất vi sinh và tư vấn nhiệt tình của kỹ sư nông nghiệp."
                     </p>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-xs">
+                  <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-xs sm:text-sm">
                     <strong className="block text-[#182C1C]">Chị Lê Thu Trang</strong>
-                    <span className="text-[11px] text-[#697E6E]">Gia chủ tại Thủy Nguyên, Hải Phòng</span>
+                    <span className="text-xs text-[#697E6E]">Gia chủ tại Thủy Nguyên, Hải Phòng</span>
                   </div>
                 </div>
 
                 <div className="bg-white p-6 rounded-2xl border border-[#2B402E]/10 flex flex-col justify-between shadow-xs">
                   <div>
                     <Quote className="w-6 h-6 text-[#2E5E36]/30 mb-3" />
-                    <p className="text-xs text-[#3E5242] leading-relaxed italic">
+                    <p className="text-xs sm:text-sm text-[#3E5242] leading-relaxed italic">
                       "Cây Bàng Singapore thân thẳng đứng tôn hẳn không gian quán cafe lên. Chính sách bảo hành 30 ngày 1 đổi 1 làm mình cực kỳ yên tâm khi mua sắm tại 3L Garden."
                     </p>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-xs">
+                  <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-xs sm:text-sm">
                     <strong className="block text-[#182C1C]">Anh Đặng Quốc Cường</strong>
-                    <span className="text-[11px] text-[#697E6E]">Chủ quán The Coffee Corner, TP. Hải Phòng</span>
+                    <span className="text-xs text-[#697E6E]">Chủ quán The Coffee Corner, TP. Hải Phòng</span>
                   </div>
                 </div>
               </div>
@@ -399,32 +400,32 @@ function ShopContent() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="bg-[#172D1B] text-white rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-md">
                 <div className="space-y-2 text-center lg:text-left">
-                  <h3 className="text-base sm:text-lg font-serif font-bold">
+                  <h3 className="text-lg sm:text-xl font-serif font-bold">
                     Bạn chưa biết chọn loại cây nào hợp với không gian và bản mệnh?
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#D1E0D4] max-w-xl">
+                  <p className="text-sm sm:text-base text-[#D1E0D4] max-w-xl">
                     Đội ngũ nghệ nhân và kỹ sư vườn 3L Garden luôn sẵn sàng hỗ trợ tư vấn cây hợp phong thủy, lượng nắng phòng khách và phòng làm việc miễn phí.
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3 shrink-0">
                   <button
                     onClick={() => openChat()}
-                    className="px-5 py-3 bg-[#387642] hover:bg-[#458C51] text-white font-semibold text-xs rounded-xl transition-all cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 shadow-sm"
+                    className="px-5 py-3.5 bg-[#387642] hover:bg-[#458C51] text-white font-semibold text-xs sm:text-sm rounded-xl transition-all cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 shadow-sm"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
+                    <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
                     <span>Trò Chuyện Với AI 24/7</span>
                   </button>
                   <button
                     onClick={() => navigateTo('contact')}
-                    className="px-5 py-3 bg-[#EBF1EB] hover:bg-[#DEE7DF] text-[#162B1A] font-semibold text-xs rounded-xl transition-all cursor-pointer whitespace-nowrap"
+                    className="px-5 py-3.5 bg-[#EBF1EB] hover:bg-[#DEE7DF] text-[#162B1A] font-semibold text-xs sm:text-sm rounded-xl transition-all cursor-pointer whitespace-nowrap"
                   >
                     Đến Thăm Showroom Hải Phòng
                   </button>
                   <a
                     href="tel:19008829"
-                    className="px-5 py-3 bg-[#2D5A33] hover:bg-[#387040] text-white font-semibold text-xs rounded-xl transition-all text-center cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5"
+                    className="px-5 py-3.5 bg-[#2D5A33] hover:bg-[#387040] text-white font-semibold text-xs sm:text-sm rounded-xl transition-all text-center cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5"
                   >
-                    <PhoneCall className="w-3.5 h-3.5" />
+                    <PhoneCall className="w-4 h-4" />
                     <span>Hotline: 1900 8829</span>
                   </a>
                 </div>
@@ -593,16 +594,16 @@ function ShopContent() {
       )}
 
       {/* ========================================================
-          PAGE 5: TRANG TRA CỨU ĐƠN HÀNG (TRACKING)
+          PAGE 5: TRANG THEO DÕI / TRA CỨU ĐƠN HÀNG (TRACKING)
           ======================================================== */}
       {currentPage === 'tracking' && (
         <main className="flex-1">
           <Breadcrumb
-            items={[{ label: 'Tra Cứu Đơn Hàng' }]}
+            items={[{ label: isAdmin ? 'Tra Cứu Đơn Hàng' : 'Theo Dõi Đơn Hàng' }]}
             onNavigate={navigateTo}
           />
           <FadeIn direction="up">
-            <HomeOrderTracker />
+            <HomeOrderTracker onNavigate={navigateTo} />
           </FadeIn>
         </main>
       )}

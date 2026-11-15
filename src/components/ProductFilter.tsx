@@ -82,7 +82,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Tìm theo tên cây (Kim Tiền, Lan Ý, Thạch Bích, Lưỡi Hổ...)"
-              className="w-full pl-10 pr-9 py-2.5 bg-white border border-[#2B402E]/15 rounded-lg text-sm text-[#182C1C] placeholder-[#758B79] focus:outline-none focus:ring-1 focus:ring-[#2C5A34] focus:border-[#2C5A34] transition-all"
+              className="w-full pl-10 pr-9 py-3 bg-white border border-[#2B402E]/15 rounded-xl text-sm sm:text-base text-[#182C1C] placeholder-[#758B79] focus:outline-none focus:ring-1 focus:ring-[#2C5A34] focus:border-[#2C5A34] transition-all"
             />
             {searchQuery && (
               <button
@@ -97,13 +97,13 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
           <div className="flex items-center gap-2.5 justify-end">
             <button
               onClick={() => setShowAdvanced(!showAdvanced)}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 showAdvanced || hasActiveFilters
                   ? 'bg-[#1D3521] text-white border-[#1D3521]'
                   : 'bg-white text-[#3C5140] border-[#2B402E]/15 hover:bg-[#F2F4F0]'
               }`}
             >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <SlidersHorizontal className="w-4 h-4" />
               <span>Bộ Lọc</span>
               {hasActiveFilters && (
                 <span className="w-1.5 h-1.5 rounded-full bg-white ml-0.5" />
@@ -113,7 +113,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
             <select
               value={sortBy}
               onChange={(e) => onSelectSort(e.target.value)}
-              className="px-3 py-2 bg-white border border-[#2B402E]/15 rounded-lg text-xs font-medium text-[#293E2D] focus:outline-none focus:ring-1 focus:ring-[#2C5A34] cursor-pointer"
+              className="px-3.5 py-2.5 bg-white border border-[#2B402E]/15 rounded-xl text-xs sm:text-sm font-medium text-[#293E2D] focus:outline-none focus:ring-1 focus:ring-[#2C5A34] cursor-pointer"
             >
               {sortOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -125,14 +125,14 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
         </div>
 
         {/* Category Segmented Controls (Section 1.A: Functional buttons with click handlers) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none w-full max-w-full min-w-0">
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none w-full max-w-full min-w-0">
           {categories.map((cat) => {
             const isActive = currentCategory === cat.id;
             return (
               <button
                 key={cat.id}
                 onClick={() => onSelectCategory(cat.id)}
-                className={`px-4 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'bg-[#1C3220] text-white shadow-sm'
                     : 'bg-white hover:bg-[#EEF1EB] text-[#425745] border border-[#2B402E]/10'
@@ -146,15 +146,15 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
 
         {/* Collapsible Advanced Filters (Light, Feng Shui) */}
         {showAdvanced && (
-          <div className="p-4 bg-white rounded-xl border border-[#2B402E]/15 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs animate-in fade-in duration-200">
+          <div className="p-4 sm:p-5 bg-white rounded-xl border border-[#2B402E]/15 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs sm:text-sm animate-in fade-in duration-200">
             <div>
-              <label className="block font-semibold text-[#182C1C] mb-1.5">Ánh Sáng Yêu Cầu</label>
-              <div className="flex flex-wrap gap-1.5">
+              <label className="block font-semibold text-[#182C1C] mb-2">Ánh Sáng Yêu Cầu</label>
+              <div className="flex flex-wrap gap-2">
                 {lightOptions.map((opt) => (
                   <button
                     key={opt.value}
                     onClick={() => onSelectLight(opt.value)}
-                    className={`px-2.5 py-1.5 rounded border transition-colors whitespace-nowrap ${
+                    className={`px-3 py-2 rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                       selectedLight === opt.value
                         ? 'bg-[#295631] text-white border-[#295631]'
                         : 'bg-[#F9F9F7] text-[#425745] border-[#E1E4DF] hover:bg-[#EFEFEA]'
@@ -167,13 +167,13 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
             </div>
 
             <div>
-              <label className="block font-semibold text-[#182C1C] mb-1.5">Phong Thủy Ngũ Hành</label>
-              <div className="flex flex-wrap gap-1.5">
+              <label className="block font-semibold text-[#182C1C] mb-2">Phong Thủy Ngũ Hành</label>
+              <div className="flex flex-wrap gap-2">
                 {fengShuiOptions.map((opt) => (
                   <button
                     key={opt.value}
                     onClick={() => onSelectFengShui(opt.value)}
-                    className={`px-2.5 py-1.5 rounded border transition-colors whitespace-nowrap ${
+                    className={`px-3 py-2 rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                       selectedFengShui === opt.value
                         ? 'bg-[#295631] text-white border-[#295631]'
                         : 'bg-[#F9F9F7] text-[#425745] border-[#E1E4DF] hover:bg-[#EFEFEA]'
@@ -192,7 +192,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
               {hasActiveFilters && (
                 <button
                   onClick={handleResetFilters}
-                  className="text-xs text-[#9B3728] hover:underline font-medium"
+                  className="text-xs sm:text-sm text-[#9B3728] hover:underline font-medium cursor-pointer"
                 >
                   Xóa lọc
                 </button>

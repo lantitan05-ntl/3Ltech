@@ -1,11 +1,13 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
+export type UserRole = 'admin' | 'staff' | 'customer';
+
 export interface User {
   id: string;
   fullName: string;
   email: string;
   phone: string;
-  role?: 'admin' | 'customer';
+  role?: UserRole;
   isAdmin?: boolean;
   status?: 'active' | 'locked';
   totalOrders?: number;
@@ -16,6 +18,7 @@ export interface User {
 interface AuthContextType {
   currentUser: User | null;
   isAdmin: boolean;
+  isStaff: boolean;
   isAuthOpen: boolean;
   authMode: 'login' | 'register';
   allUsers: User[];
@@ -23,7 +26,7 @@ interface AuthContextType {
   closeAuth: () => void;
   login: (emailOrPhone: string, password: string) => { success: boolean; message: string; isAdmin?: boolean };
   register: (fullName: string, phone: string, email: string, password: string) => { success: boolean; message: string };
-  addUser: (userData: { fullName: string; phone: string; email: string; password?: string; role?: 'admin' | 'customer' }) => { success: boolean; message: string };
+  addUser: (userData: { fullName: string; phone: string; email: string; password?: string; role?: 'staff' | 'customer' }) => { success: boolean; message: string };
   updateUser: (userId: string, data: Partial<User & { password?: string }>) => { success: boolean; message: string };
   deleteUser: (userId: string) => { success: boolean; message: string };
   logout: () => void;
@@ -61,6 +64,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const isAdmin = Boolean(
     currentUser && (currentUser.isAdmin || currentUser.role === 'admin' || currentUser.fullName.toLowerCase() === 'admin')
   );
+
+  const isStaff = Boolean(currentUser && !isAdmin && currentUser.role === 'staff');
 
   // Sync current user to localStorage
   useEffect(() => {
@@ -159,6 +164,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           totalOrders: 1,
           totalSpent: 1850000,
           registeredAt: '2026-03-10T10:15:00.000Z'
+        });
+      }
+
+      if (!users.some((u) => u.id === 'u-staff-1')) {
+        users.push({
+          id: 'u-staff-1',
+          fullName: 'Phạm Minh Khuê',
+          phone: '0911223344',
+          email: 'khue.pham@3lgarden.vn',
+          password: '123',
+          role: 'staff',
+          isAdmin: false,
+          status: 'active',
+          totalOrders: 0,
+          totalSpent: 0,
+          registeredAt: '2026-02-05T09:00:00.000Z'
         });
       }
 
@@ -314,8 +335,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { success: true, message: `Đăng ký tài khoản ${fullName} thành công!` };
   };
 
-  // Admin Account Management Methods
-  const addUser = (userData: { fullName: string; phone: string; email: string; password?: string; role?: 'admin' | 'customer' }) => {
+  // Admin Account Management Methods (non-Admin users can only be 'customer' or 'staff')
+  const addUser = (userData: { fullName: string; phone: string; email: string; password?: string; role?: 'staff' | 'customer' }) => {
     const db = getUsersDatabase();
     const existing = db.find(
       (u) =>
@@ -327,13 +348,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { success: false, message: 'Email hoặc số điện thoại đã tồn tại trên hệ thống.' };
     }
 
+    const assignedRole: 'staff' | 'customer' = userData.role === 'staff' ? 'staff' : 'customer';
+
     const newUser = {
       id: `u-${Date.now()}`,
       fullName: userData.fullName.trim(),
       phone: userData.phone.trim(),
       email: userData.email.trim().toLowerCase(),
-      role: userData.role || 'customer',
-      isAdmin: userData.role === 'admin',
+      role: assignedRole,
+      isAdmin: false,
       status: 'active' as const,
       registeredAt: new Date().toISOString()
     };
@@ -351,10 +374,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { success: false, message: 'Không tìm thấy tài khoản cần cập nhật.' };
     }
 
+    const isRootAdmin = db[index].id === 'admin-root' || db[index].role === 'admin' || db[index].isAdmin === true;
+    const nextRole: UserRole = isRootAdmin
+      ? 'admin'
+      : data.role === 'staff'
+      ? 'staff'
+      : data.role === 'customer'
+      ? 'customer'
+      : db[index].role === 'staff'
+      ? 'staff'
+      : 'customer';
+
     const updated = {
       ...db[index],
       ...data,
-      isAdmin: data.role === 'admin' ? true : data.role === 'customer' ? false : db[index].isAdmin
+      role: nextRole,
+      isAdmin: isRootAdmin
     };
 
     db[index] = updated;
@@ -404,6 +439,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         currentUser,
         isAdmin,
+        isStaff,
         isAuthOpen,
         authMode,
         allUsers,

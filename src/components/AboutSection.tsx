@@ -7,13 +7,13 @@ export const AboutSection: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-14">
-          <span className="text-xs font-semibold tracking-wider text-[#3D6944] uppercase block mb-2">
+          <span className="text-xs sm:text-sm font-semibold tracking-wider text-[#3D6944] uppercase block mb-2">
             Về Chúng Tôi · 3L Garden
           </span>
-          <h2 className="text-lg sm:text-2xl font-serif font-bold text-[#162719] mb-3 [text-wrap:balance]">
+          <h2 className="text-xl sm:text-3xl font-serif font-bold text-[#162719] mb-3 [text-wrap:balance]">
             Khởi nguồn từ tình yêu tĩnh tại và nghệ thuật tạo tác thiên nhiên
           </h2>
-          <p className="text-xs sm:text-sm text-[#526655] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#526655] leading-relaxed">
             Đặt tại <strong>Số 11 đường số 10, Phường Lưu Kiếm, TP. Hải Phòng</strong>, 3L Garden là không gian vườn ươm chuyên biệt cho cây cảnh nội thất thuần khí hậu và các tác phẩm bonsai nghệ thuật tạo hình công phu.
           </p>
         </div>
@@ -25,12 +25,12 @@ export const AboutSection: React.FC = () => {
               <div className="w-12 h-12 rounded-xl bg-[#1C3220] text-white flex items-center justify-center font-serif text-xl font-bold mb-4 shadow-sm">
                 L
               </div>
-              <h3 className="text-sm font-semibold text-[#182C1C] mb-2">LÀNH · Sức Sống Tự Nhiên</h3>
-              <p className="text-xs text-[#526855] leading-relaxed">
+              <h3 className="text-base font-semibold text-[#182C1C] mb-2">LÀNH · Sức Sống Tự Nhiên</h3>
+              <p className="text-xs sm:text-sm text-[#526855] leading-relaxed">
                 Mỗi chậu cây đều thuần khí hậu nhiệt đới, dưỡng rễ tơ tự nhiên trong giá thể hữu cơ vi sinh không hóa chất, nhả oxy tươi làm lành không gian sống.
               </p>
             </div>
-            <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-[11px] text-[#2C6236] font-semibold flex items-center gap-1">
+            <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-xs text-[#2C6236] font-semibold flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5" /> 100% Cây thuần khỏe
             </div>
           </div>
@@ -40,12 +40,12 @@ export const AboutSection: React.FC = () => {
               <div className="w-12 h-12 rounded-xl bg-[#1C3220] text-white flex items-center justify-center font-serif text-xl font-bold mb-4 shadow-sm">
                 L
               </div>
-              <h3 className="text-sm font-semibold text-[#182C1C] mb-2">LỘC · Vượng Khí Gia Trạch</h3>
-              <p className="text-xs text-[#526855] leading-relaxed">
+              <h3 className="text-base font-semibold text-[#182C1C] mb-2">LỘC · Vượng Khí Gia Trạch</h3>
+              <p className="text-xs sm:text-sm text-[#526855] leading-relaxed">
                 Được tuyển chọn chuẩn mực theo ngũ hành tương sinh (Kim - Mộc - Thủy - Hỏa - Thổ), mang lại may mắn, tài lộc dồi dào và năng lượng tích cực cho gia chủ.
               </p>
             </div>
-            <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-[11px] text-[#2C6236] font-semibold flex items-center gap-1">
+            <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-xs text-[#2C6236] font-semibold flex items-center gap-1">
               <Award className="w-3.5 h-3.5" /> Phong thủy tương sinh
             </div>
           </div>
@@ -55,12 +55,12 @@ export const AboutSection: React.FC = () => {
               <div className="w-12 h-12 rounded-xl bg-[#1C3220] text-white flex items-center justify-center font-serif text-xl font-bold mb-4 shadow-sm">
                 L
               </div>
-              <h3 className="text-sm font-semibold text-[#182C1C] mb-2">LÂU · Bền Bỉ Trường Tồn</h3>
-              <p className="text-xs text-[#526855] leading-relaxed">
+              <h3 className="text-base font-semibold text-[#182C1C] mb-2">LÂU · Bền Bỉ Trường Tồn</h3>
+              <p className="text-xs sm:text-sm text-[#526855] leading-relaxed">
                 Kết hợp chậu gốm sa sành thủ công Bát Tràng nung củi 1250°C có độ bền trên 20 năm, đi kèm chính sách hỗ trợ kỹ thuật và chăm sóc cây trọn đời.
               </p>
             </div>
-            <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-[11px] text-[#2C6236] font-semibold flex items-center gap-1">
+            <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-xs text-[#2C6236] font-semibold flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" /> Bảo hành 30 ngày 1-đổi-1
             </div>
           </div>

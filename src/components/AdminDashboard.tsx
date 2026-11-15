@@ -43,7 +43,32 @@ import {
   RotateCcw,
   Download,
   RefreshCw,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Star,
+  Award,
+  Trophy,
+  MessageSquareQuote,
+  ThumbsUp,
+  EyeOff,
+  Settings,
+  Store,
+  MapPin,
+  Phone,
+  Mail,
+  User as UserIcon,
+  Layers,
+  Image as ImageIcon,
+  BadgeDollarSign,
+  Boxes,
+  TicketPercent,
+  Reply,
+  Check,
+  Leaf,
+  Sprout,
+  ArrowUpDown,
+  PackageCheck,
+  Send,
+  Briefcase
 } from 'lucide-react';
 import { useAuth, ADMIN_CREDENTIALS, User } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -58,9 +83,12 @@ import {
   ActivityLog,
   ActivityLogCategory,
   ActivityLogStatus,
-  ActivityLogActorRole
+  ActivityLogActorRole,
+  ProductReview,
+  ReviewStatus
 } from '../types';
 import { getActivityLogs, saveActivityLogs, appendActivityLog, INITIAL_ACTIVITY_LOGS } from '../data/activityLogs';
+import { getStoredReviews, saveStoredReviews, recalculateSingleProductRating } from '../data/reviews';
 
 interface AdminDashboardProps {
   onNavigate: (page: PageId) => void;
@@ -143,8 +171,47 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
-  // Active Tab: products, revenue, accounts, orders, logs, vouchers, settings
-  const [activeTab, setActiveTab] = useState<'products' | 'revenue' | 'accounts' | 'orders' | 'logs' | 'vouchers' | 'settings'>('products');
+  // Active Tab: products, revenue, reviews, accounts, orders, logs, vouchers, settings
+  const [activeTab, setActiveTab] = useState<'products' | 'revenue' | 'reviews' | 'accounts' | 'orders' | 'logs' | 'vouchers' | 'settings'>('products');
+
+  // ==========================================
+  // REVIEWS & PRODUCT RANKING STATES
+  // ==========================================
+  const [reviews, setReviews] = useState<ProductReview[]>(() => getStoredReviews());
+  const [reviewsSubTab, setReviewsSubTab] = useState<'ranking' | 'list'>('ranking');
+
+  // Ranking filters
+  const [rankingSearch, setRankingSearch] = useState('');
+  const [rankingCatFilter, setRankingCatFilter] = useState<string>('all');
+  const [rankingSort, setRankingSort] = useState<'rating_desc' | 'reviews_desc' | 'rating_asc' | 'name_asc'>('rating_desc');
+
+  // Reviews list filters
+  const [reviewSearch, setReviewSearch] = useState('');
+  const [reviewProductFilter, setReviewProductFilter] = useState<string>('all');
+  const [reviewRatingFilter, setReviewRatingFilter] = useState<string>('all');
+  const [reviewStatusFilter, setReviewStatusFilter] = useState<string>('all');
+
+  // Modal: Edit Product Ranking / Star Score
+  const [editingRankProduct, setEditingRankProduct] = useState<PlantProduct | null>(null);
+  const [rankRating, setRankRating] = useState<number>(5.0);
+  const [rankReviewCount, setRankReviewCount] = useState<number>(0);
+  const [rankBadge, setRankBadge] = useState<string>('');
+
+  // Modal: Add / Edit Review & Admin Reply
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [editingReview, setEditingReview] = useState<ProductReview | null>(null);
+  const [revProductId, setRevProductId] = useState<string>('');
+  const [revCustomerName, setRevCustomerName] = useState<string>('');
+  const [revCustomerEmail, setRevCustomerEmail] = useState<string>('');
+  const [revRating, setRevRating] = useState<number>(5);
+  const [revTitle, setRevTitle] = useState<string>('');
+  const [revComment, setRevComment] = useState<string>('');
+  const [revStatus, setRevStatus] = useState<ReviewStatus>('approved');
+  const [revVerified, setRevVerified] = useState<boolean>(true);
+  const [revAdminReply, setRevAdminReply] = useState<string>('');
+
+  // Modal: Delete Review Confirmation
+  const [reviewToDelete, setReviewToDelete] = useState<ProductReview | null>(null);
 
   // Internal product list fallback if not supplied by parent
   const [localProducts, setLocalProducts] = useState<PlantProduct[]>(() => {
@@ -513,7 +580,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // ACCOUNT MANAGEMENT STATES
   // ==========================================
   const [accountSearch, setAccountSearch] = useState('');
-  const [accountRoleFilter, setAccountRoleFilter] = useState<'all' | 'admin' | 'customer'>('all');
+  const [accountRoleFilter, setAccountRoleFilter] = useState<'all' | 'admin' | 'staff' | 'customer'>('all');
 
   // Modal: Add / Edit Account
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
@@ -523,7 +590,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [accEmail, setAccEmail] = useState('');
   const [accPhone, setAccPhone] = useState('');
   const [accPassword, setAccPassword] = useState('');
-  const [accRole, setAccRole] = useState<'admin' | 'customer'>('customer');
+  const [accRole, setAccRole] = useState<'staff' | 'customer'>('customer');
   const [accStatus, setAccStatus] = useState<'active' | 'locked'>('active');
 
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
@@ -547,7 +614,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setAccEmail(u.email);
     setAccPhone(u.phone);
     setAccPassword('');
-    setAccRole(u.role === 'admin' ? 'admin' : 'customer');
+    setAccRole(u.role === 'staff' ? 'staff' : 'customer');
     setAccStatus(u.status || 'active');
     setIsAccountModalOpen(true);
   };
@@ -561,11 +628,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
 
     if (editingUser) {
+      const isEditingRootAdmin = editingUser.id === 'admin-root' || editingUser.role === 'admin' || editingUser.isAdmin === true;
+      const resolvedRoleLabel = isEditingRootAdmin
+        ? 'Quản trị viên (Admin)'
+        : accRole === 'staff'
+        ? 'Nhân viên'
+        : 'Khách hàng';
+
       const res = updateUser(editingUser.id, {
         fullName: accName.trim(),
         email: accEmail.trim().toLowerCase(),
         phone: accPhone.trim(),
-        role: accRole,
+        role: isEditingRootAdmin ? 'admin' : accRole,
         status: accStatus,
         ...(accPassword.trim() ? { password: accPassword.trim() } : {})
       });
@@ -576,7 +650,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           category: 'account',
           action: 'UPDATE_USER',
           title: `Cập nhật tài khoản: ${accName.trim()}`,
-          description: `Vai trò: ${accRole === 'admin' ? 'Quản trị viên' : 'Khách hàng'}, Trạng thái: ${accStatus === 'active' ? 'Hoạt động' : 'Tạm khóa'}, Email: ${accEmail}.`,
+          description: `Vai trò: ${resolvedRoleLabel}, Trạng thái: ${accStatus === 'active' ? 'Hoạt động' : 'Tạm khóa'}, Email: ${accEmail}.`,
           status: accStatus === 'locked' ? 'warning' : 'info',
           targetId: editingUser.id
         });
@@ -605,7 +679,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           category: 'account',
           action: 'CREATE_USER',
           title: `Tạo tài khoản mới: ${accName.trim()}`,
-          description: `Email: ${accEmail.trim().toLowerCase()}, Vai trò: ${accRole === 'admin' ? 'Quản trị viên' : 'Khách hàng'}, SĐT: ${accPhone.trim()}.`,
+          description: `Email: ${accEmail.trim().toLowerCase()}, Vai trò: ${accRole === 'staff' ? 'Nhân viên' : 'Khách hàng'}, SĐT: ${accPhone.trim()}.`,
           status: 'success'
         });
         setActivityLogs((prev) => [newLog, ...prev]);
@@ -641,8 +715,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return allUsers.filter((u) => {
       if (accountRoleFilter !== 'all') {
         const isUserAdmin = u.role === 'admin' || u.isAdmin === true;
+        const isUserStaff = !isUserAdmin && u.role === 'staff';
+        const isUserCustomer = !isUserAdmin && !isUserStaff;
         if (accountRoleFilter === 'admin' && !isUserAdmin) return false;
-        if (accountRoleFilter === 'customer' && isUserAdmin) return false;
+        if (accountRoleFilter === 'staff' && !isUserStaff) return false;
+        if (accountRoleFilter === 'customer' && !isUserCustomer) return false;
       }
       if (accountSearch.trim()) {
         const q = accountSearch.toLowerCase();
@@ -852,6 +929,341 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   // ==========================================
+  // REVIEWS & PRODUCT RANKING COMPUTED + HANDLERS
+  // ==========================================
+  React.useEffect(() => {
+    const syncListener = () => {
+      setReviews(getStoredReviews());
+    };
+    window.addEventListener('3l-garden-reviews-updated', syncListener);
+    return () => window.removeEventListener('3l-garden-reviews-updated', syncListener);
+  }, []);
+
+  const averageCatalogRating = useMemo(() => {
+    if (productList.length === 0) return 0;
+    const sum = productList.reduce((acc, p) => acc + (p.rating || 0), 0);
+    return Math.round((sum / productList.length) * 10) / 10;
+  }, [productList]);
+
+  const totalCatalogReviewsCount = useMemo(() => {
+    return productList.reduce((acc, p) => acc + (p.reviewCount || 0), 0);
+  }, [productList]);
+
+  const pendingReviewsCount = useMemo(
+    () => reviews.filter((r) => r.status === 'pending').length,
+    [reviews]
+  );
+
+  const rankedProducts = useMemo(() => {
+    const list = productList.filter((p) => {
+      if (rankingCatFilter !== 'all' && p.category !== rankingCatFilter) return false;
+      if (rankingSearch.trim()) {
+        const q = rankingSearch.toLowerCase();
+        if (
+          !p.name.toLowerCase().includes(q) &&
+          !p.vietnameseName.toLowerCase().includes(q) &&
+          !p.scientificName.toLowerCase().includes(q)
+        ) {
+          return false;
+        }
+      }
+      return true;
+    });
+
+    return [...list].sort((a, b) => {
+      if (rankingSort === 'rating_desc') {
+        if (b.rating !== a.rating) return b.rating - a.rating;
+        return b.reviewCount - a.reviewCount;
+      }
+      if (rankingSort === 'reviews_desc') {
+        if (b.reviewCount !== a.reviewCount) return b.reviewCount - a.reviewCount;
+        return b.rating - a.rating;
+      }
+      if (rankingSort === 'rating_asc') {
+        if (a.rating !== b.rating) return a.rating - b.rating;
+        return a.reviewCount - b.reviewCount;
+      }
+      return a.name.localeCompare(b.name, 'vi');
+    });
+  }, [productList, rankingCatFilter, rankingSearch, rankingSort]);
+
+  const topRankedProduct = useMemo(() => {
+    if (productList.length === 0) return null;
+    return [...productList].sort((a, b) => {
+      if (b.rating !== a.rating) return b.rating - a.rating;
+      return b.reviewCount - a.reviewCount;
+    })[0];
+  }, [productList]);
+
+  const filteredReviews = useMemo(() => {
+    return reviews.filter((r) => {
+      if (reviewProductFilter !== 'all' && r.productId !== reviewProductFilter) return false;
+      if (reviewStatusFilter !== 'all' && r.status !== reviewStatusFilter) return false;
+      if (reviewRatingFilter !== 'all') {
+        if (reviewRatingFilter === 'low' && r.rating > 2) return false;
+        if (reviewRatingFilter !== 'low' && r.rating !== Number(reviewRatingFilter)) return false;
+      }
+      if (reviewSearch.trim()) {
+        const q = reviewSearch.toLowerCase();
+        const productName = productList.find((p) => p.id === r.productId)?.name.toLowerCase() || '';
+        const match =
+          r.customerName.toLowerCase().includes(q) ||
+          r.comment.toLowerCase().includes(q) ||
+          (r.title || '').toLowerCase().includes(q) ||
+          productName.includes(q);
+        if (!match) return false;
+      }
+      return true;
+    });
+  }, [reviews, reviewProductFilter, reviewStatusFilter, reviewRatingFilter, reviewSearch, productList]);
+
+  const openEditRankModal = (product: PlantProduct) => {
+    setEditingRankProduct(product);
+    setRankRating(product.rating);
+    setRankReviewCount(product.reviewCount);
+    setRankBadge(product.badge || '');
+  };
+
+  const handleSaveProductRanking = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingRankProduct) return;
+    const clampedRating = Math.min(5, Math.max(1, Math.round(Number(rankRating) * 10) / 10));
+    const safeCount = Math.max(0, Math.round(Number(rankReviewCount) || 0));
+
+    const updated = productList.map((p) =>
+      p.id === editingRankProduct.id
+        ? {
+            ...p,
+            rating: clampedRating,
+            reviewCount: safeCount,
+            badge: rankBadge.trim() || undefined
+          }
+        : p
+    );
+    updateProductList(updated);
+
+    const newLog = appendActivityLog({
+      actor: currentUser?.fullName || 'Admin',
+      actorRole: 'admin',
+      category: 'product',
+      action: 'UPDATE_PRODUCT_RANKING',
+      title: `Cập nhật xếp hạng: ${editingRankProduct.name}`,
+      description: `Điều chỉnh điểm đánh giá thành ${clampedRating}★ (${safeCount} lượt đánh giá).`,
+      status: 'success',
+      targetId: editingRankProduct.id
+    });
+    setActivityLogs((prev) => [newLog, ...prev]);
+    setEditingRankProduct(null);
+    showToast(`Đã cập nhật xếp hạng ${clampedRating}★ cho "${editingRankProduct.name}"!`);
+  };
+
+  const handleSyncSingleProductRating = (productId: string) => {
+    const target = productList.find((p) => p.id === productId);
+    if (!target) return;
+    const approvedCount = reviews.filter((r) => r.productId === productId && r.status === 'approved').length;
+    if (approvedCount === 0) {
+      showToast(`"${target.name}" chưa có đánh giá chi tiết đã duyệt để đồng bộ.`);
+      return;
+    }
+    const updated = productList.map((p) =>
+      p.id === productId ? recalculateSingleProductRating(p, reviews) : p
+    );
+    updateProductList(updated);
+    const synced = updated.find((p) => p.id === productId);
+    const newLog = appendActivityLog({
+      actor: currentUser?.fullName || 'Admin',
+      actorRole: 'admin',
+      category: 'product',
+      action: 'SYNC_PRODUCT_RATING',
+      title: `Đồng bộ điểm sao: ${target.name}`,
+      description: `Tính lại điểm trung bình từ ${approvedCount} đánh giá đã duyệt: ${synced?.rating}★.`,
+      status: 'info',
+      targetId: productId
+    });
+    setActivityLogs((prev) => [newLog, ...prev]);
+    showToast(`Đã đồng bộ "${target.name}" thành ${synced?.rating}★!`);
+  };
+
+  const handleSyncAllRatings = () => {
+    const updated = productList.map((p) => recalculateSingleProductRating(p, reviews));
+    updateProductList(updated);
+    const newLog = appendActivityLog({
+      actor: currentUser?.fullName || 'Admin',
+      actorRole: 'admin',
+      category: 'product',
+      action: 'SYNC_ALL_RATINGS',
+      title: 'Đồng bộ xếp hạng toàn bộ sản phẩm',
+      description: `Đã đồng bộ lại điểm đánh giá trung bình từ danh sách đánh giá khách hàng đã duyệt.`,
+      status: 'success'
+    });
+    setActivityLogs((prev) => [newLog, ...prev]);
+    showToast('Đã đồng bộ điểm xếp hạng cho tất cả sản phẩm có đánh giá!');
+  };
+
+  const openAddReviewModal = (preselectedProductId?: string) => {
+    setEditingReview(null);
+    setRevProductId(preselectedProductId || productList[0]?.id || '');
+    setRevCustomerName('');
+    setRevCustomerEmail('');
+    setRevRating(5);
+    setRevTitle('');
+    setRevComment('');
+    setRevStatus('approved');
+    setRevVerified(true);
+    setRevAdminReply('');
+    setIsReviewModalOpen(true);
+  };
+
+  const openEditReviewModal = (review: ProductReview) => {
+    setEditingReview(review);
+    setRevProductId(review.productId);
+    setRevCustomerName(review.customerName);
+    setRevCustomerEmail(review.customerEmail || '');
+    setRevRating(review.rating);
+    setRevTitle(review.title || '');
+    setRevComment(review.comment);
+    setRevStatus(review.status);
+    setRevVerified(Boolean(review.verifiedPurchase));
+    setRevAdminReply(review.adminReply || '');
+    setIsReviewModalOpen(true);
+  };
+
+  const handleSaveReview = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!revProductId || !revCustomerName.trim() || !revComment.trim()) return;
+    const targetProduct = productList.find((p) => p.id === revProductId);
+
+    let updatedReviews: ProductReview[];
+    if (editingReview) {
+      updatedReviews = reviews.map((r) =>
+        r.id === editingReview.id
+          ? {
+              ...r,
+              productId: revProductId,
+              customerName: revCustomerName.trim(),
+              customerEmail: revCustomerEmail.trim() || undefined,
+              rating: revRating,
+              title: revTitle.trim() || undefined,
+              comment: revComment.trim(),
+              status: revStatus,
+              verifiedPurchase: revVerified,
+              adminReply: revAdminReply.trim() || undefined,
+              adminReplyAt: revAdminReply.trim()
+                ? r.adminReplyAt || new Date().toISOString()
+                : undefined
+            }
+          : r
+      );
+      showToast('Đã cập nhật đánh giá & phản hồi quản trị!');
+    } else {
+      const created: ProductReview = {
+        id: `rev-${Date.now().toString().slice(-6)}`,
+        productId: revProductId,
+        customerName: revCustomerName.trim(),
+        customerEmail: revCustomerEmail.trim() || undefined,
+        rating: revRating,
+        title: revTitle.trim() || undefined,
+        comment: revComment.trim(),
+        createdAt: new Date().toISOString(),
+        status: revStatus,
+        verifiedPurchase: revVerified,
+        adminReply: revAdminReply.trim() || undefined,
+        adminReplyAt: revAdminReply.trim() ? new Date().toISOString() : undefined
+      };
+      updatedReviews = [created, ...reviews];
+      showToast(`Đã thêm đánh giá mới cho "${targetProduct?.name || revProductId}"!`);
+    }
+
+    setReviews(updatedReviews);
+    saveStoredReviews(updatedReviews);
+
+    if (revStatus === 'approved' && targetProduct) {
+      const updatedProducts = productList.map((p) =>
+        p.id === revProductId
+          ? {
+              ...recalculateSingleProductRating(p, updatedReviews),
+              reviewCount: editingReview ? p.reviewCount : p.reviewCount + 1
+            }
+          : p
+      );
+      updateProductList(updatedProducts);
+    }
+
+    const newLog = appendActivityLog({
+      actor: currentUser?.fullName || 'Admin',
+      actorRole: 'admin',
+      category: 'product',
+      action: editingReview ? 'UPDATE_REVIEW' : 'CREATE_REVIEW',
+      title: `${editingReview ? 'Cập nhật' : 'Thêm'} đánh giá ${revRating}★ cho ${targetProduct?.name || revProductId}`,
+      description: `Khách hàng: ${revCustomerName.trim()} · Trạng thái: ${revStatus}.`,
+      status: 'success',
+      targetId: revProductId
+    });
+    setActivityLogs((prev) => [newLog, ...prev]);
+    setIsReviewModalOpen(false);
+  };
+
+  const handleToggleReviewStatus = (review: ProductReview, nextStatus: ReviewStatus) => {
+    const updatedReviews = reviews.map((r) =>
+      r.id === review.id ? { ...r, status: nextStatus } : r
+    );
+    setReviews(updatedReviews);
+    saveStoredReviews(updatedReviews);
+
+    const targetProduct = productList.find((p) => p.id === review.productId);
+    if (targetProduct) {
+      const updatedProducts = productList.map((p) =>
+        p.id === review.productId ? recalculateSingleProductRating(p, updatedReviews) : p
+      );
+      updateProductList(updatedProducts);
+    }
+
+    const statusText =
+      nextStatus === 'approved' ? 'Duyệt hiển thị' : nextStatus === 'hidden' ? 'Ẩn đánh giá' : 'Chờ duyệt';
+    const newLog = appendActivityLog({
+      actor: currentUser?.fullName || 'Admin',
+      actorRole: 'admin',
+      category: 'product',
+      action: 'MODERATE_REVIEW',
+      title: `${statusText}: ${targetProduct?.name || review.productId}`,
+      description: `Đánh giá của ${review.customerName} (${review.rating}★) chuyển sang trạng thái "${statusText}".`,
+      status: nextStatus === 'hidden' ? 'warning' : 'success',
+      targetId: review.id
+    });
+    setActivityLogs((prev) => [newLog, ...prev]);
+    showToast(`Đã ${statusText.toLowerCase()} đánh giá của ${review.customerName}!`);
+  };
+
+  const handleConfirmDeleteReview = () => {
+    if (!reviewToDelete) return;
+    const updatedReviews = reviews.filter((r) => r.id !== reviewToDelete.id);
+    setReviews(updatedReviews);
+    saveStoredReviews(updatedReviews);
+
+    const targetProduct = productList.find((p) => p.id === reviewToDelete.productId);
+    if (targetProduct) {
+      const updatedProducts = productList.map((p) =>
+        p.id === reviewToDelete.productId ? recalculateSingleProductRating(p, updatedReviews) : p
+      );
+      updateProductList(updatedProducts);
+    }
+
+    const newLog = appendActivityLog({
+      actor: currentUser?.fullName || 'Admin',
+      actorRole: 'admin',
+      category: 'product',
+      action: 'DELETE_REVIEW',
+      title: `Xóa đánh giá #${reviewToDelete.id}`,
+      description: `Đã xóa đánh giá của "${reviewToDelete.customerName}" trên sản phẩm "${targetProduct?.name || reviewToDelete.productId}".`,
+      status: 'warning',
+      targetId: reviewToDelete.id
+    });
+    setActivityLogs((prev) => [newLog, ...prev]);
+    setReviewToDelete(null);
+    showToast('Đã xóa đánh giá khỏi hệ thống!');
+  };
+
+  // ==========================================
   // UNAUTHENTICATED ADMIN GATE
   // ==========================================
   if (!isAdmin) {
@@ -974,15 +1386,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* Main Container */}
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-8 w-full max-w-full overflow-hidden">
-        {/* 5 Stat Metric Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5 mb-6 sm:mb-8">
+        {/* 6 Stat Metric Cards */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5 mb-6 sm:mb-8">
           <div
             onClick={() => setActiveTab('products')}
-            className="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all min-w-0"
+            className="bg-white p-3.5 sm:p-4 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all min-w-0"
           >
             <div className="flex items-center justify-between text-xs text-[#526856] mb-1.5">
               <span className="font-semibold uppercase tracking-wider text-[10px] sm:text-[11px] truncate">Cây Vườn</span>
-              <Package className="w-4 h-4 text-emerald-700 shrink-0" />
+              <span className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                <Package className="w-4 h-4" />
+              </span>
             </div>
             <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">{productList.length}</div>
             <div className="text-[10px] sm:text-[11px] text-emerald-700 font-medium mt-1 truncate">
@@ -992,11 +1406,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <div
             onClick={() => setActiveTab('revenue')}
-            className="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all min-w-0"
+            className="bg-white p-3.5 sm:p-4 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all min-w-0"
           >
             <div className="flex items-center justify-between text-xs text-[#526856] mb-1.5">
               <span className="font-semibold uppercase tracking-wider text-[10px] sm:text-[11px] truncate">Doanh Thu</span>
-              <DollarSign className="w-4 h-4 text-emerald-700 shrink-0" />
+              <span className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                <DollarSign className="w-4 h-4" />
+              </span>
             </div>
             <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817] truncate">
               {totalRevenue.toLocaleString('vi-VN')}₫
@@ -1007,26 +1423,49 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
 
           <div
+            onClick={() => setActiveTab('reviews')}
+            className="bg-white p-3.5 sm:p-4 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-amber-500/40 transition-all min-w-0"
+          >
+            <div className="flex items-center justify-between text-xs text-[#526856] mb-1.5">
+              <span className="font-semibold uppercase tracking-wider text-[10px] sm:text-[11px] truncate">Đánh Giá</span>
+              <span className="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
+              </span>
+            </div>
+            <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817] flex items-baseline gap-1">
+              <span>{averageCatalogRating.toFixed(1)}</span>
+              <span className="text-xs font-sans font-semibold text-amber-600">/ 5.0★</span>
+            </div>
+            <div className="text-[10px] sm:text-[11px] text-[#556F58] mt-1 truncate">
+              {totalCatalogReviewsCount} lượt · {pendingReviewsCount > 0 ? `${pendingReviewsCount} chờ duyệt` : `${reviews.length} phản hồi`}
+            </div>
+          </div>
+
+          <div
             onClick={() => setActiveTab('accounts')}
-            className="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all min-w-0"
+            className="bg-white p-3.5 sm:p-4 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all min-w-0"
           >
             <div className="flex items-center justify-between text-xs text-[#526856] mb-1.5">
               <span className="font-semibold uppercase tracking-wider text-[10px] sm:text-[11px] truncate">Tài Khoản</span>
-              <Users className="w-4 h-4 text-emerald-700 shrink-0" />
+              <span className="w-7 h-7 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
+                <Users className="w-4 h-4" />
+              </span>
             </div>
             <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">{allUsers.length}</div>
             <div className="text-[10px] sm:text-[11px] text-[#556F58] mt-1 truncate">
-              {allUsers.filter((u) => u.role === 'admin' || u.isAdmin).length} Admin · {allUsers.filter((u) => u.role !== 'admin' && !u.isAdmin).length} Khách
+              {allUsers.filter((u) => u.role === 'admin' || u.isAdmin).length} Admin · {allUsers.filter((u) => u.role === 'staff' && !u.isAdmin).length} NV · {allUsers.filter((u) => u.role !== 'admin' && u.role !== 'staff' && !u.isAdmin).length} Khách
             </div>
           </div>
 
           <div
             onClick={() => setActiveTab('orders')}
-            className="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all min-w-0"
+            className="bg-white p-3.5 sm:p-4 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all min-w-0"
           >
             <div className="flex items-center justify-between text-xs text-[#526856] mb-1.5">
               <span className="font-semibold uppercase tracking-wider text-[10px] sm:text-[11px] truncate">Đơn Hàng</span>
-              <ShoppingBag className="w-4 h-4 text-emerald-700 shrink-0" />
+              <span className="w-7 h-7 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center shrink-0">
+                <ShoppingBag className="w-4 h-4" />
+              </span>
             </div>
             <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">{orders.length}</div>
             <div className="text-[10px] sm:text-[11px] text-[#556F58] mt-1 truncate">
@@ -1036,11 +1475,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <div
             onClick={() => setActiveTab('logs')}
-            className="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all col-span-2 sm:col-span-1 min-w-0"
+            className="bg-white p-3.5 sm:p-4 rounded-2xl border border-[#2B402E]/10 shadow-xs cursor-pointer hover:border-emerald-600/40 transition-all min-w-0"
           >
             <div className="flex items-center justify-between text-xs text-[#526856] mb-1.5">
               <span className="font-semibold uppercase tracking-wider text-[10px] sm:text-[11px] truncate">Nhật Ký</span>
-              <History className="w-4 h-4 text-emerald-700 shrink-0" />
+              <span className="w-7 h-7 rounded-lg bg-stone-100 text-stone-700 flex items-center justify-center shrink-0">
+                <History className="w-4 h-4" />
+              </span>
             </div>
             <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">{activityLogs.length}</div>
             <div className="text-[10px] sm:text-[11px] text-emerald-700 font-medium mt-1 truncate">
@@ -1054,85 +1495,118 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="flex border-b border-[#2B402E]/10 bg-[#FAFBF9] overflow-x-auto scrollbar-none w-full max-w-full min-w-0">
             <button
               onClick={() => setActiveTab('products')}
-              className={`px-3.5 sm:px-5 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-1.5 sm:gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-3.5 sm:px-4 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
                 activeTab === 'products'
                   ? 'border-[#265930] text-[#18351E] bg-white font-bold'
                   : 'border-transparent text-[#556E58] hover:text-[#18351E]'
               }`}
             >
-              <Package className="w-4 h-4" />
+              <span className={`w-6 h-6 rounded-lg flex items-center justify-center ${activeTab === 'products' ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-[#556E58]'}`}>
+                <Package className="w-3.5 h-3.5" />
+              </span>
               <span>Sản Phẩm ({productList.length})</span>
             </button>
 
             <button
               onClick={() => setActiveTab('revenue')}
-              className={`px-3.5 sm:px-5 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-1.5 sm:gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-3.5 sm:px-4 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
                 activeTab === 'revenue'
                   ? 'border-[#265930] text-[#18351E] bg-white font-bold'
                   : 'border-transparent text-[#556E58] hover:text-[#18351E]'
               }`}
             >
-              <BarChart3 className="w-4 h-4" />
+              <span className={`w-6 h-6 rounded-lg flex items-center justify-center ${activeTab === 'revenue' ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-[#556E58]'}`}>
+                <BarChart3 className="w-3.5 h-3.5" />
+              </span>
               <span>Doanh Thu</span>
             </button>
 
             <button
+              onClick={() => setActiveTab('reviews')}
+              className={`px-3.5 sm:px-4 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
+                activeTab === 'reviews'
+                  ? 'border-[#265930] text-[#18351E] bg-white font-bold'
+                  : 'border-transparent text-[#556E58] hover:text-[#18351E]'
+              }`}
+            >
+              <span className={`w-6 h-6 rounded-lg flex items-center justify-center ${activeTab === 'reviews' ? 'bg-amber-100 text-amber-700' : 'bg-amber-50 text-amber-600'}`}>
+                <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+              </span>
+              <span>Đánh Giá & Xếp Hạng ({reviews.length})</span>
+              {pendingReviewsCount > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold leading-none">
+                  {pendingReviewsCount}
+                </span>
+              )}
+            </button>
+
+            <button
               onClick={() => setActiveTab('accounts')}
-              className={`px-3.5 sm:px-5 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-1.5 sm:gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-3.5 sm:px-4 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
                 activeTab === 'accounts'
                   ? 'border-[#265930] text-[#18351E] bg-white font-bold'
                   : 'border-transparent text-[#556E58] hover:text-[#18351E]'
               }`}
             >
-              <Users className="w-4 h-4" />
+              <span className={`w-6 h-6 rounded-lg flex items-center justify-center ${activeTab === 'accounts' ? 'bg-sky-100 text-sky-800' : 'bg-stone-100 text-[#556E58]'}`}>
+                <Users className="w-3.5 h-3.5" />
+              </span>
               <span>Tài Khoản ({allUsers.length})</span>
             </button>
 
             <button
               onClick={() => setActiveTab('orders')}
-              className={`px-3.5 sm:px-5 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-1.5 sm:gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-3.5 sm:px-4 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
                 activeTab === 'orders'
                   ? 'border-[#265930] text-[#18351E] bg-white font-bold'
                   : 'border-transparent text-[#556E58] hover:text-[#18351E]'
               }`}
             >
-              <ShoppingBag className="w-4 h-4" />
+              <span className={`w-6 h-6 rounded-lg flex items-center justify-center ${activeTab === 'orders' ? 'bg-purple-100 text-purple-800' : 'bg-stone-100 text-[#556E58]'}`}>
+                <ShoppingBag className="w-3.5 h-3.5" />
+              </span>
               <span>Đơn Hàng ({orders.length})</span>
             </button>
 
             <button
               onClick={() => setActiveTab('logs')}
-              className={`px-3.5 sm:px-5 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-1.5 sm:gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-3.5 sm:px-4 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
                 activeTab === 'logs'
                   ? 'border-[#265930] text-[#18351E] bg-white font-bold'
                   : 'border-transparent text-[#556E58] hover:text-[#18351E]'
               }`}
             >
-              <History className="w-4 h-4" />
+              <span className={`w-6 h-6 rounded-lg flex items-center justify-center ${activeTab === 'logs' ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-[#556E58]'}`}>
+                <History className="w-3.5 h-3.5" />
+              </span>
               <span>Nhật Ký ({activityLogs.length})</span>
             </button>
 
             <button
               onClick={() => setActiveTab('vouchers')}
-              className={`px-3.5 sm:px-5 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-1.5 sm:gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-3.5 sm:px-4 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
                 activeTab === 'vouchers'
                   ? 'border-[#265930] text-[#18351E] bg-white font-bold'
                   : 'border-transparent text-[#556E58] hover:text-[#18351E]'
               }`}
             >
-              <Tag className="w-4 h-4" />
+              <span className={`w-6 h-6 rounded-lg flex items-center justify-center ${activeTab === 'vouchers' ? 'bg-rose-100 text-rose-700' : 'bg-stone-100 text-[#556E58]'}`}>
+                <TicketPercent className="w-3.5 h-3.5" />
+              </span>
               <span>Mã Giảm Giá</span>
             </button>
 
             <button
               onClick={() => setActiveTab('settings')}
-              className={`px-3.5 sm:px-5 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-1.5 sm:gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-3.5 sm:px-4 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
                 activeTab === 'settings'
                   ? 'border-[#265930] text-[#18351E] bg-white font-bold'
                   : 'border-transparent text-[#556E58] hover:text-[#18351E]'
               }`}
             >
-              <KeyRound className="w-4 h-4" />
+              <span className={`w-6 h-6 rounded-lg flex items-center justify-center ${activeTab === 'settings' ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-[#556E58]'}`}>
+                <Settings className="w-3.5 h-3.5" />
+              </span>
               <span>Cấu Hình</span>
             </button>
           </div>
@@ -1145,10 +1619,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {/* Header & Actions */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-6">
                 <div>
-                  <h3 className="text-base font-serif font-bold text-[#142817]">
-                    Danh Sách Tác Phẩm Cây Cảnh & Bonsai Trong Vườn
+                  <h3 className="text-base font-serif font-bold text-[#142817] flex items-center gap-2">
+                    <Sprout className="w-5 h-5 text-emerald-700 shrink-0" />
+                    <span>Danh Sách Tác Phẩm Cây Cảnh & Bonsai Trong Vườn</span>
                   </h3>
-                  <p className="text-xs text-[#526856]">
+                  <p className="text-xs text-[#526856] mt-0.5">
                     Quản trị viên có toàn quyền thêm cây mới, sửa thông tin, đổi giá hoặc xóa tác phẩm khỏi hệ thống.
                   </p>
                 </div>
@@ -1207,16 +1682,57 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               {/* Products Table */}
               <div className="overflow-x-auto border border-[#2B402E]/10 rounded-xl w-full max-w-full">
-                <table className="w-full min-w-[620px] text-left text-xs">
+                <table className="w-full min-w-[700px] text-left text-xs">
                   <thead className="bg-[#FAFBF9] border-b border-[#2B402E]/10 text-[#4B634F] font-semibold uppercase tracking-wider text-[11px]">
                     <tr>
-                      <th className="p-3">Hình Ảnh</th>
-                      <th className="p-3">Tên Cây Cảnh & Thông Số</th>
-                      <th className="p-3">Danh Mục</th>
-                      <th className="p-3">Giá Bán</th>
-                      <th className="p-3">Kho Hàng</th>
-                      <th className="p-3">Phong Thủy</th>
-                      <th className="p-3 text-right">Thao Tác Quản Trị</th>
+                      <th className="p-3">
+                        <span className="inline-flex items-center gap-1.5">
+                          <ImageIcon className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>Hình Ảnh</span>
+                        </span>
+                      </th>
+                      <th className="p-3">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Leaf className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>Tên Cây Cảnh & Thông Số</span>
+                        </span>
+                      </th>
+                      <th className="p-3">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Layers className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>Danh Mục</span>
+                        </span>
+                      </th>
+                      <th className="p-3">
+                        <span className="inline-flex items-center gap-1.5">
+                          <BadgeDollarSign className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>Giá Bán</span>
+                        </span>
+                      </th>
+                      <th className="p-3">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Star className="w-3.5 h-3.5 text-amber-500" />
+                          <span>Xếp Hạng</span>
+                        </span>
+                      </th>
+                      <th className="p-3">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Boxes className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>Kho Hàng</span>
+                        </span>
+                      </th>
+                      <th className="p-3">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>Phong Thủy</span>
+                        </span>
+                      </th>
+                      <th className="p-3 text-right">
+                        <span className="inline-flex items-center gap-1.5">
+                          <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>Thao Tác</span>
+                        </span>
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#2B402E]/10">
@@ -1247,6 +1763,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               {product.originalPrice.toLocaleString('vi-VN')}₫
                             </div>
                           )}
+                        </td>
+                        <td className="p-3">
+                          <button
+                            type="button"
+                            onClick={() => openEditRankModal(product)}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-semibold transition-colors cursor-pointer"
+                            title="Chỉnh điểm xếp hạng & số lượt đánh giá"
+                          >
+                            <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500 shrink-0" />
+                            <span>{product.rating.toFixed(1)}</span>
+                            <span className="text-[10px] text-amber-700/80 font-normal">({product.reviewCount})</span>
+                          </button>
                         </td>
                         <td className="p-3">
                           <button
@@ -1313,10 +1841,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {/* Top Revenue Summary & Export */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-[#2B402E]/10 pb-4 sm:pb-6">
                 <div>
-                  <h3 className="text-base font-serif font-bold text-[#142817]">
-                    Báo Cáo & Phân Tích Doanh Thu Hệ Thống
+                  <h3 className="text-base font-serif font-bold text-[#142817] flex items-center gap-2">
+                    <BarChart3 className="w-5 h-5 text-emerald-700 shrink-0" />
+                    <span>Báo Cáo & Phân Tích Doanh Thu Hệ Thống</span>
                   </h3>
-                  <p className="text-xs text-[#526856]">
+                  <p className="text-xs text-[#526856] mt-0.5">
                     Tổng hợp số liệu tài chính từ tất cả đơn hàng thanh toán qua VietQR, MoMo, Thẻ quốc tế và COD.
                   </p>
                 </div>
@@ -1335,8 +1864,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {/* 3 Analytics Highlights */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
                 <div className="p-4 sm:p-5 rounded-2xl bg-[#F0F5F1] border border-[#2B402E]/15">
-                  <span className="text-[11px] font-semibold text-[#3D6944] uppercase tracking-wider block mb-1">
-                    Tổng Thu Nhận Được
+                  <span className="text-[11px] font-semibold text-[#3D6944] uppercase tracking-wider flex items-center gap-1.5 mb-1">
+                    <Wallet className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                    <span>Tổng Thu Nhận Được</span>
                   </span>
                   <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">
                     {totalRevenue.toLocaleString('vi-VN')}₫
@@ -1347,8 +1877,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
 
                 <div className="p-4 sm:p-5 rounded-2xl bg-[#F0F5F1] border border-[#2B402E]/15">
-                  <span className="text-[11px] font-semibold text-[#3D6944] uppercase tracking-wider block mb-1">
-                    Giá Trị Đơn Trung Bình (AOV)
+                  <span className="text-[11px] font-semibold text-[#3D6944] uppercase tracking-wider flex items-center gap-1.5 mb-1">
+                    <TrendingUp className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                    <span>Giá Trị Đơn Trung Bình (AOV)</span>
                   </span>
                   <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">
                     {averageOrderValue.toLocaleString('vi-VN')}₫
@@ -1359,8 +1890,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
 
                 <div className="p-4 sm:p-5 rounded-2xl bg-[#F0F5F1] border border-[#2B402E]/15">
-                  <span className="text-[11px] font-semibold text-[#3D6944] uppercase tracking-wider block mb-1">
-                    Số Cây Bán Ra Thực Tế
+                  <span className="text-[11px] font-semibold text-[#3D6944] uppercase tracking-wider flex items-center gap-1.5 mb-1">
+                    <PackageCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                    <span>Số Cây Bán Ra Thực Tế</span>
                   </span>
                   <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">
                     {totalItemsSold} Tác Phẩm
@@ -1375,7 +1907,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div className="p-4 sm:p-6 rounded-2xl bg-[#FAFBF9] border border-[#2B402E]/10">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 sm:mb-6">
                   <div>
-                    <h4 className="text-sm font-bold text-[#182C1C]">Biểu Đồ Tăng Trưởng Doanh Số Theo Tháng</h4>
+                    <h4 className="text-sm font-bold text-[#182C1C] flex items-center gap-2">
+                      <TrendingUp className="w-4 h-4 text-emerald-700 shrink-0" />
+                      <span>Biểu Đồ Tăng Trưởng Doanh Số Theo Tháng</span>
+                    </h4>
                     <span className="text-xs text-[#556F59]">Số liệu kinh doanh 6 tháng gần nhất của 3L Garden</span>
                   </div>
                   <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 self-start sm:self-auto">
@@ -1468,17 +2003,586 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           )}
 
           {/* =========================================================
+              TAB: PRODUCT REVIEWS & RATINGS MANAGEMENT (ĐÁNH GIÁ & XẾP HẠNG)
+              ========================================================= */}
+          {activeTab === 'reviews' && (
+            <div className="p-3.5 sm:p-6 space-y-6">
+              {/* Header & Actions */}
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#2B402E]/10 pb-5">
+                <div>
+                  <h3 className="text-base font-serif font-bold text-[#142817] flex items-center gap-2">
+                    <Award className="w-5 h-5 text-amber-600 shrink-0" />
+                    <span>Quản Lý Đánh Giá Khách Hàng & Xếp Hạng Sản Phẩm</span>
+                  </h3>
+                  <p className="text-xs text-[#526856] mt-0.5">
+                    Kiểm duyệt đánh giá thực tế, phản hồi khách hàng dưới danh nghĩa nghệ nhân và điều chỉnh bảng xếp hạng sao trên cửa hàng.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleSyncAllRatings}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-white hover:bg-amber-50 text-[#182C1C] text-xs font-semibold rounded-xl border border-[#2B402E]/20 transition-all cursor-pointer whitespace-nowrap"
+                    title="Tính lại điểm sao trung bình từ các đánh giá đã duyệt"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5 text-amber-600" />
+                    <span>Đồng Bộ Điểm Sao</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openAddReviewModal()}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#1B3620] hover:bg-[#284E2F] text-white text-xs font-semibold rounded-xl shadow-xs transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Thêm Đánh Giá Mới</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* 4 Summary Cards */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="p-3.5 sm:p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-amber-800 uppercase tracking-wider mb-1">
+                    <span>Điểm Trung Bình Vườn</span>
+                    <Star className="w-4 h-4 fill-amber-500 text-amber-500 shrink-0" />
+                  </div>
+                  <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">
+                    {averageCatalogRating.toFixed(1)} <span className="text-xs font-sans text-amber-700">/ 5.0 ★</span>
+                  </div>
+                  <p className="text-[11px] text-amber-900/75 mt-1">
+                    Tính trên {productList.length} tác phẩm đang bày bán
+                  </p>
+                </div>
+
+                <div className="p-3.5 sm:p-4 rounded-2xl bg-[#F0F5F1] border border-[#2B402E]/15">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#3D6944] uppercase tracking-wider mb-1">
+                    <span>Tổng Lượt Đánh Giá</span>
+                    <MessageSquareQuote className="w-4 h-4 text-emerald-700 shrink-0" />
+                  </div>
+                  <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">
+                    {totalCatalogReviewsCount}
+                  </div>
+                  <p className="text-[11px] text-[#526856] mt-1">
+                    {reviews.filter((r) => r.status === 'approved').length} bình luận hiển thị công khai
+                  </p>
+                </div>
+
+                <div className="p-3.5 sm:p-4 rounded-2xl bg-[#FAFBF9] border border-[#2B402E]/15">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#3D6944] uppercase tracking-wider mb-1">
+                    <span>Tác Phẩm Hạng #1</span>
+                    <Trophy className="w-4 h-4 text-amber-600 shrink-0" />
+                  </div>
+                  <div className="text-sm font-serif font-bold text-[#142817] truncate">
+                    {topRankedProduct ? topRankedProduct.name : 'Chưa có dữ liệu'}
+                  </div>
+                  <p className="text-[11px] text-emerald-700 font-semibold mt-1 flex items-center gap-1">
+                    <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                    <span>
+                      {topRankedProduct ? `${topRankedProduct.rating.toFixed(1)}★ (${topRankedProduct.reviewCount} lượt)` : '—'}
+                    </span>
+                  </p>
+                </div>
+
+                <div className="p-3.5 sm:p-4 rounded-2xl bg-[#FAFBF9] border border-[#2B402E]/15">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#526856] uppercase tracking-wider mb-1">
+                    <span>Cần Kiểm Duyệt</span>
+                    <Clock className="w-4 h-4 text-amber-600 shrink-0" />
+                  </div>
+                  <div className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">
+                    {pendingReviewsCount}
+                  </div>
+                  <p className="text-[11px] text-[#526856] mt-1">
+                    Chờ duyệt · {reviews.filter((r) => r.status === 'hidden').length} đánh giá đang ẩn
+                  </p>
+                </div>
+              </div>
+
+              {/* Sub-view Switcher */}
+              <div className="flex flex-wrap items-center gap-2 bg-[#F8FAF7] p-1.5 rounded-xl border border-[#2B402E]/10 w-fit">
+                <button
+                  type="button"
+                  onClick={() => setReviewsSubTab('ranking')}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+                    reviewsSubTab === 'ranking'
+                      ? 'bg-[#1B3620] text-white shadow-xs'
+                      : 'text-[#4B634F] hover:bg-white'
+                  }`}
+                >
+                  <Trophy className="w-4 h-4" />
+                  <span>Bảng Xếp Hạng Sản Phẩm ({rankedProducts.length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReviewsSubTab('list')}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+                    reviewsSubTab === 'list'
+                      ? 'bg-[#1B3620] text-white shadow-xs'
+                      : 'text-[#4B634F] hover:bg-white'
+                  }`}
+                >
+                  <MessageSquareQuote className="w-4 h-4" />
+                  <span>Danh Sách Đánh Giá ({reviews.length})</span>
+                  {pendingReviewsCount > 0 && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold leading-none">
+                      {pendingReviewsCount}
+                    </span>
+                  )}
+                </button>
+              </div>
+
+              {/* SUB-VIEW A: BẢNG XẾP HẠNG SẢN PHẨM */}
+              {reviewsSubTab === 'ranking' && (
+                <div className="space-y-4">
+                  {/* Ranking Filters */}
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 p-3 sm:p-4 bg-[#F8FAF7] rounded-xl border border-[#2B402E]/10">
+                    <div className="sm:col-span-5 relative">
+                      <Search className="w-4 h-4 text-[#69806E] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={rankingSearch}
+                        onChange={(e) => setRankingSearch(e.target.value)}
+                        placeholder="Tìm sản phẩm theo tên hoặc tên khoa học..."
+                        className="w-full pl-9 pr-3 py-2 bg-white border border-[#2B402E]/15 rounded-lg text-xs"
+                      />
+                    </div>
+                    <div className="sm:col-span-4">
+                      <select
+                        value={rankingCatFilter}
+                        onChange={(e) => setRankingCatFilter(e.target.value)}
+                        className="w-full px-3 py-2 bg-white border border-[#2B402E]/15 rounded-lg text-xs"
+                      >
+                        <option value="all">Tất cả danh mục</option>
+                        <option value="bonsai">Bonsai Nghệ Thuật</option>
+                        <option value="indoor">Cây Lọc Không Khí</option>
+                        <option value="fengshui">Cây Phong Thủy</option>
+                        <option value="desktop">Cây Để Bàn Mini</option>
+                        <option value="planters">Chậu Gốm Sa Sành</option>
+                      </select>
+                    </div>
+                    <div className="sm:col-span-3">
+                      <select
+                        value={rankingSort}
+                        onChange={(e) => setRankingSort(e.target.value as any)}
+                        className="w-full px-3 py-2 bg-white border border-[#2B402E]/15 rounded-lg text-xs font-medium"
+                      >
+                        <option value="rating_desc">Xếp hạng cao → thấp</option>
+                        <option value="reviews_desc">Nhiều đánh giá nhất</option>
+                        <option value="rating_asc">Xếp hạng thấp → cao</option>
+                        <option value="name_asc">Tên sản phẩm A → Z</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Ranking Table */}
+                  <div className="overflow-x-auto border border-[#2B402E]/10 rounded-xl w-full max-w-full">
+                    <table className="w-full min-w-[720px] text-left text-xs">
+                      <thead className="bg-[#FAFBF9] border-b border-[#2B402E]/10 text-[#4B634F] font-semibold uppercase tracking-wider text-[11px]">
+                        <tr>
+                          <th className="p-3 w-20">
+                            <span className="inline-flex items-center gap-1">
+                              <Trophy className="w-3.5 h-3.5 text-amber-600" />
+                              <span>Hạng</span>
+                            </span>
+                          </th>
+                          <th className="p-3">
+                            <span className="inline-flex items-center gap-1.5">
+                              <Sprout className="w-3.5 h-3.5 text-emerald-700" />
+                              <span>Sản Phẩm</span>
+                            </span>
+                          </th>
+                          <th className="p-3">
+                            <span className="inline-flex items-center gap-1.5">
+                              <Layers className="w-3.5 h-3.5 text-emerald-700" />
+                              <span>Danh Mục</span>
+                            </span>
+                          </th>
+                          <th className="p-3">
+                            <span className="inline-flex items-center gap-1.5">
+                              <Star className="w-3.5 h-3.5 text-amber-500" />
+                              <span>Điểm Xếp Hạng</span>
+                            </span>
+                          </th>
+                          <th className="p-3">
+                            <span className="inline-flex items-center gap-1.5">
+                              <MessageSquareQuote className="w-3.5 h-3.5 text-emerald-700" />
+                              <span>Số Đánh Giá</span>
+                            </span>
+                          </th>
+                          <th className="p-3">
+                            <span className="inline-flex items-center gap-1.5">
+                              <Award className="w-3.5 h-3.5 text-emerald-700" />
+                              <span>Thẻ Nổi Bật</span>
+                            </span>
+                          </th>
+                          <th className="p-3 text-right">
+                            <span className="inline-flex items-center gap-1.5">
+                              <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-700" />
+                              <span>Thao Tác</span>
+                            </span>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#2B402E]/10">
+                        {rankedProducts.map((product, index) => {
+                          const rankNum = index + 1;
+                          const prodReviews = reviews.filter((r) => r.productId === product.id);
+                          const approvedCount = prodReviews.filter((r) => r.status === 'approved').length;
+                          const percent = Math.min(100, Math.round((product.rating / 5) * 100));
+                          return (
+                            <tr key={product.id} className="hover:bg-[#F9FAF8] transition-colors">
+                              <td className="p-3">
+                                <span
+                                  className={`inline-flex items-center justify-center w-8 h-8 rounded-xl font-bold text-xs border ${
+                                    rankNum === 1
+                                      ? 'bg-amber-100 text-amber-900 border-amber-300 shadow-2xs'
+                                      : rankNum === 2
+                                      ? 'bg-stone-100 text-stone-800 border-stone-300'
+                                      : rankNum === 3
+                                      ? 'bg-orange-100 text-orange-900 border-orange-200'
+                                      : 'bg-[#F8FAF7] text-[#526856] border-[#2B402E]/10'
+                                  }`}
+                                >
+                                  #{rankNum}
+                                </span>
+                              </td>
+                              <td className="p-3">
+                                <div className="flex items-center gap-3">
+                                  <img
+                                    src={product.image}
+                                    alt={product.name}
+                                    className="w-11 h-11 rounded-lg object-cover border border-[#2B402E]/10 shrink-0"
+                                  />
+                                  <div className="min-w-0">
+                                    <div className="font-bold text-[#162719] truncate max-w-[220px]">
+                                      {product.name}
+                                    </div>
+                                    <div className="text-[11px] text-[#607764] truncate max-w-[220px]">
+                                      {product.vietnameseName}
+                                    </div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="p-3">
+                                <span className="px-2 py-0.5 rounded-md bg-[#EEF2EC] text-[#39503D] text-[11px] font-medium">
+                                  {product.categoryLabel}
+                                </span>
+                              </td>
+                              <td className="p-3">
+                                <div className="flex items-center gap-1.5 mb-1">
+                                  <div className="flex items-center gap-0.5">
+                                    {[1, 2, 3, 4, 5].map((s) => (
+                                      <Star
+                                        key={s}
+                                        className={`w-3.5 h-3.5 ${
+                                          s <= Math.round(product.rating)
+                                            ? 'fill-amber-400 text-amber-400'
+                                            : 'text-stone-300'
+                                        }`}
+                                      />
+                                    ))}
+                                  </div>
+                                  <span className="font-mono font-bold text-[#142817]">
+                                    {product.rating.toFixed(1)}
+                                  </span>
+                                </div>
+                                <div className="w-28 h-1.5 bg-stone-100 rounded-full overflow-hidden">
+                                  <div
+                                    style={{ width: `${percent}%` }}
+                                    className="h-full bg-amber-400 rounded-full"
+                                  />
+                                </div>
+                              </td>
+                              <td className="p-3">
+                                <div className="font-bold text-[#162719]">
+                                  {product.reviewCount} lượt hiển thị
+                                </div>
+                                <div className="text-[11px] text-[#556F58]">
+                                  {approvedCount} bình luận chi tiết
+                                </div>
+                              </td>
+                              <td className="p-3">
+                                {product.badge ? (
+                                  <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-semibold">
+                                    {product.badge}
+                                  </span>
+                                ) : (
+                                  <span className="text-stone-400 text-[11px]">Không có</span>
+                                )}
+                              </td>
+                              <td className="p-3 text-right">
+                                <div className="flex items-center justify-end gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditRankModal(product)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer"
+                                    title="Chỉnh sửa điểm xếp hạng & số lượt"
+                                  >
+                                    <Pencil className="w-3.5 h-3.5" />
+                                    <span>Chỉnh Hạng</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSyncSingleProductRating(product.id)}
+                                    className="p-1.5 text-emerald-800 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
+                                    title="Đồng bộ từ bình luận đã duyệt"
+                                  >
+                                    <RefreshCw className="w-4 h-4" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => openAddReviewModal(product.id)}
+                                    className="p-1.5 text-[#1B3620] hover:bg-stone-100 rounded-lg transition-colors cursor-pointer"
+                                    title="Thêm đánh giá cho cây này"
+                                  >
+                                    <Plus className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* SUB-VIEW B: DANH SÁCH ĐÁNH GIÁ KHÁCH HÀNG */}
+              {reviewsSubTab === 'list' && (
+                <div className="space-y-4">
+                  {/* Filters Bar */}
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 p-3 sm:p-4 bg-[#F8FAF7] rounded-xl border border-[#2B402E]/10">
+                    <div className="sm:col-span-4 relative">
+                      <Search className="w-4 h-4 text-[#69806E] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={reviewSearch}
+                        onChange={(e) => setReviewSearch(e.target.value)}
+                        placeholder="Tìm tên khách, nội dung đánh giá hoặc tên cây..."
+                        className="w-full pl-9 pr-3 py-2 bg-white border border-[#2B402E]/15 rounded-lg text-xs"
+                      />
+                    </div>
+                    <div className="sm:col-span-3">
+                      <select
+                        value={reviewProductFilter}
+                        onChange={(e) => setReviewProductFilter(e.target.value)}
+                        className="w-full px-3 py-2 bg-white border border-[#2B402E]/15 rounded-lg text-xs"
+                      >
+                        <option value="all">Tất cả sản phẩm</option>
+                        {productList.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <select
+                        value={reviewRatingFilter}
+                        onChange={(e) => setReviewRatingFilter(e.target.value)}
+                        className="w-full px-3 py-2 bg-white border border-[#2B402E]/15 rounded-lg text-xs"
+                      >
+                        <option value="all">Tất cả số sao</option>
+                        <option value="5">5 Sao ★★★★★</option>
+                        <option value="4">4 Sao ★★★★</option>
+                        <option value="3">3 Sao ★★★</option>
+                        <option value="low">1 - 2 Sao ★</option>
+                      </select>
+                    </div>
+                    <div className="sm:col-span-3">
+                      <select
+                        value={reviewStatusFilter}
+                        onChange={(e) => setReviewStatusFilter(e.target.value)}
+                        className="w-full px-3 py-2 bg-white border border-[#2B402E]/15 rounded-lg text-xs"
+                      >
+                        <option value="all">Tất cả trạng thái ({reviews.length})</option>
+                        <option value="approved">Đã duyệt hiển thị</option>
+                        <option value="pending">Chờ duyệt</option>
+                        <option value="hidden">Đang ẩn</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Reviews List */}
+                  {filteredReviews.length === 0 ? (
+                    <div className="py-12 text-center bg-[#FAFBF9] rounded-2xl border border-dashed border-[#2B402E]/20">
+                      <MessageSquareQuote className="w-10 h-10 text-[#648469] mx-auto mb-2.5 opacity-50" />
+                      <h4 className="text-sm font-semibold text-[#182C1C]">
+                        Không có đánh giá nào khớp bộ lọc
+                      </h4>
+                      <p className="text-xs text-[#586D5B] mt-1">
+                        Thử đổi điều kiện lọc hoặc thêm đánh giá khách hàng mới.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {filteredReviews.map((rev) => {
+                        const prod = productList.find((p) => p.id === rev.productId);
+                        return (
+                          <div
+                            key={rev.id}
+                            className="p-4 sm:p-5 rounded-2xl bg-white border border-[#2B402E]/10 hover:border-emerald-700/30 transition-all shadow-2xs space-y-3"
+                          >
+                            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                              <div className="flex items-start gap-3 min-w-0">
+                                <div className="w-9 h-9 rounded-full bg-[#1C3220] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                                  {rev.customerName.charAt(0).toUpperCase()}
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span className="font-bold text-xs text-[#162719]">
+                                      {rev.customerName}
+                                    </span>
+                                    {rev.verifiedPurchase && (
+                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold">
+                                        <CheckCircle2 className="w-3 h-3" />
+                                        <span>Đã mua tại vườn</span>
+                                      </span>
+                                    )}
+                                    <span
+                                      className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border ${
+                                        rev.status === 'approved'
+                                          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                                          : rev.status === 'pending'
+                                          ? 'bg-amber-100 text-amber-800 border-amber-200'
+                                          : 'bg-stone-100 text-stone-700 border-stone-200'
+                                      }`}
+                                    >
+                                      {rev.status === 'approved'
+                                        ? 'Đang hiển thị'
+                                        : rev.status === 'pending'
+                                        ? 'Chờ duyệt'
+                                        : 'Đã ẩn'}
+                                    </span>
+                                  </div>
+                                  <div className="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-[#5E7361]">
+                                    <span className="inline-flex items-center gap-0.5">
+                                      {[1, 2, 3, 4, 5].map((s) => (
+                                        <Star
+                                          key={s}
+                                          className={`w-3.5 h-3.5 ${
+                                            s <= rev.rating
+                                              ? 'fill-amber-400 text-amber-400'
+                                              : 'text-stone-300'
+                                          }`}
+                                        />
+                                      ))}
+                                    </span>
+                                    <span>·</span>
+                                    <span>{new Date(rev.createdAt).toLocaleDateString('vi-VN')}</span>
+                                    {rev.customerEmail && (
+                                      <>
+                                        <span>·</span>
+                                        <span className="truncate">{rev.customerEmail}</span>
+                                      </>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Linked Product Pill */}
+                              {prod && (
+                                <div className="flex items-center gap-2 bg-[#FAFBF9] px-2.5 py-1.5 rounded-xl border border-[#2B402E]/10 shrink-0 max-w-xs">
+                                  <img
+                                    src={prod.image}
+                                    alt={prod.name}
+                                    className="w-7 h-7 rounded-md object-cover shrink-0"
+                                  />
+                                  <span className="text-[11px] font-semibold text-[#182C1C] truncate">
+                                    {prod.name}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Review Text */}
+                            <div className="pl-0 sm:pl-12 space-y-1.5">
+                              {rev.title && (
+                                <div className="text-xs font-bold text-[#142817]">{rev.title}</div>
+                              )}
+                              <p className="text-xs text-[#3E5542] leading-relaxed">{rev.comment}</p>
+
+                              {/* Admin Reply Box */}
+                              {rev.adminReply && (
+                                <div className="mt-2.5 p-3 rounded-xl bg-[#F0F5F1] border border-emerald-700/15 text-xs">
+                                  <div className="flex items-center gap-1.5 font-bold text-[#193B20] mb-1 text-[11px]">
+                                    <Reply className="w-3.5 h-3.5 text-emerald-700" />
+                                    <span>Phản Hồi Từ Nghệ Nhân 3L Garden</span>
+                                    {rev.adminReplyAt && (
+                                      <span className="font-normal text-[#556F58]">
+                                        · {new Date(rev.adminReplyAt).toLocaleDateString('vi-VN')}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <p className="text-[#354E39] leading-relaxed">{rev.adminReply}</p>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Action Toolbar */}
+                            <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#2B402E]/10">
+                              {rev.status !== 'approved' ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleReviewStatus(rev, 'approved')}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-semibold transition-colors cursor-pointer"
+                                >
+                                  <ThumbsUp className="w-3.5 h-3.5" />
+                                  <span>Duyệt Hiển Thị</span>
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleReviewStatus(rev, 'hidden')}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200 text-[11px] font-semibold transition-colors cursor-pointer"
+                                >
+                                  <EyeOff className="w-3.5 h-3.5" />
+                                  <span>Ẩn Đánh Giá</span>
+                                </button>
+                              )}
+
+                              <button
+                                type="button"
+                                onClick={() => openEditReviewModal(rev)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-800 border border-[#2B402E]/20 text-[11px] font-semibold transition-colors cursor-pointer"
+                              >
+                                <Reply className="w-3.5 h-3.5" />
+                                <span>{rev.adminReply ? 'Sửa / Phản Hồi' : 'Phản Hồi & Sửa'}</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => setReviewToDelete(rev)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-semibold transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Xóa</span>
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* =========================================================
               TAB 3: ACCOUNT MANAGEMENT (QUẢN LÝ TÀI KHOẢN)
               ========================================================= */}
           {activeTab === 'accounts' && (
             <div className="p-3.5 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-6">
                 <div>
-                  <h3 className="text-base font-serif font-bold text-[#142817]">
-                    Quản Lý Tài Khoản Thành Viên & Quản Trị
+                  <h3 className="text-base font-serif font-bold text-[#142817] flex items-center gap-2">
+                    <Users className="w-5 h-5 text-sky-700 shrink-0" />
+                    <span>Quản Lý Tài Khoản Khách Hàng & Nhân Viên</span>
                   </h3>
-                  <p className="text-xs text-[#526856]">
-                    Theo dõi danh sách khách hàng đăng ký, quản lý phân quyền Admin và trạng thái hoạt động.
+                  <p className="text-xs text-[#526856] mt-0.5">
+                    Phân quyền tài khoản (trừ Admin) thành Khách Hàng hoặc Nhân Viên và theo dõi trạng thái hoạt động.
                   </p>
                 </div>
 
@@ -1513,29 +2617,66 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     className="w-full px-3 py-2 bg-white border border-[#2B402E]/15 rounded-lg text-xs"
                   >
                     <option value="all">Tất cả phân quyền ({allUsers.length})</option>
+                    <option value="customer">Khách Hàng</option>
+                    <option value="staff">Nhân Viên</option>
                     <option value="admin">Quản Trị Viên (Admin)</option>
-                    <option value="customer">Khách Hàng Thành Viên</option>
                   </select>
                 </div>
               </div>
 
               {/* Users Table */}
               <div className="overflow-x-auto border border-[#2B402E]/10 rounded-xl w-full max-w-full">
-                <table className="w-full min-w-[640px] text-left text-xs">
+                <table className="w-full min-w-[660px] text-left text-xs">
                   <thead className="bg-[#FAFBF9] border-b border-[#2B402E]/10 text-[#4B634F] font-semibold uppercase tracking-wider text-[11px]">
                     <tr>
-                      <th className="p-3">Người Dùng</th>
-                      <th className="p-3">Email Liên Hệ</th>
-                      <th className="p-3">Số Điện Thoại</th>
-                      <th className="p-3">Phân Quyền</th>
-                      <th className="p-3">Trạng Thái</th>
-                      <th className="p-3">Ngày Đăng Ký</th>
-                      <th className="p-3 text-right">Thao Tác</th>
+                      <th className="p-3">
+                        <span className="inline-flex items-center gap-1.5">
+                          <UserIcon className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>Người Dùng</span>
+                        </span>
+                      </th>
+                      <th className="p-3">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Mail className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>Email Liên Hệ</span>
+                        </span>
+                      </th>
+                      <th className="p-3">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Phone className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>Số Điện Thoại</span>
+                        </span>
+                      </th>
+                      <th className="p-3">
+                        <span className="inline-flex items-center gap-1.5">
+                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>Phân Quyền</span>
+                        </span>
+                      </th>
+                      <th className="p-3">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Activity className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>Trạng Thái</span>
+                        </span>
+                      </th>
+                      <th className="p-3">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Calendar className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>Ngày Đăng Ký</span>
+                        </span>
+                      </th>
+                      <th className="p-3 text-right">
+                        <span className="inline-flex items-center gap-1.5">
+                          <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>Thao Tác</span>
+                        </span>
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#2B402E]/10">
                     {filteredUsers.map((u) => {
                       const isUserAdmin = u.role === 'admin' || u.isAdmin;
+                      const isUserStaff = !isUserAdmin && u.role === 'staff';
                       const isLocked = u.status === 'locked';
                       return (
                         <tr key={u.id} className="hover:bg-[#F9FAF8] transition-colors">
@@ -1543,7 +2684,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             <div className="flex items-center gap-2.5">
                               <div
                                 className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold uppercase text-white ${
-                                  isUserAdmin ? 'bg-emerald-800' : 'bg-[#1C3220]'
+                                  isUserAdmin ? 'bg-emerald-800' : isUserStaff ? 'bg-sky-700' : 'bg-[#1C3220]'
                                 }`}
                               >
                                 {u.fullName.charAt(0)}
@@ -1555,13 +2696,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <td className="p-3 font-mono text-[#39503D]">{u.phone || 'Chưa cập nhật'}</td>
                           <td className="p-3">
                             <span
-                              className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
+                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold ${
                                 isUserAdmin
                                   ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                                  : 'bg-stone-100 text-stone-700'
+                                  : isUserStaff
+                                  ? 'bg-sky-100 text-sky-900 border border-sky-300'
+                                  : 'bg-stone-100 text-stone-700 border border-stone-200'
                               }`}
                             >
-                              {isUserAdmin ? 'Quản Trị Viên' : 'Khách Hàng'}
+                              {isUserAdmin ? (
+                                <>
+                                  <ShieldCheck className="w-3 h-3" />
+                                  <span>Quản Trị Viên</span>
+                                </>
+                              ) : isUserStaff ? (
+                                <>
+                                  <Briefcase className="w-3 h-3" />
+                                  <span>Nhân Viên</span>
+                                </>
+                              ) : (
+                                <>
+                                  <UserIcon className="w-3 h-3" />
+                                  <span>Khách Hàng</span>
+                                </>
+                              )}
                             </span>
                           </td>
                           <td className="p-3">
@@ -1612,10 +2770,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="p-3.5 sm:p-6">
               <div className="flex items-center justify-between gap-3 mb-6">
                 <div>
-                  <h3 className="text-base font-serif font-bold text-[#142817]">
-                    Quản Lý Danh Sách Đơn Hàng ({orders.length})
+                  <h3 className="text-base font-serif font-bold text-[#142817] flex items-center gap-2">
+                    <ShoppingBag className="w-5 h-5 text-purple-700 shrink-0" />
+                    <span>Quản Lý Danh Sách Đơn Hàng ({orders.length})</span>
                   </h3>
-                  <p className="text-xs text-[#526856]">
+                  <p className="text-xs text-[#526856] mt-0.5">
                     Theo dõi tiến độ đóng gói khung gỗ và vận chuyển cây cảnh đến gia chủ.
                   </p>
                 </div>
@@ -1668,18 +2827,36 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                         <div>
-                          <strong className="block text-[#182C1C] mb-1">Thông tin khách hàng:</strong>
-                          <p className="text-[#4E6652]">Họ tên: {order.customer.fullName}</p>
-                          <p className="text-[#4E6652]">Số điện thoại: {order.customer.phone}</p>
-                          <p className="text-[#4E6652]">
-                            Địa chỉ: {order.customer.address}, {order.customer.district}, {order.customer.city}
+                          <strong className="flex items-center gap-1.5 text-[#182C1C] mb-1.5">
+                            <UserIcon className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                            <span>Thông tin khách hàng:</span>
+                          </strong>
+                          <p className="text-[#4E6652] flex items-center gap-1.5">
+                            <UserIcon className="w-3 h-3 text-stone-400 shrink-0" />
+                            <span>Họ tên: {order.customer.fullName}</span>
                           </p>
-                          <p className="text-[#4E6652] mt-1">
-                            Hình thức: <strong>{order.paymentMethod.toUpperCase()}</strong> ({order.paymentStatus === 'paid' ? 'Đã thanh toán' : 'Chờ thu COD'})
+                          <p className="text-[#4E6652] flex items-center gap-1.5 mt-0.5">
+                            <Phone className="w-3 h-3 text-stone-400 shrink-0" />
+                            <span>Số điện thoại: {order.customer.phone}</span>
+                          </p>
+                          <p className="text-[#4E6652] flex items-start gap-1.5 mt-0.5">
+                            <MapPin className="w-3 h-3 text-stone-400 shrink-0 mt-0.5" />
+                            <span>
+                              Địa chỉ: {order.customer.address}, {order.customer.district}, {order.customer.city}
+                            </span>
+                          </p>
+                          <p className="text-[#4E6652] flex items-center gap-1.5 mt-1">
+                            <CreditCard className="w-3 h-3 text-emerald-700 shrink-0" />
+                            <span>
+                              Hình thức: <strong>{order.paymentMethod.toUpperCase()}</strong> ({order.paymentStatus === 'paid' ? 'Đã thanh toán' : 'Chờ thu COD'})
+                            </span>
                           </p>
                         </div>
                         <div>
-                          <strong className="block text-[#182C1C] mb-1">Cây cảnh đã đặt:</strong>
+                          <strong className="flex items-center gap-1.5 text-[#182C1C] mb-1.5">
+                            <Sprout className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                            <span>Cây cảnh đã đặt:</span>
+                          </strong>
                           <ul className="space-y-1">
                             {order.items.map((item, idx) => (
                               <li key={idx} className="flex items-center justify-between text-[#3F5743]">
@@ -1710,6 +2887,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
                 <div>
                   <div className="flex items-center gap-2">
+                    <History className="w-5 h-5 text-emerald-700 shrink-0" />
                     <h3 className="text-base font-serif font-bold text-[#142817]">
                       Nhật Ký Hoạt Động & Kiểm Toán Hệ Thống (Audit Logs)
                     </h3>
@@ -2024,10 +3202,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {activeTab === 'vouchers' && (
             <div className="p-3.5 sm:p-6">
               <div className="mb-6">
-                <h3 className="text-base font-serif font-bold text-[#142817]">
-                  Kho Mã Ưu Đãi & Khuyến Mãi 3L Garden
+                <h3 className="text-base font-serif font-bold text-[#142817] flex items-center gap-2">
+                  <TicketPercent className="w-5 h-5 text-rose-600 shrink-0" />
+                  <span>Kho Mã Ưu Đãi & Khuyến Mãi 3L Garden</span>
                 </h3>
-                <p className="text-xs text-[#526856]">
+                <p className="text-xs text-[#526856] mt-0.5">
                   Các mã giảm giá đang áp dụng khi khách hàng mua cây tại vườn hoặc đặt giao tận nhà.
                 </p>
               </div>
@@ -2036,68 +3215,84 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div className="p-4 sm:p-5 rounded-2xl bg-[#FAFBF9] border border-[#2B402E]/10 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="font-mono font-bold text-sm text-[#1B3A21] bg-white px-2 py-1 rounded border border-[#2B402E]/15">
-                        VUONXANH10
+                      <span className="font-mono font-bold text-sm text-[#1B3A21] bg-white px-2.5 py-1 rounded-lg border border-[#2B402E]/15 inline-flex items-center gap-1.5">
+                        <Tag className="w-3.5 h-3.5 text-emerald-700" />
+                        <span>VUONXANH10</span>
                       </span>
-                      <span className="text-xs font-semibold text-emerald-800">Giảm 10%</span>
+                      <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                        Giảm 10%
+                      </span>
                     </div>
                     <p className="text-xs text-[#526856]">
                       Giảm ngay 10% giá trị đơn hàng cho khách mua cây cảnh nội thất.
                     </p>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-[11px] text-[#2C6236] font-semibold">
-                    Đang hoạt động trên toàn hệ thống
+                  <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-[11px] text-[#2C6236] font-semibold flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>Đang hoạt động trên toàn hệ thống</span>
                   </div>
                 </div>
 
                 <div className="p-4 sm:p-5 rounded-2xl bg-[#FAFBF9] border border-[#2B402E]/10 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="font-mono font-bold text-sm text-[#1B3A21] bg-white px-2 py-1 rounded border border-[#2B402E]/15">
-                        CHAOBAN15
+                      <span className="font-mono font-bold text-sm text-[#1B3A21] bg-white px-2.5 py-1 rounded-lg border border-[#2B402E]/15 inline-flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                        <span>CHAOBAN15</span>
                       </span>
-                      <span className="text-xs font-semibold text-emerald-800">Giảm 15%</span>
+                      <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                        Giảm 15%
+                      </span>
                     </div>
                     <p className="text-xs text-[#526856]">
                       Ưu đãi 15% dành riêng cho khách hàng đăng ký thành viên mới lần đầu.
                     </p>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-[11px] text-[#2C6236] font-semibold">
-                    Áp dụng cho thành viên mới
+                  <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-[11px] text-[#2C6236] font-semibold flex items-center gap-1.5">
+                    <UserIcon className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>Áp dụng cho thành viên mới</span>
                   </div>
                 </div>
 
                 <div className="p-4 sm:p-5 rounded-2xl bg-[#FAFBF9] border border-[#2B402E]/10 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="font-mono font-bold text-sm text-[#1B3A21] bg-white px-2 py-1 rounded border border-[#2B402E]/15">
-                        FREESHIP1TR
+                      <span className="font-mono font-bold text-sm text-[#1B3A21] bg-white px-2.5 py-1 rounded-lg border border-[#2B402E]/15 inline-flex items-center gap-1.5">
+                        <Truck className="w-3.5 h-3.5 text-sky-700" />
+                        <span>FREESHIP1TR</span>
                       </span>
-                      <span className="text-xs font-semibold text-emerald-800">Miễn Phí Ship</span>
+                      <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                        Miễn Phí Ship
+                      </span>
                     </div>
                     <p className="text-xs text-[#526856]">
                       Miễn phí vận chuyển tận nhà kèm đóng khung gỗ cho đơn từ 1.000.000₫.
                     </p>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-[11px] text-[#2C6236] font-semibold">
-                    Tự động gợi ý trong giỏ hàng
+                  <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-[11px] text-[#2C6236] font-semibold flex items-center gap-1.5">
+                    <ShoppingBag className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>Tự động gợi ý trong giỏ hàng</span>
                   </div>
                 </div>
 
                 <div className="p-4 sm:p-5 rounded-2xl bg-[#FAFBF9] border border-[#2B402E]/10 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="font-mono font-bold text-sm text-[#1B3A21] bg-white px-2 py-1 rounded border border-[#2B402E]/15">
-                        BONSAIVIP
+                      <span className="font-mono font-bold text-sm text-[#1B3A21] bg-white px-2.5 py-1 rounded-lg border border-[#2B402E]/15 inline-flex items-center gap-1.5">
+                        <Award className="w-3.5 h-3.5 text-amber-600" />
+                        <span>BONSAIVIP</span>
                       </span>
-                      <span className="text-xs font-semibold text-emerald-800">Giảm 500.000₫</span>
+                      <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                        Giảm 500.000₫
+                      </span>
                     </div>
                     <p className="text-xs text-[#526856]">
                       Khuyến mãi đặc biệt cho các tác phẩm Bonsai Tùng La Hán và cây nghệ thuật cao cấp.
                     </p>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-[11px] text-[#2C6236] font-semibold">
-                    Dành cho đơn từ 3.000.000₫
+                  <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-[11px] text-[#2C6236] font-semibold flex items-center gap-1.5">
+                    <BadgeDollarSign className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>Dành cho đơn từ 3.000.000₫</span>
                   </div>
                 </div>
               </div>
@@ -2110,10 +3305,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {activeTab === 'settings' && (
             <div className="p-3.5 sm:p-6">
               <div className="mb-6">
-                <h3 className="text-base font-serif font-bold text-[#142817]">
-                  Thông Tin Cửa Hàng & Vườn Ươm 3L Garden
+                <h3 className="text-base font-serif font-bold text-[#142817] flex items-center gap-2">
+                  <Settings className="w-5 h-5 text-emerald-700 shrink-0" />
+                  <span>Thông Tin Cửa Hàng & Vườn Ươm 3L Garden</span>
                 </h3>
-                <p className="text-xs text-[#526856]">
+                <p className="text-xs text-[#526856] mt-0.5">
                   Thông tin địa chỉ showroom, hotline và thông tin hỗ trợ kỹ thuật cây xanh.
                 </p>
               </div>
@@ -2126,40 +3322,62 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </h4>
 
                   <div className="space-y-2 text-xs">
-                    <div className="flex justify-between py-1.5 border-b border-[#2B402E]/10">
-                      <span className="text-[#556F58]">Tên tài khoản admin:</span>
+                    <div className="flex justify-between items-center py-1.5 border-b border-[#2B402E]/10 gap-2">
+                      <span className="text-[#556F58] inline-flex items-center gap-1.5">
+                        <UserIcon className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                        <span>Tên tài khoản admin:</span>
+                      </span>
                       <strong className="text-[#152F1A] font-mono">{ADMIN_CREDENTIALS.username}</strong>
                     </div>
-                    <div className="flex justify-between py-1.5 border-b border-[#2B402E]/10">
-                      <span className="text-[#556F58]">Email quản trị:</span>
+                    <div className="flex justify-between items-center py-1.5 border-b border-[#2B402E]/10 gap-2">
+                      <span className="text-[#556F58] inline-flex items-center gap-1.5">
+                        <Mail className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                        <span>Email quản trị:</span>
+                      </span>
                       <strong className="text-[#152F1A]">{ADMIN_CREDENTIALS.email}</strong>
                     </div>
-                    <div className="flex justify-between py-1.5 border-b border-[#2B402E]/10">
-                      <span className="text-[#556F58]">Cấp độ quyền:</span>
+                    <div className="flex justify-between items-center py-1.5 border-b border-[#2B402E]/10 gap-2">
+                      <span className="text-[#556F58] inline-flex items-center gap-1.5">
+                        <KeyRound className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                        <span>Cấp độ quyền:</span>
+                      </span>
                       <strong className="text-emerald-800">Toàn quyền Super Administrator</strong>
                     </div>
                   </div>
                 </div>
 
                 <div className="p-5 rounded-2xl bg-white border border-[#2B402E]/15 space-y-3 shadow-xs">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#16351B]">
-                    Thông Tin Showroom & Hotline Vườn
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#16351B] flex items-center gap-2">
+                    <Store className="w-4 h-4 text-emerald-700 shrink-0" />
+                    <span>Thông Tin Showroom & Hotline Vườn</span>
                   </h4>
                   <div className="space-y-2 text-xs">
-                    <div className="flex justify-between py-1.5 border-b border-[#2B402E]/10">
-                      <span className="text-[#556F58]">Tên thương hiệu:</span>
-                      <strong className="text-[#152F1A]">3L Garden (Lành · Lộc · Lâu)</strong>
+                    <div className="flex justify-between items-center py-1.5 border-b border-[#2B402E]/10 gap-2">
+                      <span className="text-[#556F58] inline-flex items-center gap-1.5 shrink-0">
+                        <Leaf className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                        <span>Tên thương hiệu:</span>
+                      </span>
+                      <strong className="text-[#152F1A] text-right">3L Garden (Lành · Lộc · Lâu)</strong>
                     </div>
-                    <div className="flex justify-between py-1.5 border-b border-[#2B402E]/10">
-                      <span className="text-[#556F58]">Địa chỉ showroom:</span>
-                      <strong className="text-[#152F1A]">Số 11 đường số 10, P. Lưu Kiếm, TP. Hải Phòng</strong>
+                    <div className="flex justify-between items-center py-1.5 border-b border-[#2B402E]/10 gap-2">
+                      <span className="text-[#556F58] inline-flex items-center gap-1.5 shrink-0">
+                        <MapPin className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                        <span>Địa chỉ showroom:</span>
+                      </span>
+                      <strong className="text-[#152F1A] text-right">Số 11 đường số 10, P. Lưu Kiếm, TP. Hải Phòng</strong>
                     </div>
-                    <div className="flex justify-between py-1.5 border-b border-[#2B402E]/10">
-                      <span className="text-[#556F58]">Hotline tư vấn:</span>
+                    <div className="flex justify-between items-center py-1.5 border-b border-[#2B402E]/10 gap-2">
+                      <span className="text-[#556F58] inline-flex items-center gap-1.5 shrink-0">
+                        <Phone className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                        <span>Hotline tư vấn:</span>
+                      </span>
                       <strong className="text-[#152F1A] font-mono">1900 8829</strong>
                     </div>
-                    <div className="flex justify-between py-1.5 border-b border-[#2B402E]/10">
-                      <span className="text-[#556F58]">Giờ mở cửa:</span>
+                    <div className="flex justify-between items-center py-1.5 border-b border-[#2B402E]/10 gap-2">
+                      <span className="text-[#556F58] inline-flex items-center gap-1.5 shrink-0">
+                        <Clock className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                        <span>Giờ mở cửa:</span>
+                      </span>
                       <strong className="text-[#152F1A]">8:00 - 20:00 hàng ngày</strong>
                     </div>
                   </div>
@@ -2574,14 +3792,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <label className="block font-semibold text-[#182C1C] mb-1">
                     Phân quyền (Role)
                   </label>
-                  <select
-                    value={accRole}
-                    onChange={(e) => setAccRole(e.target.value as any)}
-                    className="w-full px-3 py-2 bg-white border border-[#2B402E]/20 rounded-xl"
-                  >
-                    <option value="customer">Khách Hàng</option>
-                    <option value="admin">Quản Trị Viên (Admin)</option>
-                  </select>
+                  {editingUser && (editingUser.id === 'admin-root' || editingUser.role === 'admin' || editingUser.isAdmin) ? (
+                    <div className="w-full px-3 py-2 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-900 font-semibold flex items-center gap-1.5">
+                      <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
+                      <span>Quản Trị Viên (Admin)</span>
+                    </div>
+                  ) : (
+                    <select
+                      value={accRole}
+                      onChange={(e) => setAccRole(e.target.value as 'staff' | 'customer')}
+                      className="w-full px-3 py-2 bg-white border border-[#2B402E]/20 rounded-xl"
+                    >
+                      <option value="customer">Khách Hàng</option>
+                      <option value="staff">Nhân Viên</option>
+                    </select>
+                  )}
                 </div>
 
                 <div>
@@ -2901,6 +4126,342 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 className="w-full py-2 text-stone-500 hover:text-stone-800 text-xs font-medium transition-colors cursor-pointer"
               >
                 Đóng Hộp Thoại
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================
+          MODAL: CHỈNH SỬA XẾP HẠNG & ĐIỂM SAO SẢN PHẨM
+          ========================================================= */}
+      {editingRankProduct && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in">
+          <div className="relative bg-white rounded-2xl max-w-md w-full shadow-2xl border border-[#2B402E]/15 overflow-hidden my-auto">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#2B402E]/10 bg-[#FAFBF9] flex items-center justify-between">
+              <div className="flex items-center gap-2 min-w-0 pr-2">
+                <Trophy className="w-4 h-4 text-amber-600 shrink-0" />
+                <h3 className="text-sm sm:text-base font-serif font-bold text-[#182C1C] truncate">
+                  Điều Chỉnh Xếp Hạng Sản Phẩm
+                </h3>
+              </div>
+              <button
+                onClick={() => setEditingRankProduct(null)}
+                className="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveProductRanking} className="p-4 sm:p-6 space-y-4 text-xs">
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-[#F8FAF7] border border-[#2B402E]/10">
+                <img
+                  src={editingRankProduct.image}
+                  alt={editingRankProduct.name}
+                  className="w-12 h-12 rounded-lg object-cover shrink-0"
+                />
+                <div className="min-w-0">
+                  <div className="font-bold text-[#162719] truncate">{editingRankProduct.name}</div>
+                  <div className="text-[11px] text-[#556F58] truncate">{editingRankProduct.categoryLabel}</div>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#182C1C] mb-1.5">
+                  Điểm Đánh Giá Sao (1.0 – 5.0 ★)
+                </label>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="number"
+                    min="1"
+                    max="5"
+                    step="0.1"
+                    required
+                    value={rankRating}
+                    onChange={(e) => setRankRating(Number(e.target.value))}
+                    className="w-28 px-3 py-2 bg-white border border-[#2B402E]/20 rounded-xl font-mono font-bold text-[#182C1C]"
+                  />
+                  <div className="flex items-center gap-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setRankRating(star)}
+                        className="p-1 rounded hover:bg-amber-50 cursor-pointer"
+                        title={`Đặt ${star} sao`}
+                      >
+                        <Star
+                          className={`w-5 h-5 ${
+                            star <= Math.round(rankRating)
+                              ? 'fill-amber-400 text-amber-400'
+                              : 'text-stone-300'
+                          }`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#182C1C] mb-1">
+                  Số Lượt Đánh Giá Hiển Thị
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  required
+                  value={rankReviewCount}
+                  onChange={(e) => setRankReviewCount(Number(e.target.value))}
+                  className="w-full px-3 py-2 bg-white border border-[#2B402E]/20 rounded-xl font-mono font-bold text-[#182C1C]"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#182C1C] mb-1">
+                  Thẻ Huy Hiệu Xếp Hạng (Badge)
+                </label>
+                <input
+                  type="text"
+                  value={rankBadge}
+                  onChange={(e) => setRankBadge(e.target.value)}
+                  placeholder="vd: Bán Chạy Nhất, Tuyển Chọn Hàng Đầu..."
+                  className="w-full px-3 py-2 bg-white border border-[#2B402E]/20 rounded-xl"
+                />
+              </div>
+
+              <div className="pt-3 border-t border-[#2B402E]/10 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingRankProduct(null)}
+                  className="px-4 py-2 bg-white hover:bg-stone-100 text-stone-700 text-xs font-semibold rounded-xl border border-stone-300 transition-colors cursor-pointer"
+                >
+                  Hủy Bỏ
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 bg-[#1B3620] hover:bg-[#284E2F] text-white text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
+                >
+                  Lưu Xếp Hạng
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================
+          MODAL: THÊM / SỬA ĐÁNH GIÁ & PHẢN HỒI ADMIN
+          ========================================================= */}
+      {isReviewModalOpen && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in">
+          <div className="relative bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-[#2B402E]/15 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#2B402E]/10 bg-[#FAFBF9] flex items-center justify-between">
+              <div className="flex items-center gap-2 min-w-0 pr-2">
+                <MessageSquareQuote className="w-4 h-4 text-emerald-700 shrink-0" />
+                <h3 className="text-sm sm:text-base font-serif font-bold text-[#182C1C] truncate">
+                  {editingReview ? 'Chỉnh Sửa & Phản Hồi Đánh Giá' : 'Thêm Đánh Giá Khách Hàng Mới'}
+                </h3>
+              </div>
+              <button
+                onClick={() => setIsReviewModalOpen(false)}
+                className="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveReview} className="p-4 sm:p-6 space-y-3.5 text-xs overflow-y-auto">
+              <div>
+                <label className="block font-semibold text-[#182C1C] mb-1">
+                  Sản Phẩm Được Đánh Giá <span className="text-red-500">*</span>
+                </label>
+                <select
+                  required
+                  value={revProductId}
+                  onChange={(e) => setRevProductId(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border border-[#2B402E]/20 rounded-xl"
+                >
+                  {productList.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} ({p.rating}★)
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-[#182C1C] mb-1">
+                    Tên Khách Hàng <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={revCustomerName}
+                    onChange={(e) => setRevCustomerName(e.target.value)}
+                    placeholder="vd: Nguyễn Hải Đăng"
+                    className="w-full px-3 py-2 bg-white border border-[#2B402E]/20 rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-[#182C1C] mb-1">
+                    Email Khách Hàng
+                  </label>
+                  <input
+                    type="email"
+                    value={revCustomerEmail}
+                    onChange={(e) => setRevCustomerEmail(e.target.value)}
+                    placeholder="khachhang@gmail.com"
+                    className="w-full px-3 py-2 bg-white border border-[#2B402E]/20 rounded-xl"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                <div>
+                  <label className="block font-semibold text-[#182C1C] mb-1">
+                    Mức Sao Đánh Giá
+                  </label>
+                  <div className="flex items-center gap-1 py-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setRevRating(star)}
+                        className="p-1 rounded hover:bg-amber-50 cursor-pointer"
+                      >
+                        <Star
+                          className={`w-5 h-5 ${
+                            star <= revRating ? 'fill-amber-400 text-amber-400' : 'text-stone-300'
+                          }`}
+                        />
+                      </button>
+                    ))}
+                    <span className="ml-2 font-mono font-bold text-[#182C1C]">{revRating} / 5</span>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-[#182C1C] mb-1">
+                    Trạng Thái Kiểm Duyệt
+                  </label>
+                  <select
+                    value={revStatus}
+                    onChange={(e) => setRevStatus(e.target.value as ReviewStatus)}
+                    className="w-full px-3 py-2 bg-white border border-[#2B402E]/20 rounded-xl"
+                  >
+                    <option value="approved">Duyệt Hiển Thị Công Khai</option>
+                    <option value="pending">Chờ Duyệt</option>
+                    <option value="hidden">Ẩn Khỏi Cửa Hàng</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#182C1C] mb-1">
+                  Tiêu Đề Ngắn
+                </label>
+                <input
+                  type="text"
+                  value={revTitle}
+                  onChange={(e) => setRevTitle(e.target.value)}
+                  placeholder="vd: Cây rất khỏe, đóng gói cẩn thận"
+                  className="w-full px-3 py-2 bg-white border border-[#2B402E]/20 rounded-xl"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#182C1C] mb-1">
+                  Nội Dung Đánh Giá <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  value={revComment}
+                  onChange={(e) => setRevComment(e.target.value)}
+                  placeholder="Cảm nhận thực tế của khách hàng về dáng cây, chậu gốm và giao hàng..."
+                  className="w-full px-3 py-2 bg-white border border-[#2B402E]/20 rounded-xl"
+                />
+              </div>
+
+              <div>
+                <label className="flex items-center gap-1.5 font-semibold text-[#193B20] mb-1">
+                  <Reply className="w-3.5 h-3.5 text-emerald-700" />
+                  <span>Phản Hồi Của Admin / Nghệ Nhân 3L Garden</span>
+                </label>
+                <textarea
+                  rows={2}
+                  value={revAdminReply}
+                  onChange={(e) => setRevAdminReply(e.target.value)}
+                  placeholder="Nhập lời cảm ơn hoặc hướng dẫn chăm sóc gửi tới khách hàng..."
+                  className="w-full px-3 py-2 bg-[#F8FAF7] border border-[#2B402E]/20 rounded-xl"
+                />
+              </div>
+
+              <label className="flex items-center gap-2 cursor-pointer pt-1">
+                <input
+                  type="checkbox"
+                  checked={revVerified}
+                  onChange={(e) => setRevVerified(e.target.checked)}
+                  className="w-4 h-4 rounded text-emerald-700"
+                />
+                <span className="font-semibold text-[#182C1C]">
+                  Gắn nhãn "Đã mua hàng tại 3L Garden"
+                </span>
+              </label>
+
+              <div className="pt-3 border-t border-[#2B402E]/10 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsReviewModalOpen(false)}
+                  className="px-4 py-2 bg-white hover:bg-stone-100 text-stone-700 text-xs font-semibold rounded-xl border border-stone-300 transition-colors cursor-pointer"
+                >
+                  Hủy Bỏ
+                </button>
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#1B3620] hover:bg-[#284E2F] text-white text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{editingReview ? 'Lưu Đánh Giá & Phản Hồi' : 'Thêm Đánh Giá'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================
+          MODAL: XÁC NHẬN XÓA ĐÁNH GIÁ
+          ========================================================= */}
+      {reviewToDelete && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-in fade-in">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-4 sm:p-6 shadow-2xl border border-red-200 text-center space-y-4">
+            <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#182C1C]">Xác Nhận Xóa Đánh Giá?</h3>
+              <p className="text-xs text-[#526856] mt-1.5 leading-relaxed">
+                Bạn có chắc chắn muốn xóa đánh giá <strong>{reviewToDelete.rating}★</strong> của{' '}
+                <strong>"{reviewToDelete.customerName}"</strong>? Thao tác này không thể hoàn tác.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setReviewToDelete(null)}
+                className="py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDeleteReview}
+                className="py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
+              >
+                Xác Nhận Xóa
               </button>
             </div>
           </div>

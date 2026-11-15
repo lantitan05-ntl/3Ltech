@@ -95,14 +95,14 @@ export const AuthModal: React.FC = () => {
         </div>
 
         {/* Tab switch */}
-        <div className="grid grid-cols-2 border-b border-[#2B402E]/10 text-xs font-semibold bg-[#F8F9F7]">
+        <div className="grid grid-cols-2 border-b border-[#2B402E]/10 text-xs sm:text-sm font-semibold bg-[#F8F9F7]">
           <button
             type="button"
             onClick={() => {
               openAuth('login');
               setErrorMsg(null);
             }}
-            className={`py-3 text-center transition-colors cursor-pointer ${
+            className={`py-3.5 text-center transition-colors cursor-pointer ${
               authMode === 'login'
                 ? 'bg-white text-[#182C1C] border-b-2 border-[#1E3823]'
                 : 'text-[#627765] hover:text-[#182C1C]'
@@ -116,7 +116,7 @@ export const AuthModal: React.FC = () => {
               openAuth('register');
               setErrorMsg(null);
             }}
-            className={`py-3 text-center transition-colors cursor-pointer ${
+            className={`py-3.5 text-center transition-colors cursor-pointer ${
               authMode === 'register'
                 ? 'bg-white text-[#182C1C] border-b-2 border-[#1E3823]'
                 : 'text-[#627765] hover:text-[#182C1C]'
@@ -129,14 +129,14 @@ export const AuthModal: React.FC = () => {
         {/* Form Body */}
         <div className="p-4 sm:p-6">
           {errorMsg && (
-            <div className="mb-4 p-3 bg-red-50 text-red-700 text-xs rounded-xl flex items-center gap-2 border border-red-200">
+            <div className="mb-4 p-3 bg-red-50 text-red-700 text-xs sm:text-sm rounded-xl flex items-center gap-2 border border-red-200">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           {successMsg && (
-            <div className="mb-4 p-3 bg-[#EAF2EB] text-[#24522B] text-xs rounded-xl flex items-center gap-2 border border-[#2B402E]/20">
+            <div className="mb-4 p-3 bg-[#EAF2EB] text-[#24522B] text-xs sm:text-sm rounded-xl flex items-center gap-2 border border-[#2B402E]/20">
               <CheckCircle2 className="w-4 h-4 text-[#2E6B36] shrink-0" />
               <span>{successMsg}</span>
             </div>
@@ -145,7 +145,7 @@ export const AuthModal: React.FC = () => {
           {authMode === 'login' ? (
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
                   Tài khoản (Tên, Email hoặc Số điện thoại)
                 </label>
                 <div className="relative">
@@ -155,13 +155,13 @@ export const AuthModal: React.FC = () => {
                     value={loginInput}
                     onChange={(e) => setLoginInput(e.target.value)}
                     placeholder="Nhập email hoặc số điện thoại"
-                    className="w-full pl-9 pr-3 py-2.5 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-xs text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                    className="w-full pl-9 pr-3 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
                   Mật khẩu
                 </label>
                 <div className="relative">
@@ -171,7 +171,7 @@ export const AuthModal: React.FC = () => {
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
                     placeholder="Nhập mật khẩu"
-                    className="w-full pl-9 pr-3 py-2.5 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-xs text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                    className="w-full pl-9 pr-3 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
                   />
                 </div>
               </div>
@@ -179,14 +179,14 @@ export const AuthModal: React.FC = () => {
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full py-3 bg-[#1C3220] hover:bg-[#28482E] text-white text-xs font-semibold rounded-xl shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-98"
+                  className="w-full py-3.5 bg-[#1C3220] hover:bg-[#28482E] text-white text-sm font-semibold rounded-xl shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
                 >
                   <span>Đăng Nhập Ngay</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="pt-2 text-center text-xs text-[#5C7260]">
+              <div className="pt-2 text-center text-xs sm:text-sm text-[#5C7260]">
                 <span>Chưa có tài khoản khách hàng? </span>
                 <button
                   type="button"
@@ -200,7 +200,7 @@ export const AuthModal: React.FC = () => {
           ) : (
             <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
                   Họ và tên <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
@@ -210,13 +210,13 @@ export const AuthModal: React.FC = () => {
                     value={regName}
                     onChange={(e) => setRegName(e.target.value)}
                     placeholder="Ví dụ: Lê Minh Trí"
-                    className="w-full pl-9 pr-3 py-2.5 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-xs text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                    className="w-full pl-9 pr-3 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
                   Số điện thoại <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
@@ -226,13 +226,13 @@ export const AuthModal: React.FC = () => {
                     value={regPhone}
                     onChange={(e) => setRegPhone(e.target.value)}
                     placeholder="0988 776 554"
-                    className="w-full pl-9 pr-3 py-2.5 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-xs text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                    className="w-full pl-9 pr-3 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
                   Địa chỉ Email <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
@@ -242,13 +242,13 @@ export const AuthModal: React.FC = () => {
                     value={regEmail}
                     onChange={(e) => setRegEmail(e.target.value)}
                     placeholder="ban@gmail.com"
-                    className="w-full pl-9 pr-3 py-2.5 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-xs text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                    className="w-full pl-9 pr-3 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
                   Mật khẩu bảo mật <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
@@ -258,7 +258,7 @@ export const AuthModal: React.FC = () => {
                     value={regPassword}
                     onChange={(e) => setRegPassword(e.target.value)}
                     placeholder="Tối thiểu 3 ký tự"
-                    className="w-full pl-9 pr-3 py-2.5 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-xs text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                    className="w-full pl-9 pr-3 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
                   />
                 </div>
               </div>
@@ -266,14 +266,14 @@ export const AuthModal: React.FC = () => {
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full py-3 bg-[#1C3220] hover:bg-[#28482E] text-white text-xs font-semibold rounded-xl shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                  className="w-full py-3.5 bg-[#1C3220] hover:bg-[#28482E] text-white text-sm font-semibold rounded-xl shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
                   <span>Hoàn Tất Đăng Ký</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="pt-2 text-center text-xs text-[#5C7260]">
+              <div className="pt-2 text-center text-xs sm:text-sm text-[#5C7260]">
                 <span>Đã có tài khoản? </span>
                 <button
                   type="button"
