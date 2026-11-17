@@ -13,13 +13,16 @@ import {
   Calendar,
   Truck,
   CheckCircle2,
-  User as UserIcon
+  User as UserIcon,
+  Clock,
+  Navigation
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { Order, PageId } from '../types';
 import { formatVND, formatDate } from '../utils/format';
 import { getSafeImageUrl, handleImageError } from '../utils/imageFallback';
+import { calculateShippingEstimate } from '../utils/shippingEstimate';
 
 interface HomeOrderTrackerProps {
   onClose?: () => void;
@@ -68,13 +71,61 @@ const getDeliveryStatusLabel = (status: Order['deliveryStatus']) => {
   }
 };
 
+const getTransitCheckpoints = (order: Order) => {
+  const est =
+    order.shippingEstimate ||
+    calculateShippingEstimate({
+      city: order.customer.city,
+      district: order.customer.district,
+      address: order.customer.address,
+      items: order.items
+    });
+
+  const destSummary = [order.customer.district, order.customer.city].filter(Boolean).join(', ');
+  const activeIdx = getDeliveryStatusIndex(order.deliveryStatus);
+
+  const currentLocationText =
+    order.deliveryStatus === 'confirmed'
+      ? 'Đơn hàng đang ở Showroom & Vườn ươm 3L Garden (Lưu Kiếm, Thủy Nguyên, Hải Phòng) — chờ duyệt & xuất vườn.'
+      : order.deliveryStatus === 'packing'
+      ? 'Cây đang ở Khu đóng gói & dưỡng ẩm 3L Garden Hải Phòng — nghệ nhân đang bọc khung gỗ bảo vệ tán.'
+      : order.deliveryStatus === 'shipping'
+      ? `Xe giao cây đang vận chuyển trên ${est.zoneLabel} hướng về ${destSummary || 'địa chỉ nhận hàng'}.`
+      : `Đã giao tận tay người nhận tại ${order.customer.address}${destSummary ? `, ${destSummary}` : ''}.`;
+
+  const logs = [
+    {
+      step: 0,
+      location: 'Vườn ươm 3L Garden · Lưu Kiếm, Thủy Nguyên, Hải Phòng',
+      detail: 'Tiếp nhận đơn hàng & tuyển chọn cây đạt chuẩn tại vườn'
+    },
+    {
+      step: 1,
+      location: 'Xưởng đóng gói 3L Garden · Hải Phòng',
+      detail: 'Cấp ẩm bầu rễ, chằng cố định chậu gốm & bọc khung gỗ an toàn'
+    },
+    {
+      step: 2,
+      location: `Đang luân chuyển · ${est.zoneLabel}`,
+      detail: `${est.methodLabel} hướng về ${destSummary || 'địa chỉ khách hàng'}`
+    },
+    {
+      step: 3,
+      location: destSummary || 'Địa chỉ người nhận',
+      detail: `Bàn giao cây tận nơi (${order.customer.fullName}) · Kích hoạt bảo hành 30 ngày`
+    }
+  ];
+
+  return { est, activeIdx, currentLocationText, logs };
+};
+
 const renderTrackerCard = (
   order: Order,
   onPrintReceipt: (order: Order) => void,
   onCloseCard?: () => void,
   onUpdateStatus?: (orderId: string, status: Order['deliveryStatus']) => void
 ) => {
-  const activeStepIdx = getDeliveryStatusIndex(order.deliveryStatus);
+  const { est, activeIdx: activeStepIdx, currentLocationText, logs } = getTransitCheckpoints(order);
 
   return (
     <div className="bg-[#F8F9F7] rounded-2xl border border-[#2B402E]/15 p-5 sm:p-6 shadow-xs animate-in fade-in duration-300">
@@ -147,7 +198,7 @@ const renderTrackerCard = (
       </div>
 
       {/* 4-Step Dynamic Visual Tracker Bar */}
-      <div className="py-6 border-b border-[#2B402E]/10">
+      <div className="py-6 border-b border-[#2B402E]/10 space-y-5">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
           {DELIVERY_STEPS.map((step, idx) => {
             const isAllDone = order.deliveryStatus === 'delivered';
@@ -188,6 +239,61 @@ const renderTrackerCard = (
               </div>
             );
           })}
+        </div>
+
+        {/* Live Location & Transit Route Checkpoint Log */}
+        <div className="bg-white rounded-xl border border-[#2B402E]/12 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#2B402E]/10">
+            <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#182C1C]">
+              <Navigation className="w-4 h-4 text-[#2C5E35] shrink-0" />
+              <span>Vị Trí Đơn Hàng Hiện Tại</span>
+            </div>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#EBF3EC] text-[#1D4E26] text-xs font-mono font-bold">
+              <Clock className="w-3.5 h-3.5" />
+              {est.durationLabel} · {est.estimatedDateRange}
+            </span>
+          </div>
+
+          <p className="text-xs sm:text-sm font-medium text-[#1E4425] bg-[#F2F7F3] px-3 py-2.5 rounded-lg border border-emerald-700/15">
+            {currentLocationText}
+          </p>
+
+          <div className="space-y-2.5 pt-1">
+            {logs.map((log) => {
+              const reached = order.deliveryStatus === 'delivered' || log.step <= activeStepIdx;
+              const isHere = order.deliveryStatus !== 'delivered' && log.step === activeStepIdx;
+              return (
+                <div key={log.step} className="flex items-start gap-2.5 text-xs">
+                  <span
+                    className={`w-2.5 h-2.5 rounded-full mt-1 shrink-0 ${
+                      isHere
+                        ? 'bg-[#2E6B36] ring-4 ring-[#2E6B36]/20'
+                        : reached
+                        ? 'bg-[#1C3320]'
+                        : 'bg-[#D6DDD5]'
+                    }`}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div
+                      className={`font-semibold ${
+                        reached ? 'text-[#182C1C]' : 'text-[#7B8E7E]'
+                      }`}
+                    >
+                      {log.location}
+                      {isHere && (
+                        <span className="ml-2 inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                          Đang ở chặng này
+                        </span>
+                      )}
+                    </div>
+                    <div className={reached ? 'text-[#4C6450]' : 'text-[#8B9E8E]'}>
+                      {log.detail}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
 

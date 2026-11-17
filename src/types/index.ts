@@ -79,6 +79,12 @@ export interface Order {
   total: number;
   appliedCoupon?: string;
   deliveryStatus: 'confirmed' | 'packing' | 'shipping' | 'delivered';
+  shippingEstimate?: {
+    zoneLabel: string;
+    durationLabel: string;
+    estimatedDateRange: string;
+    methodLabel: string;
+  };
 }
 
 export type ActivityLogCategory = 'product' | 'order' | 'account' | 'revenue' | 'auth' | 'system';

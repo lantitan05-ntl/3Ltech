@@ -34,7 +34,7 @@ interface ProductModalProps {
 }
 
 export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) => {
-  const { addToCart, openCheckout } = useCart();
+  const { addToCart, openCheckout, deliveryPreviewAddress, setDeliveryPreviewAddress } = useCart();
   const { currentUser } = useAuth();
   const { isFavorite, toggleFavorite } = useFavorites();
   const [quantity, setQuantity] = useState(1);
@@ -50,10 +50,6 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
   const [reviewTitle, setReviewTitle] = useState('');
   const [reviewComment, setReviewComment] = useState('');
   const [reviewSubmittedNotice, setReviewSubmittedNotice] = useState(false);
-
-  // Pre-order shipping estimator state
-  const [previewCity, setPreviewCity] = useState('Hải Phòng');
-  const [previewAddress, setPreviewAddress] = useState('');
 
   useEffect(() => {
     setSelectedVariant(product?.potVariants?.[0]);
@@ -110,8 +106,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
   const totalPrice = unitPrice * quantity;
 
   const shippingPreview = calculateShippingEstimate({
-    city: previewCity,
-    address: previewAddress,
+    city: deliveryPreviewAddress.city,
+    district: deliveryPreviewAddress.district,
+    address: deliveryPreviewAddress.address,
     product
   });
 
@@ -524,8 +521,10 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <select
-                      value={previewCity}
-                      onChange={(e) => setPreviewCity(e.target.value)}
+                      value={deliveryPreviewAddress.city}
+                      onChange={(e) =>
+                        setDeliveryPreviewAddress((prev) => ({ ...prev, city: e.target.value }))
+                      }
                       className="px-2.5 py-1.5 bg-white border border-[#2B402E]/15 rounded-lg text-xs text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732] cursor-pointer"
                     >
                       <option value="Hải Phòng">TP. Hải Phòng</option>
@@ -540,8 +539,14 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
                       <MapPin className="w-3.5 h-3.5 text-[#647D68] absolute left-2.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
-                        value={previewAddress}
-                        onChange={(e) => setPreviewAddress(e.target.value)}
+                        value={deliveryPreviewAddress.address}
+                        onChange={(e) =>
+                          setDeliveryPreviewAddress((prev) => ({
+                            ...prev,
+                            address: e.target.value,
+                            district: prev.city === 'Hải Phòng' ? prev.district : ''
+                          }))
+                        }
                         placeholder="Nhập quận/huyện hoặc địa chỉ..."
                         className="w-full pl-7 pr-2.5 py-1.5 bg-white border border-[#2B402E]/15 rounded-lg text-xs text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
                       />

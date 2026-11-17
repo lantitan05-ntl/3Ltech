@@ -16,18 +16,28 @@ export interface User {
   registeredAt: string;
 }
 
+export type AuthMode = 'login' | 'register' | 'forgot';
+
 interface AuthContextType {
   currentUser: User | null;
   isAdmin: boolean;
   isStaff: boolean;
   isAuthOpen: boolean;
-  authMode: 'login' | 'register';
+  authMode: AuthMode;
   authPromptMessage: string | null;
   allUsers: User[];
-  openAuth: (mode?: 'login' | 'register', promptMessage?: string) => void;
+  openAuth: (mode?: AuthMode, promptMessage?: string) => void;
   closeAuth: () => void;
   login: (emailOrPhone: string, password: string) => { success: boolean; message: string; isAdmin?: boolean };
   register: (fullName: string, phone: string, email: string, password: string) => { success: boolean; message: string };
+  requestPasswordReset: (emailOrPhone: string) => {
+    success: boolean;
+    message: string;
+    otpCode?: string;
+    accountLabel?: string;
+    channelHint?: string;
+  };
+  resetPassword: (emailOrPhone: string, otpCode: string, newPassword: string) => { success: boolean; message: string };
   addUser: (userData: { fullName: string; phone: string; email: string; password?: string; role?: 'staff' | 'customer' }) => { success: boolean; message: string };
   updateUser: (userId: string, data: Partial<User & { password?: string }>) => { success: boolean; message: string };
   deleteUser: (userId: string) => { success: boolean; message: string };
@@ -60,9 +70,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   const [isAuthOpen, setIsAuthOpen] = useState(false);
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [authMode, setAuthMode] = useState<AuthMode>('login');
   const [authPromptMessage, setAuthPromptMessage] = useState<string | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [pendingResetToken, setPendingResetToken] = useState<{
+    userId: string;
+    code: string;
+    expiresAt: number;
+  } | null>(null);
 
   const isAdmin = Boolean(
     currentUser && (currentUser.isAdmin || currentUser.role === 'admin' || currentUser.fullName.toLowerCase() === 'admin')
@@ -243,11 +258,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const db = getUsersDatabase();
     const user = db.find(
       (u) =>
-        (u.email.toLowerCase() === cleanId || u.phone.trim() === cleanId || u.fullName.toLowerCase() === cleanId) &&
-        (u.password === cleanPassword || cleanPassword === '123' || cleanPassword.length >= 3)
+        u.email.toLowerCase() === cleanId ||
+        u.phone.trim() === cleanId ||
+        u.fullName.toLowerCase() === cleanId
     );
 
     if (user) {
+      if (user.password !== cleanPassword) {
+        return {
+          success: false,
+          message: 'Mật khẩu không chính xác. Vui lòng thử lại hoặc sử dụng tính năng Quên mật khẩu.'
+        };
+      }
+
       if (user.status === 'locked') {
         return { success: false, message: 'Tài khoản này hiện đang bị tạm khóa. Vui lòng liên hệ quản trị viên.' };
       }
@@ -351,6 +374,125 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { success: true, message: `Đăng ký tài khoản ${fullName} thành công!` };
   };
 
+  const maskContact = (email: string, phone: string) => {
+    const parts: string[] = [];
+    if (email && email.includes('@')) {
+      const [local, domain] = email.split('@');
+      const maskedLocal = local.length <= 2 ? `${local[0] || '*'}*` : `${local.slice(0, 2)}***${local.slice(-1)}`;
+      parts.push(`${maskedLocal}@${domain}`);
+    }
+    if (phone && phone.length >= 6) {
+      parts.push(`${phone.slice(0, 3)}****${phone.slice(-3)}`);
+    }
+    return parts.join(' / ');
+  };
+
+  const requestPasswordReset = (emailOrPhone: string) => {
+    const cleanId = emailOrPhone.trim().toLowerCase();
+    const digitsOnly = emailOrPhone.replace(/\s+/g, '').trim();
+
+    if (!cleanId) {
+      return { success: false, message: 'Vui lòng nhập Email hoặc Số điện thoại đã đăng ký.' };
+    }
+
+    if (
+      cleanId === 'admin' ||
+      cleanId === ADMIN_CREDENTIALS.email.toLowerCase() ||
+      digitsOnly === ADMIN_CREDENTIALS.phone
+    ) {
+      return {
+        success: false,
+        message: 'Tài khoản Quản trị viên gốc (Admin) được bảo vệ cố định. Vui lòng liên hệ bộ phận kỹ thuật nội bộ.'
+      };
+    }
+
+    const db = getUsersDatabase();
+    const user = db.find(
+      (u) =>
+        u.email.toLowerCase() === cleanId ||
+        u.phone.replace(/\s+/g, '').trim() === digitsOnly
+    );
+
+    if (!user) {
+      return {
+        success: false,
+        message: 'Không tìm thấy tài khoản nào khớp với Email hoặc Số điện thoại này.'
+      };
+    }
+
+    if (user.status === 'locked') {
+      return {
+        success: false,
+        message: 'Tài khoản này đang bị tạm khóa. Vui lòng liên hệ quản trị viên.'
+      };
+    }
+
+    const otpCode = String(Math.floor(100000 + Math.random() * 900000));
+    setPendingResetToken({
+      userId: user.id,
+      code: otpCode,
+      expiresAt: Date.now() + 5 * 60 * 1000
+    });
+
+    return {
+      success: true,
+      message: `Đã tạo mã xác nhận khôi phục cho tài khoản ${user.fullName}.`,
+      otpCode,
+      accountLabel: user.fullName,
+      channelHint: maskContact(user.email, user.phone)
+    };
+  };
+
+  const resetPassword = (emailOrPhone: string, otpCode: string, newPassword: string) => {
+    const cleanId = emailOrPhone.trim().toLowerCase();
+    const digitsOnly = emailOrPhone.replace(/\s+/g, '').trim();
+    const cleanOtp = otpCode.trim();
+
+    if (!cleanOtp) {
+      return { success: false, message: 'Vui lòng nhập mã xác nhận 6 chữ số.' };
+    }
+
+    if (!pendingResetToken || pendingResetToken.expiresAt < Date.now()) {
+      return { success: false, message: 'Mã xác nhận đã hết hạn hoặc chưa được tạo. Vui lòng gửi lại mã mới.' };
+    }
+
+    if (pendingResetToken.code !== cleanOtp) {
+      return { success: false, message: 'Mã xác nhận không chính xác. Vui lòng kiểm tra lại.' };
+    }
+
+    const pwValidation = validateStrongPassword(newPassword);
+    if (!pwValidation.isValid) {
+      return {
+        success: false,
+        message: pwValidation.errorMessage || 'Mật khẩu mới chưa đạt yêu cầu bảo mật.'
+      };
+    }
+
+    const db = getUsersDatabase();
+    const idx = db.findIndex(
+      (u) =>
+        u.id === pendingResetToken.userId &&
+        (u.email.toLowerCase() === cleanId || u.phone.replace(/\s+/g, '').trim() === digitsOnly)
+    );
+
+    if (idx === -1) {
+      return { success: false, message: 'Thông tin tài khoản không khớp với yêu cầu đặt lại mật khẩu.' };
+    }
+
+    db[idx] = {
+      ...db[idx],
+      password: newPassword
+    };
+    localStorage.setItem(USERS_DB_KEY, JSON.stringify(db));
+    syncUsersState();
+    setPendingResetToken(null);
+
+    return {
+      success: true,
+      message: 'Đặt lại mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới ngay bây giờ.'
+    };
+  };
+
   // Admin Account Management Methods (non-Admin users can only be 'customer' or 'staff')
   const addUser = (userData: { fullName: string; phone: string; email: string; password?: string; role?: 'staff' | 'customer' }) => {
     const db = getUsersDatabase();
@@ -441,7 +583,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCurrentUser(null);
   };
 
-  const openAuth = (mode: 'login' | 'register' = 'login', promptMessage?: string) => {
+  const openAuth = (mode: AuthMode = 'login', promptMessage?: string) => {
     setAuthMode(mode);
     setAuthPromptMessage(promptMessage ?? null);
     setIsAuthOpen(true);
@@ -466,6 +608,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         closeAuth,
         login,
         register,
+        requestPasswordReset,
+        resetPassword,
         addUser,
         updateUser,
         deleteUser,

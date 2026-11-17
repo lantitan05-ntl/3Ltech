@@ -10,12 +10,15 @@ import {
   Lock,
   LogIn,
   UserPlus,
-  Truck
+  Truck,
+  Clock,
+  MapPin
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { formatVND } from '../utils/format';
 import { AVAILABLE_COUPONS } from '../data/plants';
+import { calculateShippingEstimate } from '../utils/shippingEstimate';
 
 export const CartDrawer: React.FC = () => {
   const {
@@ -32,7 +35,9 @@ export const CartDrawer: React.FC = () => {
     coupon,
     applyCoupon,
     removeCoupon,
-    openCheckout
+    openCheckout,
+    deliveryPreviewAddress,
+    setDeliveryPreviewAddress
   } = useCart();
 
   const { currentUser, openAuth } = useAuth();
@@ -41,6 +46,13 @@ export const CartDrawer: React.FC = () => {
   const [couponFeedback, setCouponFeedback] = useState<{ success: boolean; message: string } | null>(null);
 
   if (!isCartOpen) return null;
+
+  const cartShippingEstimate = calculateShippingEstimate({
+    city: deliveryPreviewAddress.city,
+    district: deliveryPreviewAddress.district,
+    address: deliveryPreviewAddress.address,
+    items
+  });
 
   const remainingForFreeShip = Math.max(0, freeShippingThreshold - subtotal);
   const freeShipPercent = Math.min(100, (subtotal / freeShippingThreshold) * 100);
@@ -336,9 +348,61 @@ export const CartDrawer: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="text-[11px] text-[#4C6550] flex items-center gap-1.5 bg-[#F2F6F1] px-3 py-2 rounded-lg">
-                    <Truck className="w-3.5 h-3.5 text-[#2C5E35] shrink-0" />
-                    <span>Xem thời gian giao cây dự kiến theo địa chỉ tại bước đặt hàng.</span>
+                  {/* Pre-Payment Delivery Time Preview by Customer Address */}
+                  <div className="p-3 rounded-xl bg-[#F2F6F1] border border-[#2C5E35]/20 space-y-2">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-bold text-[#182C1C] flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-[#2C5E35] shrink-0" />
+                        <span>Thời gian giao hàng dự kiến</span>
+                      </span>
+                      <span className="font-mono font-bold text-[#1B4A24] bg-white px-2 py-0.5 rounded-md border border-emerald-700/20">
+                        {cartShippingEstimate.durationLabel}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <select
+                        value={deliveryPreviewAddress.city}
+                        onChange={(e) =>
+                          setDeliveryPreviewAddress((prev) => ({ ...prev, city: e.target.value }))
+                        }
+                        aria-label="Chọn Tỉnh/Thành giao hàng"
+                        className="px-2 py-1.5 bg-white border border-[#2B402E]/15 rounded-lg text-[11px] text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732] cursor-pointer"
+                      >
+                        <option value="Hải Phòng">TP. Hải Phòng</option>
+                        <option value="Hà Nội">Hà Nội</option>
+                        <option value="Quảng Ninh">Quảng Ninh</option>
+                        <option value="Hải Dương">Hải Dương</option>
+                        <option value="Đà Nẵng">Đà Nẵng</option>
+                        <option value="Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                        <option value="Tỉnh khác">Tỉnh / Thành khác</option>
+                      </select>
+
+                      <div className="relative">
+                        <MapPin className="w-3 h-3 text-[#647D68] absolute left-2 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          value={deliveryPreviewAddress.address}
+                          onChange={(e) =>
+                            setDeliveryPreviewAddress((prev) => ({
+                              ...prev,
+                              address: e.target.value,
+                              district: prev.city === 'Hải Phòng' ? prev.district : ''
+                            }))
+                          }
+                          placeholder="Quận / địa chỉ..."
+                          className="w-full pl-6 pr-2 py-1.5 bg-white border border-[#2B402E]/15 rounded-lg text-[11px] text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-[#35533A]">
+                      <span className="flex items-center gap-1 font-medium truncate">
+                        <Truck className="w-3 h-3 text-[#2C5E35] shrink-0" />
+                        {cartShippingEstimate.estimatedDateRange}
+                      </span>
+                      <span className="text-[#5A725E] shrink-0">{cartShippingEstimate.zoneLabel}</span>
+                    </div>
                   </div>
 
                   {/* Checkout Trigger */}

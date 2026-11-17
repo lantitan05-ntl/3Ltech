@@ -22,8 +22,18 @@ import { formatVND } from '../utils/format';
 import { calculateShippingEstimate } from '../utils/shippingEstimate';
 
 export const CheckoutModal: React.FC = () => {
-  const { isCheckoutOpen, closeCheckout, items, subtotal, discount, shippingFee, total, submitOrder, openCart } =
-    useCart();
+  const {
+    isCheckoutOpen,
+    closeCheckout,
+    items,
+    subtotal,
+    discount,
+    shippingFee,
+    total,
+    submitOrder,
+    openCart,
+    deliveryPreviewAddress
+  } = useCart();
   const { currentUser } = useAuth();
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('vietqr');
@@ -52,15 +62,24 @@ export const CheckoutModal: React.FC = () => {
   const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({});
 
   useEffect(() => {
-    if (isCheckoutOpen && currentUser) {
+    if (isCheckoutOpen) {
       setCustomer((prev) => ({
         ...prev,
-        fullName: prev.fullName || (currentUser.fullName === 'Admin' ? '' : currentUser.fullName || ''),
-        phone: prev.phone || currentUser.phone || '',
-        email: prev.email || currentUser.email || ''
+        fullName:
+          prev.fullName ||
+          (currentUser && currentUser.fullName !== 'Admin' ? currentUser.fullName : '') ||
+          '',
+        phone: prev.phone || currentUser?.phone || '',
+        email: prev.email || currentUser?.email || '',
+        city: deliveryPreviewAddress.city || prev.city,
+        district:
+          deliveryPreviewAddress.city === prev.city
+            ? prev.district
+            : deliveryPreviewAddress.district || '',
+        address: prev.address || deliveryPreviewAddress.address || ''
       }));
     }
-  }, [isCheckoutOpen, currentUser]);
+  }, [isCheckoutOpen, currentUser, deliveryPreviewAddress]);
 
   if (!isCheckoutOpen) return null;
 

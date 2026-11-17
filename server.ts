@@ -1,4 +1,5 @@
 import express, { Request, Response } from 'express';
+import http from 'http';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -88,10 +89,23 @@ function generateSmartFallback(userMessage: string): string {
   return `Chào bạn! Mình là Trợ lý AI kiêm Chuyên gia tư vấn Cây cảnh của **3L Garden** tại Hải Phòng. 🌿\n\nMình có thể hỗ trợ bạn:\n- Tư vấn chọn cây phong thủy theo mệnh (Kim, Mộc, Thủy, Hỏa, Thổ)\n- Gợi ý cây cảnh nội thất lọc không khí (Monstera, Lưỡi Hổ, Bàng Singapore...)\n- Chẩn đoán bệnh cây (vàng lá, rệp sáp, úng rễ, kỹ thuật tưới nước)\n- Cung cấp mã giảm giá (**3LGARDEN** -10%, **FREESHIP**) & kiểm tra tình trạng đơn hàng.\n\nBạn đang quan tâm đến loại cây nào hay cần giải đáp thắc mắc gì cho không gian sống của mình?`;
 }
 
+function getCliArg(flag: string): string | undefined {
+  const index = process.argv.indexOf(flag);
+  if (index !== -1 && process.argv[index + 1]) {
+    return process.argv[index + 1];
+  }
+  const prefix = `${flag}=`;
+  const inline = process.argv.find((arg) => arg.startsWith(prefix));
+  return inline ? inline.slice(prefix.length) : undefined;
+}
+
 async function startServer() {
   const app = express();
-  const PORT = parseInt(process.env.PORT || '3000', 10);
+  const PORT = parseInt(getCliArg('--port') || process.env.PORT || '3000', 10);
+  const HOST = getCliArg('--host') || process.env.HOST || '0.0.0.0';
+  const httpServer = http.createServer(app);
 
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '10mb' }));
 
   // Initialize Gemini if key exists
@@ -196,15 +210,27 @@ async function startServer() {
       res.sendFile(path.resolve(__dirname, 'dist', 'index.html'));
     });
   } else {
+    const disableHmr = process.env.DISABLE_HMR === 'true';
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: disableHmr
+        ? {
+            middlewareMode: true,
+            hmr: false,
+            ws: false,
+            watch: null,
+          }
+        : {
+            middlewareMode: true,
+            hmr: { server: httpServer },
+            ws: { server: httpServer },
+          },
       appType: 'spa',
     });
     app.use(vite.middlewares);
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Server started on http://0.0.0.0:${PORT}`);
+  httpServer.listen(PORT, HOST, () => {
+    console.log(`Server started on http://${HOST}:${PORT}`);
   });
 }
 

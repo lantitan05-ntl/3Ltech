@@ -376,15 +376,15 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
             onClick={() => setIsNotifOpen(false)}
           />
           <div
-            className="fixed top-[102px] sm:top-[110px] right-3 sm:right-6 z-50 w-[min(94vw,400px)] bg-white rounded-2xl shadow-2xl border border-[#2B402E]/15 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200"
+            className="fixed top-[102px] sm:top-[110px] right-3 sm:right-6 z-50 w-[min(94vw,400px)] max-h-[calc(100vh-120px)] flex flex-col bg-white rounded-2xl shadow-2xl border border-[#2B402E]/15 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Popover Header */}
-            <div className="px-4 py-3 bg-[#FBFBFA] border-b border-[#2B402E]/10 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <Bell className="w-4 h-4 text-[#2C5E35] shrink-0" />
+            <div className="px-5 py-3.5 bg-[#FBFBFA] border-b border-[#2B402E]/10 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Bell className="w-5 h-5 text-[#2C5E35] shrink-0" />
                 <div className="min-w-0">
-                  <h3 className="text-sm font-serif font-bold text-[#182C1C] truncate">
+                  <h3 className="text-base font-serif font-bold text-[#182C1C] truncate">
                     {!currentUser
                       ? 'Trung Tâm Thông Báo'
                       : isStaffOrAdmin
@@ -398,7 +398,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                   <button
                     type="button"
                     onClick={markAllCustomerRead}
-                    className="text-[11px] font-semibold text-[#2A5E33] hover:underline cursor-pointer px-1.5 py-0.5"
+                    className="text-xs font-semibold text-[#2A5E33] hover:underline cursor-pointer px-1.5 py-0.5"
                   >
                     Đọc tất cả
                   </button>
@@ -407,7 +407,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                   type="button"
                   onClick={() => setIsNotifOpen(false)}
                   aria-label="Đóng thông báo"
-                  className="p-1 rounded-lg text-[#556958] hover:text-[#182C1C] hover:bg-[#EEF1EB] cursor-pointer"
+                  className="p-1.5 rounded-lg text-[#556958] hover:text-[#182C1C] hover:bg-[#EEF1EB] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -455,21 +455,21 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
 
             {/* Case 2: Admin or Staff — Order Approval Notifications */}
             {currentUser && isStaffOrAdmin && (
-              <div>
-                <div className="px-4 py-2 bg-emerald-50/80 border-b border-emerald-200/70 flex items-center justify-between text-[11px]">
+              <div className="flex flex-col flex-1 min-h-0">
+                <div className="px-4 py-2.5 bg-emerald-50/80 border-b border-emerald-200/70 flex items-center justify-between text-xs shrink-0">
                   <span className="font-semibold text-emerald-900">
                     Quyền: {isAdmin ? 'Quản Trị Viên (Admin)' : 'Nhân Viên (Staff)'}
                   </span>
-                  <span className="font-mono font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md">
+                  <span className="font-mono font-bold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-md">
                     {pendingApprovalCount} đơn chờ duyệt
                   </span>
                 </div>
 
-                <div className="max-h-[340px] overflow-y-auto divide-y divide-[#2B402E]/10">
+                <div className="min-h-[360px] sm:min-h-[440px] max-h-[calc(100vh-260px)] overflow-y-auto divide-y divide-[#2B402E]/10 flex-1">
                   {sortedApprovalOrders.length === 0 ? (
-                    <div className="p-6 text-center text-xs text-[#5E7261]">
-                      <PackageCheck className="w-8 h-8 mx-auto mb-2 text-[#4B7351] opacity-60" />
-                      Chưa có đơn hàng nào cần duyệt trên hệ thống.
+                    <div className="h-full min-h-[320px] p-8 flex flex-col items-center justify-center text-center text-sm text-[#5E7261]">
+                      <PackageCheck className="w-10 h-10 mb-2.5 text-[#4B7351] opacity-60" />
+                      <span>Chưa có đơn hàng nào cần duyệt trên hệ thống.</span>
                     </div>
                   ) : (
                     sortedApprovalOrders.map((order) => {
@@ -478,18 +478,18 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                       return (
                         <div
                           key={order.id}
-                          className={`p-3.5 transition-colors ${
+                          className={`p-4 sm:px-5 transition-colors ${
                             isPending ? 'bg-amber-50/45' : 'bg-white'
                           }`}
                         >
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="font-mono font-bold text-xs text-[#182C1C]">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="font-mono font-bold text-sm text-[#182C1C]">
                                   #{order.id}
                                 </span>
                                 <span
-                                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                                  className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${
                                     isPending
                                       ? 'bg-amber-100 text-amber-800'
                                       : isPacking
@@ -508,14 +508,19 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                                     : 'Hoàn tất'}
                                 </span>
                               </div>
-                              <div className="text-xs text-[#314734] font-medium mt-0.5 truncate">
+                              <div className="text-xs sm:text-sm text-[#243B27] font-semibold truncate">
                                 {order.customer.fullName} · {order.customer.phone}
                               </div>
-                              <div className="text-[11px] text-[#5C7260] flex items-center gap-1 mt-0.5">
-                                <Clock className="w-3 h-3 shrink-0" />
-                                <span>{formatDate(order.createdAt)}</span>
+                              <div className="text-xs text-[#4F6653] truncate">
+                                {order.items.map((i) => `${i.product.name} (x${i.quantity})`).join(', ')}
+                              </div>
+                              <div className="text-xs text-[#5C7260] flex items-center gap-1.5 flex-wrap pt-0.5">
+                                <span className="inline-flex items-center gap-1">
+                                  <Clock className="w-3.5 h-3.5 shrink-0" />
+                                  <span>{formatDate(order.createdAt)}</span>
+                                </span>
                                 <span>·</span>
-                                <span className="font-mono font-bold text-[#25592E]">
+                                <span className="font-mono font-bold text-sm text-[#25592E]">
                                   {formatVND(order.total)}
                                 </span>
                               </div>
@@ -525,7 +530,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                               <button
                                 type="button"
                                 onClick={() => updateOrderStatus(order.id, 'packing')}
-                                className="px-2.5 py-1.5 bg-[#1C3320] hover:bg-[#28482E] text-white text-[11px] font-semibold rounded-lg shrink-0 cursor-pointer shadow-2xs"
+                                className="px-3.5 py-2 bg-[#1C3320] hover:bg-[#28482E] text-white text-xs font-semibold rounded-xl shrink-0 cursor-pointer shadow-xs transition-all active:scale-95"
                               >
                                 Duyệt đơn
                               </button>
@@ -533,12 +538,12 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                               <button
                                 type="button"
                                 onClick={() => updateOrderStatus(order.id, 'shipping')}
-                                className="px-2.5 py-1.5 bg-sky-700 hover:bg-sky-800 text-white text-[11px] font-semibold rounded-lg shrink-0 cursor-pointer shadow-2xs"
+                                className="px-3.5 py-2 bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold rounded-xl shrink-0 cursor-pointer shadow-xs transition-all active:scale-95"
                               >
                                 Xuất giao
                               </button>
                             ) : (
-                              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-1" />
+                              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-1" />
                             )}
                           </div>
                         </div>
@@ -547,17 +552,17 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                   )}
                 </div>
 
-                <div className="p-3 bg-[#FBFBFA] border-t border-[#2B402E]/10 flex items-center justify-between gap-2">
+                <div className="p-4 bg-[#FBFBFA] border-t border-[#2B402E]/10 flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => {
                       setIsNotifOpen(false);
                       onNavigate(isAdmin ? 'admin' : 'tracking');
                     }}
-                    className="w-full py-2 px-3 bg-[#EEF2EC] hover:bg-[#DEE6DC] text-[#18361E] text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                    className="w-full py-2.5 px-4 bg-[#EEF2EC] hover:bg-[#DEE6DC] text-[#18361E] text-xs sm:text-sm font-bold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <span>{isAdmin ? 'Mở Bảng Quản Lý Đơn Hàng' : 'Xem & Tra Cứu Tất Cả Đơn Hàng'}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               </div>

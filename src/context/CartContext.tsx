@@ -3,6 +3,7 @@ import { PlantProduct, CartItem, Coupon, Order, CustomerInfo, PaymentMethod } fr
 import { AVAILABLE_COUPONS } from '../data/plants';
 import { appendActivityLog } from '../data/activityLogs';
 import { useAuth } from './AuthContext';
+import { calculateShippingEstimate } from '../utils/shippingEstimate';
 
 export interface CartToastData {
   id: string;
@@ -55,6 +56,10 @@ interface CartContextType {
   currentOrder: Order | null;
   setCurrentOrder: (order: Order | null) => void;
   submitOrder: (customer: CustomerInfo, paymentMethod: PaymentMethod) => Promise<Order>;
+  deliveryPreviewAddress: { city: string; district: string; address: string };
+  setDeliveryPreviewAddress: React.Dispatch<
+    React.SetStateAction<{ city: string; district: string; address: string }>
+  >;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -92,6 +97,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isCareGuideOpen, setIsCareGuideOpen] = useState(false);
   const [isOrderLookupOpen, setIsOrderLookupOpen] = useState(false);
   const [currentOrder, setCurrentOrder] = useState<Order | null>(null);
+  const [deliveryPreviewAddress, setDeliveryPreviewAddress] = useState({
+    city: 'Hải Phòng',
+    district: 'Thủy Nguyên (Lưu Kiếm)',
+    address: ''
+  });
 
   const shakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -276,6 +286,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const randomDigits = Math.floor(10000 + Math.random() * 90000);
     const orderId = `3L-${randomDigits}`;
 
+    const est = calculateShippingEstimate({
+      city: customer.city,
+      district: customer.district,
+      address: customer.address,
+      items
+    });
+
     const newOrder: Order = {
       id: orderId,
       userId: currentUser?.id,
@@ -289,7 +306,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       shippingFee,
       total,
       appliedCoupon: coupon?.code,
-      deliveryStatus: 'confirmed'
+      deliveryStatus: 'confirmed',
+      shippingEstimate: {
+        zoneLabel: est.zoneLabel,
+        durationLabel: est.durationLabel,
+        estimatedDateRange: est.estimatedDateRange,
+        methodLabel: est.methodLabel
+      }
     };
 
     setOrders((prev) => [newOrder, ...prev]);
@@ -385,7 +408,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateOrderStatus,
         currentOrder,
         setCurrentOrder,
-        submitOrder
+        submitOrder,
+        deliveryPreviewAddress,
+        setDeliveryPreviewAddress
       }}
     >
       {children}

@@ -732,7 +732,7 @@ function ShopContent() {
 
       <CheckoutModal />
 
-      <OrderSuccessModal />
+      <OrderSuccessModal onOpenTracking={() => navigateTo('tracking')} />
 
       <OrderLookupModal />
 
