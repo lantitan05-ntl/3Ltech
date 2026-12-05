@@ -172,6 +172,17 @@ export interface ActivityLog {
 
 export type ReviewStatus = 'approved' | 'pending' | 'hidden';
 
+export interface ReviewReply {
+  id: string;
+  userId?: string;
+  authorName: string;
+  authorEmail?: string;
+  authorRole?: 'admin' | 'customer';
+  comment: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export interface ProductReview {
   id: string;
   productId: string;
@@ -186,6 +197,7 @@ export interface ProductReview {
   verifiedPurchase?: boolean;
   adminReply?: string;
   adminReplyAt?: string;
+  replies?: ReviewReply[];
 }
 
 export type ConsultationStatus = 'pending' | 'contacting' | 'completed';

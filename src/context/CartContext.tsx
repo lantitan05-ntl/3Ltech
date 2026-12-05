@@ -13,6 +13,14 @@ export interface CartToastData {
   timestamp: number;
 }
 
+export interface MissingAddressNoticeData {
+  id: string;
+  title: string;
+  message: string;
+  focusInputId?: string;
+  timestamp: number;
+}
+
 interface CartContextType {
   items: CartItem[];
   selectedItemIds: string[];
@@ -49,6 +57,13 @@ interface CartContextType {
   isCartShaking: boolean;
   toastNotification: CartToastData | null;
   dismissToast: () => void;
+  missingAddressNotice: MissingAddressNoticeData | null;
+  triggerMissingAddressNotice: (payload?: {
+    title?: string;
+    message?: string;
+    focusInputId?: string;
+  }) => void;
+  dismissMissingAddressNotice: () => void;
   selectedProduct: PlantProduct | null;
   setSelectedProduct: (product: PlantProduct | null) => void;
   isCheckoutOpen: boolean;
@@ -122,6 +137,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCartShaking, setIsCartShaking] = useState(false);
   const [toastNotification, setToastNotification] = useState<CartToastData | null>(null);
+  const [missingAddressNotice, setMissingAddressNotice] =
+    useState<MissingAddressNoticeData | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<PlantProduct | null>(null);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isCareGuideOpen, setIsCareGuideOpen] = useState(false);
@@ -135,11 +152,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const shakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const addressNoticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     return () => {
       if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (addressNoticeTimerRef.current) clearTimeout(addressNoticeTimerRef.current);
     };
   }, []);
 
@@ -163,6 +182,31 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const dismissToast = () => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToastNotification(null);
+  };
+
+  const dismissMissingAddressNotice = () => {
+    if (addressNoticeTimerRef.current) clearTimeout(addressNoticeTimerRef.current);
+    setMissingAddressNotice(null);
+  };
+
+  const triggerMissingAddressNotice = (payload?: {
+    title?: string;
+    message?: string;
+    focusInputId?: string;
+  }) => {
+    if (addressNoticeTimerRef.current) clearTimeout(addressNoticeTimerRef.current);
+    setMissingAddressNotice({
+      id: `addr-${Date.now()}`,
+      title: payload?.title || 'Chưa nhập địa chỉ chi tiết',
+      message:
+        payload?.message ||
+        'Vui lòng nhập đầy đủ số nhà, tên đường, tòa nhà hoặc khu công nghiệp để xác nhận giao hàng chính xác.',
+      focusInputId: payload?.focusInputId,
+      timestamp: Date.now()
+    });
+    addressNoticeTimerRef.current = setTimeout(() => {
+      setMissingAddressNotice(null);
+    }, 5500);
   };
 
   // Load user-scoped cart and checked selections when auth state changes
@@ -527,6 +571,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isCartShaking,
         toastNotification,
         dismissToast,
+        missingAddressNotice,
+        triggerMissingAddressNotice,
+        dismissMissingAddressNotice,
         selectedProduct,
         setSelectedProduct,
         isCheckoutOpen,

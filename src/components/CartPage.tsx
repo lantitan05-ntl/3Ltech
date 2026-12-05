@@ -53,7 +53,9 @@ export const CartPage: React.FC<CartPageProps> = ({ onNavigate }) => {
     openCheckout,
     setSelectedProduct,
     deliveryPreviewAddress,
-    setDeliveryPreviewAddress
+    setDeliveryPreviewAddress,
+    triggerMissingAddressNotice,
+    dismissMissingAddressNotice
   } = useCart();
 
   const { currentUser, openAuth } = useAuth();
@@ -482,9 +484,17 @@ export const CartPage: React.FC<CartPageProps> = ({ onNavigate }) => {
                   <div className="grid grid-cols-2 gap-1.5">
                     <select
                       value={deliveryPreviewAddress.city}
-                      onChange={(e) =>
-                        setDeliveryPreviewAddress((prev) => ({ ...prev, city: e.target.value }))
-                      }
+                      onChange={(e) => {
+                        setDeliveryPreviewAddress((prev) => ({ ...prev, city: e.target.value }));
+                        if (!deliveryPreviewAddress.address.trim()) {
+                          triggerMissingAddressNotice({
+                            title: 'Chưa nhập địa chỉ chi tiết',
+                            message:
+                              'Vui lòng nhập thêm quận/huyện, số nhà hoặc tên đường để ước tính chính xác thời gian giao hàng.',
+                            focusInputId: 'cart-address-input'
+                          });
+                        }
+                      }}
                       aria-label="Chọn Tỉnh/Thành giao hàng"
                       className="px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600 cursor-pointer"
                     >
@@ -500,15 +510,18 @@ export const CartPage: React.FC<CartPageProps> = ({ onNavigate }) => {
                     <div className="relative">
                       <MapPin className="w-3 h-3 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2" />
                       <input
+                        id="cart-address-input"
                         type="text"
                         value={deliveryPreviewAddress.address}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          const val = e.target.value;
                           setDeliveryPreviewAddress((prev) => ({
                             ...prev,
-                            address: e.target.value,
+                            address: val,
                             district: prev.city === 'Hải Phòng' ? prev.district : ''
-                          }))
-                        }
+                          }));
+                          if (val.trim()) dismissMissingAddressNotice();
+                        }}
                         placeholder="Quận / địa chỉ..."
                         className="w-full pl-6 pr-2 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
                       />

@@ -17,7 +17,27 @@ export const INITIAL_PRODUCT_REVIEWS: ProductReview[] = [
     verifiedPurchase: true,
     adminReply:
       '3L Tech trân trọng cảm ơn anh Tuấn! Đội ngũ kỹ sư luôn sẵn sàng hỗ trợ tối ưu kênh phát sóng và cập nhật firmware TP-Link mới nhất cho văn phòng mình ạ.',
-    adminReplyAt: '2026-02-18T11:30:00.000Z'
+    adminReplyAt: '2026-02-18T11:30:00.000Z',
+    replies: [
+      {
+        id: 'rep-1001-1',
+        authorName: 'Hoàng Văn Nam',
+        authorEmail: 'nam.it@gmail.com',
+        authorRole: 'customer',
+        comment:
+          'Anh Tuấn cho mình hỏi con BE900 chạy cổng 10G SFP+ kéo khoảng 40 máy văn phòng có bị nóng nhiều không ạ?',
+        createdAt: '2026-02-19T08:20:00.000Z'
+      },
+      {
+        id: 'rep-1001-2',
+        authorName: 'Nguyễn Minh Tuấn',
+        authorEmail: 'tuan.nguyen@gmail.com',
+        authorRole: 'customer',
+        comment:
+          'Chạy mát lắm bạn ơi, quạt tản nhiệt gần như không nghe tiếng, tải 45 thiết bị cùng lúc vẫn ổn định 24/7 nhé.',
+        createdAt: '2026-02-19T10:05:00.000Z'
+      }
+    ]
   },
   {
     id: 'rev-1002',
@@ -30,7 +50,18 @@ export const INITIAL_PRODUCT_REVIEWS: ProductReview[] = [
       'Nhà 3 tầng mình đặt Archer AX73 ở tầng 2 là tầng 1 và tầng 3 đều bắt full sóng làm việc mượt. Giá hợp lý mà chạy mát cả ngày.',
     createdAt: '2026-02-22T14:40:00.000Z',
     status: 'approved',
-    verifiedPurchase: true
+    verifiedPurchase: true,
+    replies: [
+      {
+        id: 'rep-1002-1',
+        authorName: 'Phạm Quốc Bảo',
+        authorEmail: 'bao.pham@gmail.com',
+        authorRole: 'customer',
+        comment:
+          'Mình cũng đang dùng AX73 ghép thêm RE705X bật EasyMesh đi cả nhà 1 tên Wi-Fi cực tiện luôn bác.',
+        createdAt: '2026-02-23T09:10:00.000Z'
+      }
+    ]
   },
   {
     id: 'rev-1003',
@@ -194,9 +225,26 @@ export const getStoredReviews = (): ProductReview[] => {
   try {
     const saved = localStorage.getItem(REVIEWS_STORAGE_KEY);
     if (saved) {
-      const parsed = JSON.parse(saved);
+      const parsed: ProductReview[] = JSON.parse(saved);
       if (Array.isArray(parsed)) {
-        return parsed;
+        const seedRepliesMap = new Map(
+          INITIAL_PRODUCT_REVIEWS.filter((r) => r.replies && r.replies.length > 0).map((r) => [
+            r.id,
+            r.replies!
+          ])
+        );
+        let changed = false;
+        const hydrated = parsed.map((r) => {
+          if (r.replies === undefined && seedRepliesMap.has(r.id)) {
+            changed = true;
+            return { ...r, replies: seedRepliesMap.get(r.id) };
+          }
+          return r;
+        });
+        if (changed) {
+          localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(hydrated));
+        }
+        return hydrated;
       }
     }
     localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(INITIAL_PRODUCT_REVIEWS));
@@ -217,19 +265,32 @@ export const saveStoredReviews = (reviews: ProductReview[]): void => {
 
 export const recalculateSingleProductRating = (
   product: PlantProduct,
-  reviews: ProductReview[]
+  reviews: ProductReview[],
+  baselineProduct?: PlantProduct
 ): PlantProduct => {
   const approved = reviews.filter(
     (r) => r.productId === product.id && r.status === 'approved'
   );
+  const initialApprovedCount = INITIAL_PRODUCT_REVIEWS.filter(
+    (r) => r.productId === product.id && r.status === 'approved'
+  ).length;
+  const baseCount = baselineProduct ? baselineProduct.reviewCount : product.reviewCount;
+  const dynamicCount = Math.max(
+    approved.length,
+    baseCount + (approved.length - initialApprovedCount)
+  );
+
   if (approved.length === 0) {
-    return product;
+    return baselineProduct
+      ? { ...product, rating: baselineProduct.rating, reviewCount: Math.max(0, dynamicCount) }
+      : product;
   }
   const sum = approved.reduce((acc, r) => acc + r.rating, 0);
   const avg = Math.round((sum / approved.length) * 10) / 10;
   return {
     ...product,
     rating: Math.min(5, Math.max(1, avg)),
-    reviewCount: Math.max(product.reviewCount, approved.length)
+    reviewCount: dynamicCount
   };
 };
+

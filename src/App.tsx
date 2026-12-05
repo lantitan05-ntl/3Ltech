@@ -26,6 +26,7 @@ import { AuthModal } from './components/AuthModal';
 import { ProductModal } from './components/ProductModal';
 import { CartPage } from './components/CartPage';
 import { CartToast } from './components/CartToast';
+import { AddressAlertToast } from './components/AddressAlertToast';
 import { FavoritesToast } from './components/FavoritesToast';
 import { CheckoutModal } from './components/CheckoutModal';
 import { OrderSuccessModal } from './components/OrderSuccessModal';
@@ -35,6 +36,7 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { Footer } from './components/Footer';
 import { FadeIn } from './components/FadeIn';
 import { PLANT_PRODUCTS } from './data/plants';
+import { getStoredReviews, recalculateSingleProductRating, REVIEWS_STORAGE_KEY } from './data/reviews';
 import { PlantCategory, PageId, PlantProduct } from './types';
 import { Router, Sparkles, Quote, PhoneCall, ArrowRight, BookOpen, Heart, Wifi, Radio, Network, Video, Layers, KeyRound, Lightbulb, Cpu } from 'lucide-react';
 
@@ -230,6 +232,51 @@ function ShopContent() {
       console.error('Failed to save products:', e);
     }
   };
+
+  // Sync product ratings & review counts live whenever reviews change
+  const selectedProductRef = React.useRef(selectedProduct);
+  useEffect(() => {
+    selectedProductRef.current = selectedProduct;
+  }, [selectedProduct]);
+
+  useEffect(() => {
+    const baselineMap = new Map(PLANT_PRODUCTS.map((p) => [p.id, p]));
+    const syncProductRatingsFromReviews = () => {
+      const latestReviews = getStoredReviews();
+      setProducts((prev) => {
+        const next = prev.map((p) =>
+          recalculateSingleProductRating(p, latestReviews, baselineMap.get(p.id))
+        );
+        try {
+          localStorage.setItem('3l_tech_tplink_products_v4', JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+      const currentSelected = selectedProductRef.current;
+      if (currentSelected) {
+        setSelectedProduct(
+          recalculateSingleProductRating(
+            currentSelected,
+            latestReviews,
+            baselineMap.get(currentSelected.id)
+          )
+        );
+      }
+    };
+
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === REVIEWS_STORAGE_KEY) {
+        syncProductRatingsFromReviews();
+      }
+    };
+
+    window.addEventListener('3l-tech-reviews-updated', syncProductRatingsFromReviews);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('3l-tech-reviews-updated', syncProductRatingsFromReviews);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, [setSelectedProduct]);
 
   // Handle browser Back / Forward buttons & URL hash changes
   useEffect(() => {
@@ -958,6 +1005,9 @@ function ShopContent() {
 
       {/* Added to Cart Toast Notification */}
       <CartToast />
+
+      {/* Floating Missing Detailed Address Alert Toast */}
+      <AddressAlertToast />
 
       {/* Favorites Toast Notification */}
       <FavoritesToast onNavigate={navigateTo} />

@@ -33,7 +33,9 @@ export const CheckoutModal: React.FC = () => {
     selectedTotal: total,
     submitOrder,
     openCart,
-    deliveryPreviewAddress
+    deliveryPreviewAddress,
+    triggerMissingAddressNotice,
+    dismissMissingAddressNotice
   } = useCart();
   const { currentUser } = useAuth();
 
@@ -64,6 +66,7 @@ export const CheckoutModal: React.FC = () => {
 
   useEffect(() => {
     if (isCheckoutOpen) {
+      const resolvedAddress = customer.address || deliveryPreviewAddress.address || '';
       setCustomer((prev) => ({
         ...prev,
         fullName:
@@ -79,8 +82,17 @@ export const CheckoutModal: React.FC = () => {
             : deliveryPreviewAddress.district || '',
         address: prev.address || deliveryPreviewAddress.address || ''
       }));
+
+      if (!resolvedAddress.trim()) {
+        triggerMissingAddressNotice({
+          title: 'Chưa có địa chỉ chi tiết',
+          message:
+            'Bạn chưa nhập địa chỉ nhận hàng chi tiết (số nhà, tên đường). Vui lòng bổ sung trước khi xác nhận đặt hàng.',
+          focusInputId: 'checkout-address-input'
+        });
+      }
     }
-  }, [isCheckoutOpen, currentUser, deliveryPreviewAddress]);
+  }, [isCheckoutOpen]);
 
   if (!isCheckoutOpen) return null;
 
@@ -105,7 +117,20 @@ export const CheckoutModal: React.FC = () => {
     } else if (!/^[0-9+ ]{9,12}$/.test(customer.phone.replace(/\s+/g, ''))) {
       errors.phone = 'Số điện thoại không đúng định dạng (9-11 số)';
     }
-    if (!customer.address.trim()) errors.address = 'Vui lòng nhập địa chỉ chi tiết (số nhà, tên đường)';
+    if (!customer.address.trim()) {
+      errors.address = 'Vui lòng nhập địa chỉ chi tiết (số nhà, tên đường)';
+      triggerMissingAddressNotice({
+        title: 'Chưa nhập địa chỉ chi tiết!',
+        message:
+          'Bạn chưa nhập số nhà, tên đường, tòa nhà hoặc khu công nghiệp. Vui lòng điền địa chỉ chi tiết để xác nhận giao hàng.',
+        focusInputId: 'checkout-address-input'
+      });
+      const addressInput = document.getElementById('checkout-address-input');
+      if (addressInput) {
+        addressInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        (addressInput as HTMLInputElement).focus();
+      }
+    }
 
     if (paymentMethod === 'card') {
       if (!cardData.number || cardData.number.replace(/\s+/g, '').length < 16) {
@@ -289,9 +314,21 @@ export const CheckoutModal: React.FC = () => {
                       Địa chỉ chi tiết (Số nhà, tên đường, tòa nhà) <span className="text-red-500">*</span>
                     </label>
                     <input
+                      id="checkout-address-input"
                       type="text"
                       value={customer.address}
-                      onChange={(e) => setCustomer({ ...customer, address: e.target.value })}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setCustomer({ ...customer, address: val });
+                        if (val.trim()) {
+                          dismissMissingAddressNotice();
+                          setFormErrors((prev) => {
+                            if (!prev.address) return prev;
+                            const { address: _removed, ...rest } = prev;
+                            return rest;
+                          });
+                        }
+                      }}
                       placeholder="Ví dụ: Lô CN7, KCN An Dương, P. An Phong..."
                       className={`w-full px-3.5 py-3 bg-white border rounded-lg text-sm text-[#0F172A] focus:outline-none focus:ring-1 ${
                         formErrors.address

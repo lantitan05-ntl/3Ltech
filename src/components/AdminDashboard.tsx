@@ -1008,13 +1008,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   React.useEffect(() => {
     const syncConsults = () => setConsultations(getStoredConsultations());
     const syncRev = () => setReviews(getStoredReviews());
+    const syncStorage = () => {
+      syncConsults();
+      syncRev();
+    };
     window.addEventListener('3l-tech-consultations-updated', syncConsults);
     window.addEventListener('3l-tech-reviews-updated', syncRev);
-    window.addEventListener('storage', syncConsults);
+    window.addEventListener('storage', syncStorage);
     return () => {
       window.removeEventListener('3l-tech-consultations-updated', syncConsults);
       window.removeEventListener('3l-tech-reviews-updated', syncRev);
-      window.removeEventListener('storage', syncConsults);
+      window.removeEventListener('storage', syncStorage);
     };
   }, []);
 
@@ -3017,6 +3021,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                     )}
                                   </div>
                                   <p className="text-slate-700 leading-relaxed">{rev.adminReply}</p>
+                                </div>
+                              )}
+
+                              {/* Public Community Replies Thread */}
+                              {rev.replies && rev.replies.length > 0 && (
+                                <div className="mt-2.5 pl-3 border-l-2 border-blue-200 space-y-1.5">
+                                  <div className="text-[10px] font-bold uppercase tracking-wider text-blue-800">
+                                    Thảo luận công khai ({rev.replies.length} phản hồi)
+                                  </div>
+                                  {rev.replies.map((rep) => (
+                                    <div
+                                      key={rep.id}
+                                      className="p-2.5 rounded-lg bg-[#F4F7FB] border border-slate-200 text-[11px]"
+                                    >
+                                      <div className="flex items-center gap-1.5 font-semibold text-[#0F172A] mb-0.5">
+                                        <span>{rep.authorName}</span>
+                                        <span className="font-normal text-slate-500">
+                                          · {new Date(rep.createdAt).toLocaleDateString('vi-VN')}
+                                        </span>
+                                      </div>
+                                      <p className="text-slate-700">{rep.comment}</p>
+                                    </div>
+                                  ))}
                                 </div>
                               )}
                             </div>
