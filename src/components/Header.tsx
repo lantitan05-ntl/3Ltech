@@ -39,7 +39,7 @@ const DELIVERY_STATUS_TEXT: Record<Order['deliveryStatus'], string> = {
 };
 
 export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenSearch }) => {
-  const { totalItems, openCart, isCartShaking, orders, myOrders, updateOrderStatus, applyCoupon } = useCart();
+  const { totalItems, isCartShaking, orders, myOrders, updateOrderStatus, applyCoupon } = useCart();
   const { currentUser, isAdmin, isStaff, openMenu, openAuth } = useAuth();
 
   const [isNotifOpen, setIsNotifOpen] = useState(false);
@@ -274,25 +274,27 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
             {/* Search Trigger */}
             <button
               onClick={onOpenSearch}
-              aria-label="Tìm kiếm thiết bị mạng và truyền thông"
+              aria-label="Tìm kiếm thiết bị mạng TP-Link và Camera Tapo"
               className="p-2 text-slate-600 hover:text-blue-700 hover:bg-blue-50 rounded-xl transition-colors cursor-pointer shrink-0"
-              title="Tìm kiếm camera, router, switch, VoIP, NAS"
+              title="Tìm kiếm Router, Mesh Deco, 4G, Kích sóng, Switch, Camera Tapo"
             >
               <Search className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
 
-            {/* Compact Icon-Only Cart Trigger */}
+            {/* Compact Icon-Only Cart Page Trigger */}
             <button
-              onClick={openCart}
-              aria-label={`Mở giỏ hàng (${totalItems} sản phẩm)`}
+              onClick={() => onNavigate('cart')}
+              aria-label={`Mở trang giỏ hàng (${totalItems} sản phẩm)`}
               title={
                 currentUser
                   ? `Giỏ hàng (${totalItems} sản phẩm)`
                   : 'Đăng nhập để sử dụng giỏ hàng'
               }
-              className={`relative p-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl shadow-sm transition-all active:scale-95 cursor-pointer shrink-0 ${
-                isCartShaking ? 'ring-2 ring-blue-500/60 ring-offset-2' : ''
-              }`}
+              className={`relative p-2.5 rounded-xl shadow-sm transition-all active:scale-95 cursor-pointer shrink-0 ${
+                currentPage === 'cart'
+                  ? 'bg-[#0B1F3A] text-white ring-2 ring-blue-400'
+                  : 'bg-blue-700 hover:bg-blue-800 text-white'
+              } ${isCartShaking ? 'ring-2 ring-blue-500/60 ring-offset-2' : ''}`}
             >
               <ShoppingBag
                 className={`w-4 h-4 sm:w-5 sm:h-5 transition-transform ${
@@ -602,7 +604,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                   {customerFilter === 'order' && myOrders.length === 0 ? (
                     <div className="p-6 text-center text-xs text-slate-500">
                       <PackageCheck className="w-8 h-8 mx-auto mb-2 text-slate-400" />
-                      Bạn chưa có đơn hàng nào. Khi đặt mua camera, thiết bị mạng & điện tử, tiến độ vận chuyển sẽ hiển thị tại đây.
+                      Bạn chưa có đơn hàng nào. Khi đặt mua Router TP-Link, Deco Mesh, 4G, Kích sóng, Switch hoặc Camera Tapo, tiến độ vận chuyển sẽ hiển thị tại đây.
                     </div>
                   ) : (
                     filteredCustomerNotifications.map((item) => {

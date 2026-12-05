@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bgC225" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EBF2FA"/>
+    </linearGradient>
+    <linearGradient id="c225White" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="45%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <filter id="dropC225" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#0F172A" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+  <rect width="400" height="300" fill="url(#bgC225)"/>
+  <ellipse cx="200" cy="248" rx="76" ry="12" fill="#CBD5E1" opacity="0.55"/>
+  <g filter="url(#dropC225)">
+    <!-- Circular Cylindrical Pedestal Base (Tapo C225 distinct look) -->
+    <rect x="148" y="182" width="104" height="58" rx="18" fill="url(#c225White)" stroke="#CBD5E1" stroke-width="1.5"/>
+    <!-- Privacy Mode Physical Button on Front -->
+    <rect x="184" y="206" width="32" height="10" rx="5" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+    <circle cx="200" cy="211" r="2.2" fill="#0284C7"/>
+    <!-- Rounded Pan-Tilt Head with Cyan Trim Ring -->
+    <circle cx="200" cy="134" r="56" fill="url(#c225White)" stroke="#CBD5E1" stroke-width="1.5"/>
+    <ellipse cx="200" cy="132" rx="36" ry="42" fill="#0F172A" stroke="#38BDF8" stroke-width="1.5"/>
+    <circle cx="200" cy="128" r="19" fill="#1E293B" stroke="#334155" stroke-width="2"/>
+    <circle cx="200" cy="128" r="10" fill="#020617"/>
+    <circle cx="195" cy="123" r="2.8" fill="#BAE6FD" opacity="0.9"/>
+    <circle cx="200" cy="156" r="2.8" fill="#38BDF8"/>
+  </g>
+  <text x="200" y="274" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#0284C7" letter-spacing="0.8">TAPO AI PRIVACY CAM</text>
+</svg>

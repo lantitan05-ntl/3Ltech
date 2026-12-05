@@ -17,7 +17,7 @@ export const HomeCareGuideSection: React.FC = () => {
             </h2>
           </div>
           <p className="text-sm sm:text-base text-slate-600 max-w-sm">
-            Hướng dẫn tối ưu vùng phủ Wi-Fi 7, cấp nguồn PoE+, bảo mật VLAN và lưu trữ an toàn từ đội ngũ kỹ sư mạng 3L Tech.
+            Hướng dẫn tối ưu Router Wi-Fi 7/6, phủ sóng Mesh Deco & kích sóng RE, phát 4G LTE, Switch PoE+ và Camera Tapo từ đội ngũ kỹ sư 3L Tech.
           </p>
         </div>
 
@@ -33,7 +33,7 @@ export const HomeCareGuideSection: React.FC = () => {
             }`}
           >
             <Wifi className={`w-4 h-4 ${activeTab === 'wifi' ? 'text-sky-300' : 'text-blue-600'}`} />
-            <span>1. Tối Ưu Wi-Fi 7 & Mesh</span>
+            <span>1. Router Wi-Fi & Mesh Deco</span>
           </button>
 
           <button
@@ -46,7 +46,7 @@ export const HomeCareGuideSection: React.FC = () => {
             }`}
           >
             <Network className={`w-4 h-4 ${activeTab === 'poe' ? 'text-sky-300' : 'text-blue-600'}`} />
-            <span>2. Switch PoE+ & Quang SFP+</span>
+            <span>2. Bộ Mở Rộng Sóng & 4G LTE</span>
           </button>
 
           <button
@@ -59,7 +59,7 @@ export const HomeCareGuideSection: React.FC = () => {
             }`}
           >
             <AlertTriangle className={`w-4 h-4 ${activeTab === 'esd' ? 'text-sky-300' : 'text-blue-600'}`} />
-            <span>3. Chống Sét LAN & Tĩnh Điện</span>
+            <span>3. Switch TP-Link & Chống Sét</span>
           </button>
 
           <button
@@ -72,7 +72,7 @@ export const HomeCareGuideSection: React.FC = () => {
             }`}
           >
             <Server className={`w-4 h-4 ${activeTab === 'nas' ? 'text-sky-300' : 'text-blue-600'}`} />
-            <span>4. Bảo Vệ NAS & Nguồn UPS</span>
+            <span>4. Camera Tapo & Lưu Trữ AI</span>
           </button>
         </div>
 
@@ -82,28 +82,28 @@ export const HomeCareGuideSection: React.FC = () => {
             <div className="space-y-4 animate-in fade-in duration-200">
               <h3 className="text-lg font-serif font-bold text-[#0F172A] flex items-center gap-2">
                 <Wifi className="w-5 h-5 text-blue-600" />
-                <span>Thiết kế vùng phủ Wi-Fi 7 đa băng tần & giảm nhiễu kênh 6GHz</span>
+                <span>Thiết kế vùng phủ Router Archer Wi-Fi 7/6 & hệ thống Wi-Fi Mesh Deco</span>
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Đặt node Wi-Fi Mesh đúng vị trí giúp giữ nguyên băng thông 320MHz, độ trễ dưới 2ms cho họp trực tuyến, truyền dữ liệu lớn và phủ sóng xuyên tầng ổn định.
+                Đặt node Deco Mesh đúng vị trí giúp giữ nguyên băng thông 320MHz, tự động chuyển vùng mượt mà (Seamless Roaming) và phủ sóng xuyên tầng ổn định cho gia đình lẫn văn phòng.
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
                 <div className="p-4 bg-white rounded-xl border border-slate-200">
-                  <strong className="text-xs text-[#0F172A] block mb-1">Bước 1: Ưu Tiên Backhaul Dây 2.5G/10G</strong>
+                  <strong className="text-xs text-[#0F172A] block mb-1">Bước 1: Ưu Tiên Ethernet Backhaul</strong>
                   <p className="text-xs text-slate-600">
-                    Kết nối dây mạng Cat6A giữa các node Mesh giúp giải phóng hoàn toàn băng tần 5GHz/6GHz cho thiết bị đầu cuối.
+                    Nối dây mạng Cat6/Cat6A giữa các node Deco qua cổng 2.5G/Gigabit để giữ tối đa tốc độ không dây 5GHz/6GHz cho thiết bị đầu cuối.
                   </p>
                 </div>
                 <div className="p-4 bg-white rounded-xl border border-slate-200">
                   <strong className="text-xs text-[#0F172A] block mb-1">Bước 2: Đặt Router Thoáng & Cao</strong>
                   <p className="text-xs text-slate-600">
-                    Tránh đặt router trong tủ kim loại, gần lò vi sóng hoặc sát tường bê tông dày để không suy hao tín hiệu 6GHz.
+                    Đặt Router Archer hoặc Deco ở khu vực trung tâm cách mặt sàn 1.2–1.6m, tránh giấu trong tủ kim loại hay sát tường bê tông dày.
                   </p>
                 </div>
                 <div className="p-4 bg-white rounded-xl border border-slate-200">
-                  <strong className="text-xs text-[#0F172A] block mb-1">Bước 3: Bật MLO & Tách SSID IoT</strong>
+                  <strong className="text-xs text-[#0F172A] block mb-1">Bước 3: Bật MLO & HomeShield</strong>
                   <p className="text-xs text-slate-600">
-                    Kích hoạt Multi-Link Operation (MLO) cho thiết bị Wi-Fi 7 và tách riêng VLAN 2.4GHz cho cảm biến, camera và tổng đài VoIP.
+                    Kích hoạt Multi-Link Operation (MLO) trên dòng Wi-Fi 7 và bật bảo mật TP-Link HomeShield bảo vệ Camera Tapo, thiết bị IoT.
                   </p>
                 </div>
               </div>
@@ -114,22 +114,22 @@ export const HomeCareGuideSection: React.FC = () => {
             <div className="space-y-4 animate-in fade-in duration-200">
               <h3 className="text-lg font-serif font-bold text-[#0F172A] flex items-center gap-2">
                 <Network className="w-5 h-5 text-blue-600" />
-                <span>Tính toán quỹ nguồn Switch PoE+ & chọn module quang SFP+</span>
+                <span>Đặt Bộ Mở Rộng Sóng RE EasyMesh & tối ưu Thiết Bị Phát 4G LTE</span>
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Phân bổ hợp lý tổng công suất PoE (PoE Budget) và sử dụng cáp chuẩn đồng nguyên chất giúp Camera PoE, Access Point, điện thoại IP hoạt động bền bỉ.
+                Chọn đúng vị trí đặt bộ kích sóng TP-Link RE và lắp SIM 4G ổn định cho TL-MR100, Archer MR600 hoặc bộ phát di động M7350 giúp kết nối không gián đoạn ở mọi nơi.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div className="p-4 bg-white rounded-xl border border-slate-200">
-                  <span className="text-xs font-semibold text-[#0F172A] block mb-1">Dự Phòng 20% Tổng Quỹ Nguồn PoE</span>
+                  <span className="text-xs font-semibold text-[#0F172A] block mb-1">Quy Tắc "Điểm Giữa" Cho Bộ Mở Rộng Sóng RE</span>
                   <p className="text-xs text-slate-600">
-                    Tổng công suất tiêu thụ tối đa của các thiết bị đầu cuối nên nhỏ hơn 80% định mức PoE của Switch để tránh sụt áp khi khởi động đồng loạt.
+                    Cắm bộ kích sóng RE505X/RE700X ở vị trí còn 2–3 vạch sóng từ Router chính (đèn Signal báo xanh dương/xanh lá) để khuếch đại tốc độ cao nhất.
                   </p>
                 </div>
                 <div className="p-4 bg-white rounded-xl border border-slate-200">
-                  <span className="text-xs font-semibold text-[#0F172A] block mb-1">Uplink Quang 10G SFP+ Giữa Các Tầng</span>
+                  <span className="text-xs font-semibold text-[#0F172A] block mb-1">Tối Ưu Sóng 4G+ LTE & Chế Độ Failover</span>
                   <p className="text-xs text-slate-600">
-                    Dùng cáp quang Single-mode hoặc Multi-mode OM3/OM4 nối tủ tầng nhằm chống nhiễu điện từ, kéo xa hàng trăm mét không suy hao.
+                    Đặt Router 4G TP-Link gần cửa sổ, gắn ăng-ten ngoài SMA ở vùng sóng yếu và bật tự động dự phòng WAN/4G cho văn phòng, camera giám sát.
                   </p>
                 </div>
               </div>
@@ -140,19 +140,19 @@ export const HomeCareGuideSection: React.FC = () => {
             <div className="space-y-4 animate-in fade-in duration-200">
               <h3 className="text-lg font-serif font-bold text-rose-700 flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5" />
-                <span>Quy tắc tiếp địa tủ Rack, chống sét đường truyền & tĩnh điện ESD</span>
+                <span>Tính quỹ nguồn Switch TP-Link PoE+ & quy tắc chống sét đường truyền</span>
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div className="p-4 bg-white rounded-xl border border-rose-200">
-                  <strong className="text-xs text-rose-700 block mb-1">Không Cắm Rút Nóng Cổng Đồng Khi Có Sét</strong>
+                  <strong className="text-xs text-rose-700 block mb-1">Dự Phòng 20% Quỹ Nguồn PoE & Chống Sét LAN</strong>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    Dây mạng chạy ngoài trời hoặc giữa các nhà xưởng bắt buộc dùng cáp chống nhiễu STP nối đất và lắp thiết bị chống sét lan truyền RJ45.
+                    Giữ tổng tải PoE dưới 80% định mức của Switch (TL-SG1008P, TL-SG1210MP, TL-SG3428MP) và dùng cáp đồng nguyên chất có tiếp địa khi đi dây ngoài trời.
                   </p>
                 </div>
                 <div className="p-4 bg-white rounded-xl border border-slate-200">
-                  <strong className="text-xs text-[#0F172A] block mb-1">Giữ Tủ Rack Thông Thoáng & Không Bụi</strong>
+                  <strong className="text-xs text-[#0F172A] block mb-1">Dùng Module Quang SFP/SFP+ & QoS 802.1p</strong>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    Dùng quạt hút tủ Rack đẩy khí nóng ra trên nóc, định kỳ 6 tháng thổi bụi khe tản nhiệt Switch, Router và cập nhật bản vá bảo mật Firmware.
+                    Nối các tầng xa trên 90m bằng cổng quang SFP/SFP+ và bật chế độ Extend/Priority trên Switch TP-Link để luồng hình ảnh ổn định 24/7.
                   </p>
                 </div>
               </div>
@@ -163,27 +163,27 @@ export const HomeCareGuideSection: React.FC = () => {
             <div className="space-y-4 animate-in fade-in duration-200">
               <h3 className="text-lg font-serif font-bold text-[#0F172A] flex items-center gap-2">
                 <Server className="w-5 h-5 text-blue-600" />
-                <span>An toàn dữ liệu RAID trên NAS & ghép nối Bộ lưu điện UPS thông minh</span>
+                <span>Thiết lập Camera Tapo AI 2K/4K, lưu trữ microSD & Pin năng lượng mặt trời</span>
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Kết hợp ổ cứng chuyên dụng NAS/Camera, cơ chế Snapshot chống mã độc và bộ lưu điện UPS có cổng USB giao tiếp tự tắt máy an toàn khi mất điện lưới:
+                Quản lý đồng bộ hàng chục Camera Tapo trong nhà, ngoài trời và dùng pin năng lượng mặt trời trên ứng dụng Tapo với độ bảo mật cao và ghi hình liên tục:
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-1">
                 <div className="p-3 bg-white rounded-lg border border-slate-200 text-center">
-                  <strong className="text-[#0F172A] block">Quy Tắc 3-2-1</strong>
-                  <span className="text-[11px] text-slate-500">3 bản sao, 2 thiết bị, 1 cloud</span>
+                  <strong className="text-[#0F172A] block">Thẻ High-Endurance</strong>
+                  <span className="text-[11px] text-slate-500">Hỗ trợ microSD tới 512GB</span>
                 </div>
                 <div className="p-3 bg-white rounded-lg border border-slate-200 text-center">
-                  <strong className="text-[#0F172A] block">Sóng Sine Chuẩn</strong>
-                  <span className="text-[11px] text-slate-500">An toàn cho nguồn Active PFC</span>
+                  <strong className="text-[#0F172A] block">Tapo Care Cloud</strong>
+                  <span className="text-[11px] text-slate-500">Lưu lịch sử 30 ngày mã hóa</span>
                 </div>
                 <div className="p-3 bg-white rounded-lg border border-slate-200 text-center">
-                  <strong className="text-[#0F172A] block">Cổng USB Auto-Shutdown</strong>
-                  <span className="text-[11px] text-slate-500">NAS tự tắt trước khi cạn pin</span>
+                  <strong className="text-[#0F172A] block">Chuẩn Chống Nước IP66</strong>
+                  <span className="text-[11px] text-slate-500">Bền bỉ nắng mưa ngoài trời</span>
                 </div>
                 <div className="p-3 bg-white rounded-lg border border-slate-200 text-center">
                   <strong className="text-[#0F172A] block">Hỗ Trợ Từ Xa 24/7</strong>
-                  <span className="text-[11px] text-slate-500">Đội kỹ sư mạng 3L Tech</span>
+                  <span className="text-[11px] text-slate-500">Đội kỹ sư TP-Link 3L Tech</span>
                 </div>
               </div>
             </div>
@@ -193,7 +193,7 @@ export const HomeCareGuideSection: React.FC = () => {
           <div className="mt-6 pt-5 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-[#0F172A]">
             <div className="flex items-center gap-2 font-medium">
               <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0" />
-              <span>Khách hàng 3L Tech được hỗ trợ cấu hình VLAN, Camera, VPN & cập nhật Firmware miễn phí tại Lô CN7, KCN An Dương, TP Hải Phòng.</span>
+              <span>Khách hàng 3L Tech được hỗ trợ cấu hình Router TP-Link, Deco Mesh, Switch & Camera Tapo miễn phí tại Lô CN7, KCN An Dương, TP Hải Phòng.</span>
             </div>
             <a
               href="tel:19008829"

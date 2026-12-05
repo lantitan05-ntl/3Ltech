@@ -1,11 +1,11 @@
 import React from 'react';
 
-export const TECH_SVG_FALLBACK = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450" fill="%230B1F3A"><rect width="100%25" height="100%25" fill="%2307162E"/><g stroke="%232563EB" stroke-width="3" fill="none" opacity="0.65"><rect x="190" y="230" width="220" height="58" rx="10"/><path d="M235 190a90 90 0 0 1 130 0M262 212a54 54 0 0 1 76 0"/></g><text x="50%25" y="45%25" dominant-baseline="middle" text-anchor="middle" fill="%23F8FAFC" font-family="serif" font-size="28" font-weight="bold">3L Tech</text><text x="50%25" y="55%25" dominant-baseline="middle" text-anchor="middle" fill="%2393C5FD" font-family="sans-serif" font-size="14">Thiết Bị Mạng · Camera LIANYUE %26 Điện Tử</text></svg>`;
+export const TECH_SVG_FALLBACK = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450" fill="%23F8FAFC"><rect width="100%25" height="100%25" fill="%23F8FAFC"/><rect x="190" y="230" width="220" height="58" rx="10" stroke="%232563EB" stroke-width="3" fill="none" opacity="0.5"/><text x="50%25" y="42%25" dominant-baseline="middle" text-anchor="middle" fill="%230F172A" font-family="serif" font-size="28" font-weight="bold">3L Tech</text><text x="50%25" y="54%25" dominant-baseline="middle" text-anchor="middle" fill="%231D4ED8" font-family="serif" font-size="14">Thiết Bị Mạng, An Ninh %26 Smart Home</text></svg>`;
 
 export const CAMERA_SVG_FALLBACK = TECH_SVG_FALLBACK;
 export const BOTANICAL_SVG_FALLBACK = TECH_SVG_FALLBACK;
 
-export const PRIMARY_FALLBACK_IMAGE = '/src/assets/images/net_wifi7_router_1796397186199.jpg';
+export const PRIMARY_FALLBACK_IMAGE = '/products/official/archer-ax73.png';
 
 export const getSafeImageUrl = (url?: string): string => {
   if (!url || typeof url !== 'string' || url.trim() === '') {

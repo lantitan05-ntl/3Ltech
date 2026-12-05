@@ -15,11 +15,16 @@ export interface CartToastData {
 
 interface CartContextType {
   items: CartItem[];
+  selectedItemIds: string[];
+  selectedItems: CartItem[];
+  toggleItemSelection: (itemId: string) => void;
+  toggleSelectAllItems: () => void;
+  removeSelectedItems: () => void;
   addToCart: (
     product: PlantProduct,
     quantity?: number,
     selectedPotVariant?: { id: string; name: string; extraPrice: number },
-    openDrawer?: boolean
+    openCartPage?: boolean
   ) => boolean;
   updateQuantity: (itemId: string, newQuantity: number) => void;
   removeFromCart: (itemId: string) => void;
@@ -28,7 +33,12 @@ interface CartContextType {
   discount: number;
   shippingFee: number;
   total: number;
+  selectedSubtotal: number;
+  selectedDiscount: number;
+  selectedShippingFee: number;
+  selectedTotal: number;
   totalItems: number;
+  selectedTotalQuantity: number;
   freeShippingThreshold: number;
   coupon: Coupon | null;
   applyCoupon: (code: string) => { success: boolean; message: string };
@@ -64,7 +74,8 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const CART_STORAGE_PREFIX = '3l_tech_cart_v1_';
+const CART_STORAGE_PREFIX = '3l_tech_cart_v2_';
+const CART_SELECTED_PREFIX = '3l_tech_cart_selected_v1_';
 const ORDERS_STORAGE_KEY = '3l_tech_orders_v1';
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -74,6 +85,25 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const saved = localStorage.getItem(`${CART_STORAGE_PREFIX}${currentUser.id}`);
       return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [selectedItemIds, setSelectedItemIds] = useState<string[]>(() => {
+    if (!currentUser?.id) return [];
+    try {
+      const savedSelected = localStorage.getItem(`${CART_SELECTED_PREFIX}${currentUser.id}`);
+      if (savedSelected) {
+        const parsed = JSON.parse(savedSelected);
+        if (Array.isArray(parsed)) return parsed;
+      }
+      const savedCart = localStorage.getItem(`${CART_STORAGE_PREFIX}${currentUser.id}`);
+      if (savedCart) {
+        const parsedCart: CartItem[] = JSON.parse(savedCart);
+        return parsedCart.map((i) => i.id);
+      }
+      return [];
     } catch {
       return [];
     }
@@ -106,13 +136,21 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const shakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Clear timers on unmount
   useEffect(() => {
     return () => {
       if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);
+
+  const navigateToCartPage = () => {
+    setIsCartOpen(false);
+    if (window.location.hash !== '#cart') {
+      window.location.hash = 'cart';
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   const triggerCartShake = () => {
     if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
@@ -127,23 +165,35 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setToastNotification(null);
   };
 
-  // Load user-scoped cart when auth state changes; clear visible cart when logged out
+  // Load user-scoped cart and checked selections when auth state changes
   useEffect(() => {
     if (!currentUser?.id) {
       setItems([]);
+      setSelectedItemIds([]);
       setCoupon(null);
       setToastNotification(null);
       return;
     }
     try {
       const saved = localStorage.getItem(`${CART_STORAGE_PREFIX}${currentUser.id}`);
-      setItems(saved ? JSON.parse(saved) : []);
+      const loadedItems: CartItem[] = saved ? JSON.parse(saved) : [];
+      setItems(loadedItems);
+
+      const savedSel = localStorage.getItem(`${CART_SELECTED_PREFIX}${currentUser.id}`);
+      if (savedSel) {
+        const parsedSel: string[] = JSON.parse(savedSel);
+        const validIds = new Set(loadedItems.map((i) => i.id));
+        setSelectedItemIds(parsedSel.filter((id) => validIds.has(id)));
+      } else {
+        setSelectedItemIds(loadedItems.map((i) => i.id));
+      }
     } catch {
       setItems([]);
+      setSelectedItemIds([]);
     }
   }, [currentUser?.id]);
 
-  // Sync authenticated user's cart to localStorage
+  // Sync authenticated user's cart to localStorage and prune orphaned selections
   useEffect(() => {
     if (!currentUser?.id) return;
     try {
@@ -151,7 +201,22 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (e) {
       console.error('Failed to save cart to localStorage', e);
     }
+    const validIds = new Set(items.map((i) => i.id));
+    setSelectedItemIds((prev) => {
+      const filtered = prev.filter((id) => validIds.has(id));
+      return filtered.length === prev.length ? prev : filtered;
+    });
   }, [items, currentUser?.id]);
+
+  // Persist selected cart item IDs per user
+  useEffect(() => {
+    if (!currentUser?.id) return;
+    try {
+      localStorage.setItem(`${CART_SELECTED_PREFIX}${currentUser.id}`, JSON.stringify(selectedItemIds));
+    } catch (e) {
+      console.error('Failed to save selected cart items', e);
+    }
+  }, [selectedItemIds, currentUser?.id]);
 
   // Sync orders to local storage
   useEffect(() => {
@@ -162,11 +227,33 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [orders]);
 
+  const toggleItemSelection = (itemId: string) => {
+    setSelectedItemIds((prev) =>
+      prev.includes(itemId) ? prev.filter((id) => id !== itemId) : [...prev, itemId]
+    );
+  };
+
+  const toggleSelectAllItems = () => {
+    if (items.length === 0) return;
+    const allSelected = items.every((i) => selectedItemIds.includes(i.id));
+    if (allSelected) {
+      setSelectedItemIds([]);
+    } else {
+      setSelectedItemIds(items.map((i) => i.id));
+    }
+  };
+
+  const removeSelectedItems = () => {
+    const toRemove = new Set(selectedItemIds);
+    setItems((prev) => prev.filter((item) => !toRemove.has(item.id)));
+    setSelectedItemIds([]);
+  };
+
   const addToCart = (
     product: PlantProduct,
     quantity = 1,
     selectedPotVariant?: { id: string; name: string; extraPrice: number },
-    openDrawer = false
+    openCartPage = false
   ): boolean => {
     if (!currentUser) {
       openAuth(
@@ -187,10 +274,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return [...prevItems, { id: itemId, product, quantity, selectedPotVariant }];
     });
 
-    // 1. Trigger gentle cart shake animation
+    // Ensure newly added item is ticked for payment
+    setSelectedItemIds((prev) => (prev.includes(itemId) ? prev : [...prev, itemId]));
+
     triggerCartShake();
 
-    // 2. Trigger toast notification
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToastNotification({
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -204,9 +292,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setToastNotification(null);
     }, 4200);
 
-    // Optional immediate drawer open
-    if (openDrawer) {
-      setIsCartOpen(true);
+    if (openCartPage) {
+      navigateToCartPage();
     }
 
     return true;
@@ -224,22 +311,25 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const removeFromCart = (itemId: string) => {
     setItems((prev) => prev.filter((item) => item.id !== itemId));
+    setSelectedItemIds((prev) => prev.filter((id) => id !== itemId));
   };
 
   const clearCart = () => {
     setItems([]);
+    setSelectedItemIds([]);
     setCoupon(null);
   };
 
+  const freeShippingThreshold = 2000000;
+
+  // Full cart sums
   const subtotal = items.reduce((sum, item) => {
     const itemPrice = item.product.price + (item.selectedPotVariant?.extraPrice || 0);
     return sum + itemPrice * item.quantity;
   }, 0);
 
-  const freeShippingThreshold = 2000000; // Miễn phí vận chuyển cho đơn hàng từ 2.000.000₫
-
   let discount = 0;
-  if (coupon) {
+  if (coupon && subtotal > 0) {
     if (coupon.discountPercent) {
       discount = Math.round((subtotal * coupon.discountPercent) / 100);
     } else if (coupon.discountAmount) {
@@ -247,15 +337,46 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }
 
-  // Base shipping fee: 60.000đ (bảo hiểm thiết bị mạng & điện tử), miễn phí nếu subtotal >= 2.000.000đ hoặc mã FREESHIP
   let shippingFee = subtotal >= freeShippingThreshold || subtotal === 0 ? 0 : 60000;
   if (coupon?.code === 'FREESHIP' && subtotal >= (coupon.minOrder || 0)) {
     shippingFee = 0;
-    discount = 0; // The discount is the free shipping itself
+    discount = 0;
   }
 
   const total = Math.max(0, subtotal - discount + shippingFee);
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+
+  // Selected items sums (for selective checkout)
+  const selectedItems = useMemo(() => {
+    const idSet = new Set(selectedItemIds);
+    return items.filter((item) => idSet.has(item.id));
+  }, [items, selectedItemIds]);
+
+  const selectedSubtotal = useMemo(() => {
+    return selectedItems.reduce((sum, item) => {
+      const itemPrice = item.product.price + (item.selectedPotVariant?.extraPrice || 0);
+      return sum + itemPrice * item.quantity;
+    }, 0);
+  }, [selectedItems]);
+
+  let selectedDiscount = 0;
+  if (coupon && selectedSubtotal > 0) {
+    if (coupon.discountPercent) {
+      selectedDiscount = Math.round((selectedSubtotal * coupon.discountPercent) / 100);
+    } else if (coupon.discountAmount) {
+      selectedDiscount = Math.min(coupon.discountAmount, selectedSubtotal);
+    }
+  }
+
+  let selectedShippingFee =
+    selectedSubtotal >= freeShippingThreshold || selectedSubtotal === 0 ? 0 : 60000;
+  if (coupon?.code === 'FREESHIP' && selectedSubtotal > 0 && selectedSubtotal >= (coupon.minOrder || 0)) {
+    selectedShippingFee = 0;
+    selectedDiscount = 0;
+  }
+
+  const selectedTotal = Math.max(0, selectedSubtotal - selectedDiscount + selectedShippingFee);
+  const selectedTotalQuantity = selectedItems.reduce((sum, item) => sum + item.quantity, 0);
 
   const applyCoupon = (code: string) => {
     if (!currentUser) {
@@ -267,10 +388,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!found) {
       return { success: false, message: 'Mã giảm giá không tồn tại hoặc đã hết hạn.' };
     }
-    if (found.minOrder && subtotal < found.minOrder) {
+    const checkSubtotal = selectedSubtotal > 0 ? selectedSubtotal : subtotal;
+    if (found.minOrder && checkSubtotal < found.minOrder) {
       return {
         success: false,
-        message: `Mã này chỉ áp dụng cho đơn hàng từ ${found.minOrder.toLocaleString('vi-VN')}₫ trở lên.`
+        message: `Mã này chỉ áp dụng cho phần sản phẩm đã chọn từ ${found.minOrder.toLocaleString('vi-VN')}₫ trở lên.`
       };
     }
     setCoupon(found);
@@ -282,29 +404,34 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const submitOrder = async (customer: CustomerInfo, paymentMethod: PaymentMethod): Promise<Order> => {
-    // Generate clean order code e.g. 3L-88294
     const randomDigits = Math.floor(10000 + Math.random() * 90000);
     const orderId = `3L-${randomDigits}`;
+
+    const orderItems = selectedItems.length > 0 ? selectedItems : items;
+    const orderSubtotal = selectedItems.length > 0 ? selectedSubtotal : subtotal;
+    const orderDiscount = selectedItems.length > 0 ? selectedDiscount : discount;
+    const orderShippingFee = selectedItems.length > 0 ? selectedShippingFee : shippingFee;
+    const orderTotal = selectedItems.length > 0 ? selectedTotal : total;
 
     const est = calculateShippingEstimate({
       city: customer.city,
       district: customer.district,
       address: customer.address,
-      items
+      items: orderItems
     });
 
     const newOrder: Order = {
       id: orderId,
       userId: currentUser?.id,
       createdAt: new Date().toISOString(),
-      items: [...items],
+      items: [...orderItems],
       customer,
       paymentMethod,
       paymentStatus: paymentMethod === 'cod' ? 'pending' : 'paid',
-      subtotal,
-      discount,
-      shippingFee,
-      total,
+      subtotal: orderSubtotal,
+      discount: orderDiscount,
+      shippingFee: orderShippingFee,
+      total: orderTotal,
       appliedCoupon: coupon?.code,
       deliveryStatus: 'confirmed',
       shippingEstimate: {
@@ -317,7 +444,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     setOrders((prev) => [newOrder, ...prev]);
     setCurrentOrder(newOrder);
-    clearCart();
+
+    // Only remove purchased (selected) items from the cart; keep unchecked items untouched
+    const orderedIds = new Set(orderItems.map((i) => i.id));
+    setItems((prev) => prev.filter((item) => !orderedIds.has(item.id)));
+    setSelectedItemIds([]);
+    setCoupon(null);
     setIsCheckoutOpen(false);
 
     try {
@@ -327,7 +459,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         category: 'order',
         action: 'CREATE_ORDER',
         title: `Đơn hàng mới tiếp nhận #${orderId}`,
-        description: `Khách hàng đặt mua ${items.length} thiết bị, tổng tiền ${total.toLocaleString('vi-VN')}₫ qua hình thức ${paymentMethod.toUpperCase()}.`,
+        description: `Khách hàng đặt mua ${orderItems.length} thiết bị, tổng tiền ${orderTotal.toLocaleString('vi-VN')}₫ qua hình thức ${paymentMethod.toUpperCase()}.`,
         status: 'success',
         targetId: orderId,
         device: 'Trình duyệt Web Khách Hàng'
@@ -366,6 +498,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     <CartContext.Provider
       value={{
         items,
+        selectedItemIds,
+        selectedItems,
+        toggleItemSelection,
+        toggleSelectAllItems,
+        removeSelectedItems,
         addToCart,
         updateQuantity,
         removeFromCart,
@@ -374,13 +511,18 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         discount,
         shippingFee,
         total,
+        selectedSubtotal,
+        selectedDiscount,
+        selectedShippingFee,
+        selectedTotal,
         totalItems,
+        selectedTotalQuantity,
         freeShippingThreshold,
         coupon,
         applyCoupon,
         removeCoupon,
         isCartOpen,
-        openCart: () => setIsCartOpen(true),
+        openCart: navigateToCartPage,
         closeCart: () => setIsCartOpen(false),
         isCartShaking,
         toastNotification,

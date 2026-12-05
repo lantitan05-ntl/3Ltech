@@ -37,11 +37,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onOpenDetails
       className="group flex flex-col bg-white rounded-xl border border-slate-200 overflow-hidden hover:border-blue-300 hover:shadow-md transition-all duration-300 cursor-pointer text-left"
     >
       {/* Product Image Slot with 4:3 Aspect Ratio */}
-      <div className="relative aspect-[4/3] bg-[#EFF4FB] overflow-hidden">
+      <div className="relative aspect-[4/3] bg-white overflow-hidden border-b border-slate-100 p-3 sm:p-4">
         <img
           src={getSafeImageUrl(product.image)}
           alt={product.name}
-          className="w-full h-full object-cover object-center group-hover:scale-103 transition-transform duration-500 ease-out"
+          className="w-full h-full object-contain object-center group-hover:scale-104 transition-transform duration-500 ease-out"
           loading="lazy"
           referrerPolicy="no-referrer"
           onError={handleImageError}
@@ -104,6 +104,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onOpenDetails
           <h3 className="text-base sm:text-lg font-semibold text-[#0F172A] line-clamp-1 group-hover:text-blue-700 transition-colors">
             {product.name}
           </h3>
+
+          <p className="text-xs font-medium text-blue-800 bg-blue-50/75 px-2.5 py-1 rounded-md mt-1.5 line-clamp-2 leading-snug border border-blue-100/80">
+            {product.vietnameseName}
+          </p>
 
           <p className="text-xs sm:text-sm text-slate-600 line-clamp-2 mt-1.5 leading-relaxed font-sans">
             {product.shortDescription}

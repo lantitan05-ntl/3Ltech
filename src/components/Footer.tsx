@@ -47,7 +47,7 @@ export const Footer: React.FC<FooterProps> = ({
             </button>
 
             <p className="text-xs sm:text-sm text-blue-200/75 leading-relaxed max-w-sm">
-              Showroom thiết bị mạng, camera an ninh, truyền thông và điện tử công nghiệp chính hãng tại TP Hải Phòng. Cung cấp trọn bộ thiết bị LIANYUE (Việt Nam), Router Wi-Fi 7, Switch PoE+ 10G, Tổng đài VoIP, Bộ đàm 5G, NAS & UPS với quy trình kiểm định kỹ thuật 25 bước nghiêm ngặt.
+              Showroom phân phối thiết bị mạng & nhà thông minh chính hãng tại TP Hải Phòng. Cung cấp trọn bộ Router Wi-Fi Archer, Wi-Fi Mesh Deco, 4G/5G, Kích sóng RE, Switch PoE+, Camera Tapo, Khóa cửa an ninh, Đèn thông minh & Robot hút bụi.
             </p>
 
             <div className="pt-2 flex flex-col gap-2 text-xs sm:text-sm text-blue-100">
@@ -88,7 +88,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onNavigate('products')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
-                  Thiết Bị Mạng, Camera & Điện Tử
+                  Sản Phẩm Mạng & Smart Home
                 </button>
               </li>
               <li>
@@ -104,7 +104,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onNavigate('guide')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
-                  Cẩm Nang Hạ Tầng & Bảo Trì
+                  Cẩm Nang Mạng & Smart Home
                 </button>
               </li>
               <li>
@@ -146,7 +146,7 @@ export const Footer: React.FC<FooterProps> = ({
                   className="hover:text-white transition-colors cursor-pointer flex items-center gap-1.5"
                 >
                   <ArrowRight className="w-3.5 h-3.5 text-sky-400" />
-                  <span>Hướng dẫn triển khai Wi-Fi 7 Mesh, Camera & PoE+</span>
+                  <span>Hướng dẫn triển khai Router, Mesh Deco, 4G, Switch & Tapo</span>
                 </button>
               </li>
               <li>
@@ -190,7 +190,7 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Copyright Row */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-blue-200/70 gap-2 text-center sm:text-left">
           <div>
-            © 2026 3L Tech. Cửa hàng Thiết Bị Mạng, Camera, Truyền Thông & Điện Tử Chính Hãng Hải Phòng.
+            © 2026 3L Tech. Showroom Phân Phối Thiết Bị Mạng, An Ninh & Nhà Thông Minh Chính Hãng Hải Phòng.
           </div>
           <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-3 gap-y-1 text-[11px]">
             <span>Chính sách bảo mật</span>

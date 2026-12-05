@@ -1,10 +1,7 @@
 import React from 'react';
 import { Search, X, SlidersHorizontal } from 'lucide-react';
-import { PlantCategory } from '../types';
 
 interface ProductFilterProps {
-  currentCategory: PlantCategory;
-  onSelectCategory: (cat: PlantCategory) => void;
   searchQuery: string;
   onSearchChange: (q: string) => void;
   selectedLight: string;
@@ -17,8 +14,6 @@ interface ProductFilterProps {
 }
 
 export const ProductFilter: React.FC<ProductFilterProps> = ({
-  currentCategory,
-  onSelectCategory,
   searchQuery,
   onSearchChange,
   selectedLight,
@@ -31,33 +26,27 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
 }) => {
   const [showAdvanced, setShowAdvanced] = React.useState(false);
 
-  const categories: { id: PlantCategory; label: string }[] = [
-    { id: 'all', label: 'Tất Cả' },
-    { id: 'router_wifi', label: 'Router & Wi-Fi Mesh' },
-    { id: 'switch_enterprise', label: 'Switch & Hạ Tầng Mạng' },
-    { id: 'telecom_voip', label: 'Tổng Đài VoIP & Hội Nghị' },
-    { id: 'radio_5g', label: 'Bộ Đàm & Gateway 5G' },
-    { id: 'electronics_power', label: 'NAS & Điện Tử Công Nghiệp' },
-    { id: 'camera_security', label: 'Camera An Ninh (Wi-Fi & PoE)' }
-  ];
-
   const sensorOptions = [
     { value: 'all', label: 'Mọi chuẩn kết nối' },
-    { value: 'Wi-Fi 7 / 10GbE', label: 'Wi-Fi 7 / 10GbE' },
-    { value: 'Quang SFP+ / PoE+', label: 'Quang SFP+ / PoE+' },
-    { value: '5G / VoIP / Nguồn Điện', label: '5G / VoIP / Nguồn Điện' },
-    { value: 'Camera Wi-Fi / PoE', label: 'Camera Wi-Fi / PoE' }
+    { value: 'Wi-Fi 7 / Wi-Fi 6', label: 'Wi-Fi 7 / Wi-Fi 6' },
+    { value: 'Wi-Fi Mesh / EasyMesh', label: 'Wi-Fi Mesh / EasyMesh' },
+    { value: '4G+ LTE / 5G Di Động', label: '4G+ LTE / 5G Di Động' },
+    { value: 'Gigabit PoE+ / Omada', label: 'Gigabit PoE+ / Omada' },
+    { value: 'Camera AI / Starlight', label: 'Camera AI / Starlight' },
+    { value: 'An Ninh & Smart Home', label: 'An Ninh & Smart Home' }
   ];
 
   const brandOptions = [
-    { value: 'all', label: 'Tất cả hãng' },
-    { value: 'LIANYUE (Việt Nam)', label: 'LIANYUE (Việt Nam)' },
-    { value: 'Cisco', label: 'Cisco' },
-    { value: 'Ubiquiti', label: 'Ubiquiti UniFi' },
-    { value: 'ASUS & TP-Link', label: 'ASUS & TP-Link' },
-    { value: 'Yealink & Poly', label: 'Yealink & Poly' },
-    { value: 'Motorola & Đa hãng', label: 'Motorola & Peplink' },
-    { value: 'Synology & APC', label: 'Synology & APC' }
+    { value: 'all', label: 'Tất cả dòng sản phẩm' },
+    { value: 'Dòng Archer Wi-Fi', label: 'Dòng Archer Wi-Fi' },
+    { value: 'Dòng Deco Mesh', label: 'Dòng Deco Mesh' },
+    { value: 'Dòng 4G / 5G LTE & MiFi', label: 'Dòng 4G / 5G LTE & MiFi' },
+    { value: 'Dòng Mở Rộng Sóng RE', label: 'Dòng Mở Rộng Sóng RE' },
+    { value: 'Dòng Switch & Omada', label: 'Dòng Switch & Omada' },
+    { value: 'Dòng Camera Tapo', label: 'Dòng Camera Tapo' },
+    { value: 'Khóa Cửa, Chuông & Cảm Biến', label: 'Khóa Cửa, Chuông & Cảm Biến' },
+    { value: 'Chiếu Sáng Thông Minh', label: 'Chiếu Sáng Thông Minh' },
+    { value: 'Ổ Cắm, Công Tắc & Robot', label: 'Ổ Cắm, Công Tắc & Robot' }
   ];
 
   const sortOptions = [
@@ -87,7 +76,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Tìm thiết bị (LIANYUE VN, Camera Wi-Fi, Camera PoE, Wi-Fi 7, Switch, VoIP, NAS...)"
+              placeholder="Tìm thiết bị (Archer Wi-Fi 7, Deco Mesh, 4G/5G, Switch, Camera, Khóa cửa, Đèn, Robot...)"
               className="w-full pl-10 pr-9 py-3 bg-white border border-slate-200 rounded-xl text-sm sm:text-base text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-all"
             />
             {searchQuery && (
@@ -128,26 +117,6 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
           </div>
         </div>
 
-        {/* Category Segmented Controls */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none w-full max-w-full min-w-0">
-          {categories.map((cat) => {
-            const isActive = currentCategory === cat.id;
-            return (
-              <button
-                key={cat.id}
-                onClick={() => onSelectCategory(cat.id)}
-                className={`px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                  isActive
-                    ? 'bg-blue-700 text-white shadow-sm'
-                    : 'bg-white hover:bg-blue-50 text-slate-700 border border-slate-200'
-                }`}
-              >
-                {cat.label}
-              </button>
-            );
-          })}
-        </div>
-
         {/* Collapsible Advanced Filters (Connection Standard & Brand) */}
         {showAdvanced && (
           <div className="p-4 sm:p-5 bg-white rounded-xl border border-blue-100 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs sm:text-sm animate-in fade-in duration-200">
@@ -171,7 +140,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
             </div>
 
             <div>
-              <label className="block font-semibold text-[#0F172A] mb-2">Thương Hiệu Chính Hãng</label>
+              <label className="block font-semibold text-[#0F172A] mb-2">Dòng Sản Phẩm Chính Hãng</label>
               <div className="flex flex-wrap gap-2">
                 {brandOptions.map((opt) => (
                   <button

@@ -8,9 +8,9 @@ export const INITIAL_ACTIVITY_LOGS: ActivityLog[] = [
     actorRole: 'admin',
     category: 'product',
     action: 'CREATE_PRODUCT',
-    title: 'Cập nhật danh mục Thiết bị Mạng, Truyền thông & Điện tử thế hệ mới',
+    title: 'Đồng bộ 100% danh mục TP-Link Việt Nam (tp-link.com/vn)',
     description:
-      'Bổ sung 10 thiết bị chính hãng: ASUS GT-BE98 Pro Wi-Fi 7, Deco BE85, Switch Cisco C1200, UniFi Pro Max 24 PoE, Poly Studio X52, Peplink 5G, Motorola R7, Synology DS923+ và APC Smart-UPS.',
+      'Cập nhật 69 mẫu chính hãng từ nhà phân phối TP-Link: Router Wi-Fi 7/6 Archer, Wi-Fi Mesh Deco, Thiết bị phát 4G LTE & MiFi, Bộ mở rộng sóng RE, Switch JetStream/Gigabit và Camera Tapo.',
     status: 'success',
     targetId: 'category-router_wifi',
     ipAddress: '14.238.102.55 (Hải Phòng, VN)',
@@ -36,11 +36,11 @@ export const INITIAL_ACTIVITY_LOGS: ActivityLog[] = [
     actorRole: 'admin',
     category: 'product',
     action: 'UPDATE_PRODUCT',
-    title: 'Cập nhật giá và tồn kho thiết bị mạng',
+    title: 'Cập nhật tồn kho Switch PoE+ TP-Link',
     description:
-      'Chỉnh sửa thông số sản phẩm "Switch Cisco Catalyst 1200-24FP-4X PoE+ Managed" - Trạng thái: Còn hàng nguyên seal, đủ CO/CQ.',
+      'Chỉnh sửa thông số sản phẩm "Switch TP-Link JetStream TL-SG3428XMP 24 Cổng PoE+ & 4x 10G SFP+" - Trạng thái: Còn hàng nguyên seal, đủ CO/CQ TP-Link Việt Nam.',
     status: 'info',
-    targetId: 'sw-cisco-c1200',
+    targetId: 'tp-tl-sg3428xmp',
     ipAddress: '14.238.102.55 (Hải Phòng, VN)',
     device: 'Chrome 131.0 / Windows 11 (Desktop)'
   },
@@ -53,7 +53,7 @@ export const INITIAL_ACTIVITY_LOGS: ActivityLog[] = [
     action: 'CREATE_ORDER',
     title: 'Đơn hàng mới tiếp nhận #3L-8829',
     description:
-      'Khách hàng đặt mua 1x Router Wi-Fi 7 ASUS ROG Rapture GT-BE98 Pro, thanh toán qua VietQR (18.990.000₫).',
+      'Khách hàng đặt mua 1x Router Wi-Fi 7 TP-Link Archer BE900 BE24000, thanh toán qua VietQR (18.990.000₫).',
     status: 'success',
     targetId: '3L-8829',
     ipAddress: '113.161.44.82 (Hải Phòng, VN)',
@@ -68,7 +68,7 @@ export const INITIAL_ACTIVITY_LOGS: ActivityLog[] = [
     action: 'UPDATE_ORDER_STATUS',
     title: 'Chuyển trạng thái đơn hàng #3L-8829',
     description:
-      'Cập nhật tiến độ: Chuyển sang "Đang đóng thùng chống sốc EPE, bọc túi chống tĩnh điện ESD & kiểm định thông số".',
+      'Cập nhật tiến độ: Chuyển sang "Đang đóng thùng chống sốc EPE, bọc túi chống tĩnh điện ESD & kiểm tra seal TP-Link".',
     status: 'info',
     targetId: '3L-8829',
     ipAddress: '14.238.102.55 (Hải Phòng, VN)',
@@ -94,7 +94,7 @@ export const INITIAL_ACTIVITY_LOGS: ActivityLog[] = [
     actorRole: 'admin',
     category: 'account',
     action: 'CREATE_USER',
-    title: 'Thêm tài khoản doanh nghiệp mới',
+    title: 'Thêm tài khoản đại lý mới',
     description: 'Tạo tài khoản khách hàng Doanh Nghiệp VIP cho "Hoàng Thị Mai" (mai.hoang@gmail.com).',
     status: 'success',
     targetId: 'user-mai-hoang',
@@ -108,11 +108,11 @@ export const INITIAL_ACTIVITY_LOGS: ActivityLog[] = [
     actorRole: 'admin',
     category: 'product',
     action: 'CREATE_PRODUCT',
-    title: 'Thêm thiết bị lưu trữ NAS chính hãng mới',
+    title: 'Bổ sung dòng Camera Pin & Solar TP-Link Tapo mới',
     description:
-      'Thêm sản phẩm "Máy Chủ Lưu Trữ NAS Synology DS923+ 4-Bay" vào danh mục NAS & Điện Tử Công Nghiệp.',
+      'Thêm sản phẩm "Camera Pin & Solar Không Dây TP-Link Tapo C425 KIT 2K QHD" vào danh mục Camera Tapo chính hãng.',
     status: 'success',
-    targetId: 'elec-synology-923',
+    targetId: 'tp-tapo-c425-kit',
     ipAddress: '14.238.102.55 (Hải Phòng, VN)',
     device: 'Chrome 131.0 / Windows 11 (Desktop)'
   },
@@ -123,8 +123,8 @@ export const INITIAL_ACTIVITY_LOGS: ActivityLog[] = [
     actorRole: 'system',
     category: 'system',
     action: 'SYSTEM_BACKUP',
-    title: 'Đồng bộ cơ sở dữ liệu thiết bị mạng & giỏ hàng',
-    description: 'Sao lưu tự động danh mục thiết bị truyền thông, mạng, điện tử và cấu hình hệ thống vào LocalStorage bền vững.',
+    title: 'Đồng bộ cơ sở dữ liệu sản phẩm TP-Link & giỏ hàng',
+    description: 'Sao lưu tự động danh mục 6 dòng sản phẩm TP-Link (Router, Deco Mesh, 4G, Extender, Switch, Camera Tapo) vào LocalStorage.',
     status: 'info',
     ipAddress: '127.0.0.1 (Hệ thống nội bộ)',
     device: 'Background Service Engine'
@@ -150,7 +150,7 @@ export const INITIAL_ACTIVITY_LOGS: ActivityLog[] = [
     actorRole: 'admin',
     category: 'system',
     action: 'SYSTEM_SETTING',
-    title: 'Cập nhật địa chỉ showroom KCN An Dương & bảo hành 24–36 tháng',
+    title: 'Cập nhật địa chỉ showroom KCN An Dương & bảo hành TP-Link',
     description:
       'Lưu thông tin showroom Lô CN7, Khu công nghiệp An Dương, Phường An Phong, TP Hải Phòng và hotline 1900 8829.',
     status: 'info',
@@ -159,7 +159,7 @@ export const INITIAL_ACTIVITY_LOGS: ActivityLog[] = [
   }
 ];
 
-export const ACTIVITY_LOGS_STORAGE_KEY = '3l_tech_activity_logs_v1';
+export const ACTIVITY_LOGS_STORAGE_KEY = '3l_tech_tplink_logs_v2';
 
 export const getActivityLogs = (): ActivityLog[] => {
   try {
@@ -194,7 +194,7 @@ export const appendActivityLog = (
     device: 'Chrome 131.0 / Windows 11 (Desktop)',
     ...newLog
   };
-  const updated = [entry, ...logs].slice(0, 500); // retain up to 500 records
+  const updated = [entry, ...logs].slice(0, 500);
   saveActivityLogs(updated);
   return entry;
 };

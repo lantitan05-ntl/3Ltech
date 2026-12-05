@@ -68,7 +68,9 @@ import {
   ArrowUpDown,
   PackageCheck,
   Send,
-  Briefcase
+  Briefcase,
+  Headphones,
+  MessageSquare
 } from 'lucide-react';
 import { useAuth, ADMIN_CREDENTIALS, User } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -86,10 +88,13 @@ import {
   ActivityLogStatus,
   ActivityLogActorRole,
   ProductReview,
-  ReviewStatus
+  ReviewStatus,
+  ConsultationRequest,
+  ConsultationStatus
 } from '../types';
 import { getActivityLogs, saveActivityLogs, appendActivityLog, INITIAL_ACTIVITY_LOGS } from '../data/activityLogs';
 import { getStoredReviews, saveStoredReviews, recalculateSingleProductRating } from '../data/reviews';
+import { getStoredConsultations, saveStoredConsultations } from '../data/consultations';
 
 interface AdminDashboardProps {
   onNavigate: (page: PageId) => void;
@@ -98,18 +103,24 @@ interface AdminDashboardProps {
 }
 
 const PRESET_TECH_IMAGES = [
-  { label: 'Hạ Tầng Mạng 3L Tech', path: '/src/assets/images/hero_network_datacenter_1796397185857.jpg' },
-  { label: 'Router Wi-Fi 7 & Mesh', path: '/src/assets/images/net_wifi7_router_1796397186199.jpg' },
-  { label: 'Access Point Gắn Trần', path: '/src/assets/images/net_ceiling_ap_1796434227268.jpg' },
-  { label: 'Switch PoE+ Doanh Nghiệp', path: '/src/assets/images/net_managed_switch_1796397188108.jpg' },
-  { label: 'Module SFP+ & Cáp Cat8', path: '/src/assets/images/net_sfp_accessories_1796434228322.jpg' },
-  { label: 'Camera Không Dây Wi-Fi 360°', path: '/src/assets/images/cam_wifi_ptz_1796434226167.jpg' },
-  { label: 'Camera Có Dây PoE Bullet', path: '/src/assets/images/cam_poe_bullet_1796434226463.jpg' },
-  { label: 'Camera Không Dây Pin Solar', path: '/src/assets/images/cam_solar_wireless_1796434227125.jpg' },
-  { label: 'Camera Dome & Đầu Ghi NVR', path: '/src/assets/images/cam_nvr_dome_1796434227385.jpg' },
-  { label: 'Tổng Đài & Hội Nghị VoIP', path: '/src/assets/images/telecom_ip_conference_1796397187414.jpg' },
-  { label: 'Truyền Thông 5G & Bộ Đàm', path: '/src/assets/images/telecom_5g_radio_1796397188637.jpg' },
-  { label: 'NAS Lưu Trữ & Nguồn UPS', path: '/src/assets/images/elec_nas_ups_1796397188718.jpg' },
+  { label: 'Router Wi-Fi 7 Archer BE900', path: '/products/official/archer-be900.png' },
+  { label: 'Router Wi-Fi 7 Archer BE550', path: '/products/official/archer-be550.png' },
+  { label: 'Router Wi-Fi 6 Archer AX73', path: '/products/official/archer-ax73.png' },
+  { label: 'Router Wi-Fi 6 Archer AX55', path: '/products/official/archer-ax55.png' },
+  { label: 'Wi-Fi Mesh Deco BE65', path: '/products/official/deco-be65.png' },
+  { label: 'Wi-Fi Mesh Deco X50', path: '/products/official/deco-x50.png' },
+  { label: 'Wi-Fi Mesh Ngoài Trời Deco X50-Outdoor', path: '/products/official/deco-x50-outdoor.png' },
+  { label: 'Router SIM 5G/4G Archer NX200 / MR600', path: '/products/official/archer-mr600.jpg' },
+  { label: 'Bộ Phát 4G Di Động MiFi M7350', path: '/products/official/m7350.jpg' },
+  { label: 'Bộ Mở Rộng Sóng RE705X / RE655BE', path: '/products/official/re705x.png' },
+  { label: 'Switch Omada PoE+ SG3428MP', path: '/products/official/sg3428mp.png' },
+  { label: 'Switch PoE+ Để Bàn TL-SG1008P', path: '/products/official/tl-sg1008p.jpg' },
+  { label: 'Camera An Ninh Tapo C520WS / C225', path: '/products/official/tapo-c520ws.jpg' },
+  { label: 'Camera Pin Solar Tapo C425 KIT', path: '/products/official/tapo-c425-kit.png' },
+  { label: 'Khóa Cửa Thông Minh Tapo DL130', path: '/products/official/tapo-dl130.png' },
+  { label: 'Chuông Cửa Camera Tapo D235', path: '/products/official/tapo-d235.png' },
+  { label: 'Đèn Thông Minh Tapo L535E / L930-5', path: '/products/official/tapo-l535e.png' },
+  { label: 'Ổ Cắm / Robot Smart Home RV70', path: '/products/official/tapo-rv70-pro-ultra.png' }
 ];
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
@@ -117,7 +128,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   products: parentProducts,
   onUpdateProducts: parentUpdateProducts
 }) => {
-  const { currentUser, isAdmin, login, logout, allUsers, addUser, updateUser, deleteUser } = useAuth();
+  const { currentUser, isAdmin, login, logout, allUsers, addUser, updateUser } = useAuth();
   const { orders, updateOrderStatus } = useCart();
 
   // Activity Logs State & Persistence
@@ -166,8 +177,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
-  // Active Tab: products, revenue, reviews, accounts, orders, logs, vouchers, settings
-  const [activeTab, setActiveTab] = useState<'products' | 'revenue' | 'reviews' | 'accounts' | 'orders' | 'logs' | 'vouchers' | 'settings'>('products');
+  // Active Tab: products, revenue, reviews, accounts, orders, consultations, logs, vouchers, settings
+  const [activeTab, setActiveTab] = useState<
+    'products' | 'revenue' | 'reviews' | 'accounts' | 'orders' | 'consultations' | 'logs' | 'vouchers' | 'settings'
+  >('products');
+
+  // Orders filter
+  const [orderStatusFilter, setOrderStatusFilter] = useState<'all' | Order['deliveryStatus']>('all');
+
+  // Consultation requests state
+  const [consultations, setConsultations] = useState<ConsultationRequest[]>(() => getStoredConsultations());
+  const [consultationSearch, setConsultationSearch] = useState('');
+  const [consultationStatusFilter, setConsultationStatusFilter] = useState<'all' | ConsultationStatus>('all');
+  const [editingConsultNoteId, setEditingConsultNoteId] = useState<string | null>(null);
+  const [consultNoteDraft, setConsultNoteDraft] = useState('');
 
   // ==========================================
   // REVIEWS & PRODUCT RANKING STATES
@@ -211,21 +234,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Internal product list fallback if not supplied by parent
   const [localProducts, setLocalProducts] = useState<PlantProduct[]>(() => {
     try {
-      const saved = localStorage.getItem('3l_tech_custom_products_v1');
-      if (saved) {
-        const parsed: PlantProduct[] = JSON.parse(saved);
+      const savedV4 = localStorage.getItem('3l_tech_tplink_products_v4');
+      if (savedV4) {
+        const parsed: PlantProduct[] = JSON.parse(savedV4);
         const defaultMap = new Map(PLANT_PRODUCTS.map((p) => [p.id, p]));
         let changed = false;
 
         const synced = parsed.map((p) => {
           const def = defaultMap.get(p.id);
-          if (
-            def &&
-            (p.image.startsWith('/products/') || p.image.startsWith('/src/assets/images/')) &&
-            p.image !== def.image
-          ) {
+          if (def && !p.image.startsWith('/products/official/')) {
             changed = true;
-            return { ...p, image: def.image };
+            return def;
           }
           return p;
         });
@@ -235,13 +254,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         if (missingDefaults.length > 0 || changed) {
           const merged = [...synced, ...missingDefaults];
           try {
-            localStorage.setItem('3l_tech_custom_products_v1', JSON.stringify(merged));
+            localStorage.setItem('3l_tech_tplink_products_v4', JSON.stringify(merged));
           } catch {}
           return merged;
         }
         return synced;
       }
-      return PLANT_PRODUCTS;
+
+      const oldSaved =
+        localStorage.getItem('3l_tech_tplink_products_v3') ||
+        localStorage.getItem('3l_tech_tplink_products_v2');
+      let customAdminItems: PlantProduct[] = [];
+      if (oldSaved) {
+        const parsedOld: PlantProduct[] = JSON.parse(oldSaved);
+        const defaultIds = new Set(PLANT_PRODUCTS.map((p) => p.id));
+        customAdminItems = parsedOld.filter((p) => !defaultIds.has(p.id) && p.id.startsWith('net-'));
+      }
+      const initialCatalog = [...customAdminItems, ...PLANT_PRODUCTS];
+      try {
+        localStorage.setItem('3l_tech_tplink_products_v4', JSON.stringify(initialCatalog));
+      } catch {}
+      return initialCatalog;
     } catch {
       return PLANT_PRODUCTS;
     }
@@ -254,7 +287,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       parentUpdateProducts(updated);
     } else {
       setLocalProducts(updated);
-      localStorage.setItem('3l_tech_custom_products_v1', JSON.stringify(updated));
+      localStorage.setItem('3l_tech_tplink_products_v4', JSON.stringify(updated));
     }
   };
 
@@ -272,6 +305,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [productCatFilter, setProductCatFilter] = useState<string>('all');
   const [productStockFilter, setProductStockFilter] = useState<'all' | 'inStock' | 'outOfStock'>('all');
 
+  // Inline Quick Edit Product directly inside table row
+  const [inlineEditProductId, setInlineEditProductId] = useState<string | null>(null);
+  const [inlineName, setInlineName] = useState('');
+  const [inlineVietName, setInlineVietName] = useState('');
+  const [inlineWatering, setInlineWatering] = useState('');
+  const [inlineHeight, setInlineHeight] = useState('');
+  const [inlinePrice, setInlinePrice] = useState<number>(0);
+
   // Modal: Add / Edit Product
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<PlantProduct | null>(null);
@@ -281,16 +322,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [prodVietName, setProdVietName] = useState('');
   const [prodSciName, setProdSciName] = useState('');
   const [prodCategory, setProdCategory] = useState<PlantCategory>('router_wifi');
-  const [prodPrice, setProdPrice] = useState(14990000);
+  const [prodPrice, setProdPrice] = useState(2490000);
   const [prodOriginalPrice, setProdOriginalPrice] = useState<number | undefined>(undefined);
   const [prodBadge, setProdBadge] = useState('');
   const [prodImage, setProdImage] = useState(PRESET_TECH_IMAGES[1].path);
   const [prodCustomImageUrl, setProdCustomImageUrl] = useState('');
-  const [prodHeight, setProdHeight] = useState('1.2kg · Chuẩn để bàn / Tủ Rack');
-  const [prodWatering, setProdWatering] = useState('Wi-Fi 7 BE25000 · Dual 10GbE WAN/LAN');
-  const [prodCareLevel, setProdCareLevel] = useState<CareLevel>('Doanh Nghiệp (SMB)');
-  const [prodLight, setProdLight] = useState<LightRequirement>('Wi-Fi 7 / 10GbE');
-  const [prodFengShui, setProdFengShui] = useState<DeviceBrand>('ASUS & TP-Link');
+  const [prodHeight, setProdHeight] = useState('Chuẩn để bàn / Treo tường');
+  const [prodWatering, setProdWatering] = useState('Wi-Fi 6 AX5400 · 5 cổng Gigabit');
+  const [prodCareLevel, setProdCareLevel] = useState<CareLevel>('Văn Phòng & Cửa Hàng');
+  const [prodLight, setProdLight] = useState<LightRequirement>('Wi-Fi 7 / Wi-Fi 6');
+  const [prodFengShui, setProdFengShui] = useState<DeviceBrand>('Dòng Archer Wi-Fi');
   const [prodShortDesc, setProdShortDesc] = useState('');
   const [prodFullDesc, setProdFullDesc] = useState('');
   const [prodInStock, setProdInStock] = useState(true);
@@ -305,18 +346,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setProdVietName('');
     setProdSciName('');
     setProdCategory('router_wifi');
-    setProdPrice(14990000);
-    setProdOriginalPrice(16990000);
-    setProdBadge('Hàng Chính Hãng CO/CQ');
+    setProdPrice(2490000);
+    setProdOriginalPrice(2890000);
+    setProdBadge('Chính Hãng CO/CQ');
     setProdImage(PRESET_TECH_IMAGES[1].path);
     setProdCustomImageUrl('');
-    setProdHeight('1.2kg · Chuẩn để bàn / Tủ Rack');
-    setProdWatering('Wi-Fi 7 BE25000 · Dual 10GbE WAN/LAN');
-    setProdCareLevel('Doanh Nghiệp (SMB)');
-    setProdLight('Wi-Fi 7 / 10GbE');
-    setProdFengShui('ASUS & TP-Link');
-    setProdShortDesc('Thiết bị mạng, truyền thông & điện tử chính hãng nguyên seal phân phối tại showroom 3L Tech Hải Phòng.');
-    setProdFullDesc('Bảo hành chính hãng 24-36 tháng, kiểm định tải cổng 25 bước và hỗ trợ cấu hình VLAN/Mesh từ xa miễn phí.');
+    setProdHeight('Chuẩn để bàn / Treo tường');
+    setProdWatering('Wi-Fi 6 AX5400 · 5 cổng Gigabit');
+    setProdCareLevel('Văn Phòng & Cửa Hàng');
+    setProdLight('Wi-Fi 7 / Wi-Fi 6');
+    setProdFengShui('Dòng Archer Wi-Fi');
+    setProdShortDesc('Thiết bị mạng, an ninh & nhà thông minh chính hãng phân phối tại showroom 3L Tech Hải Phòng.');
+    setProdFullDesc('Bảo hành chính hãng 24–36 tháng, đầy đủ CO/CQ và hỗ trợ cài đặt Mesh/Camera/Smart Home từ xa miễn phí.');
     setProdInStock(true);
     setIsProductModalOpen(true);
   };
@@ -353,12 +394,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
 
     const categoryLabels: Record<string, string> = {
-      router_wifi: 'Router & Wi-Fi 7',
-      switch_enterprise: 'Switch & Thiết Bị Lõi',
-      telecom_voip: 'Tổng Đài & Hội Nghị VoIP',
-      radio_5g: 'Truyền Thông 5G & Bộ Đàm',
-      electronics_power: 'NAS & Điện Tử Công Nghiệp',
-      camera_security: 'Camera An Ninh (Wi-Fi & PoE)'
+      router_wifi: 'Router Wi-Fi',
+      wifi_mesh: 'Wi-Fi Mesh Deco',
+      router_4g: 'Thiết Bị Phát 4G/5G',
+      range_extender: 'Bộ Mở Rộng Sóng',
+      switch_tplink: 'Switch Mạng & PoE+',
+      camera_tapo: 'Camera An Ninh Tapo',
+      door_security: 'An Ninh & Kiểm Soát Cửa',
+      smart_lighting: 'Đèn Thông Minh',
+      smart_devices: 'Thiết Bị Thông Minh Khác'
     };
 
     const finalImage = prodCustomImageUrl.trim() ? prodCustomImageUrl.trim() : prodImage;
@@ -425,15 +469,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         lightRequirement: prodLight,
         watering: prodWatering.trim(),
         height: prodHeight.trim(),
-        potMaterial: `Hãng ${prodFengShui} · Đầy đủ CO/CQ`,
+        potMaterial: `Nhà phân phối: TP-Link Việt Nam · ${prodFengShui}`,
         fengShuiElement: prodFengShui,
-        benefits: ['Bảo hành chính hãng 24–36 tháng', 'Hỗ trợ cấu hình VLAN/Mesh/VoIP từ xa', 'Đầy đủ hóa đơn VAT & chứng từ CO/CQ'],
+        benefits: ['Bảo hành chính hãng TP-Link 24–36 tháng', 'Hỗ trợ cấu hình Router / Mesh Deco / Camera Tapo', 'Đầy đủ hóa đơn VAT & chứng từ CO/CQ'],
         careGuide: {
           light: prodLight,
           water: prodWatering,
           soil: 'Đặt tại vị trí khô thoáng hoặc tủ Rack tiêu chuẩn có quạt hút gió và tiếp địa chống tĩnh điện.',
-          fertilizer: 'Cấp nguồn qua ổ cắm có lọc nhiễu hoặc bộ lưu điện UPS sóng Sine chuẩn.',
-          proTip: 'Cập nhật Firmware chính hãng định kỳ và gắn chống sét RJ45 cho tuyến cáp ngoài trời.'
+          fertilizer: 'Cấp nguồn đúng adapter chuẩn hãng hoặc cổng Switch PoE+ TP-Link.',
+          proTip: 'Cập nhật Firmware chính hãng qua ứng dụng TP-Link Tether, Deco hoặc Tapo định kỳ.'
         },
         inStock: prodInStock
       };
@@ -501,6 +545,57 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     showToast('Đã đổi trạng thái kho hàng!');
   };
 
+  // Inline Product Row Editing Handlers
+  const startInlineProductEdit = (product: PlantProduct) => {
+    setInlineEditProductId(product.id);
+    setInlineName(product.name);
+    setInlineVietName(product.vietnameseName);
+    setInlineWatering(product.watering);
+    setInlineHeight(product.height);
+    setInlinePrice(product.price);
+  };
+
+  const cancelInlineProductEdit = () => {
+    setInlineEditProductId(null);
+  };
+
+  const saveInlineProductEdit = (productId: string) => {
+    const cleanName = inlineName.trim();
+    const cleanViet = inlineVietName.trim();
+    if (!cleanName || !cleanViet) {
+      showToast('Tên thiết bị và thông số chính không được để trống!');
+      return;
+    }
+    const safePrice = Math.max(0, Number(inlinePrice) || 0);
+    const updated = productList.map((p) =>
+      p.id === productId
+        ? {
+            ...p,
+            name: cleanName,
+            vietnameseName: cleanViet,
+            watering: inlineWatering.trim() || p.watering,
+            height: inlineHeight.trim() || p.height,
+            price: safePrice
+          }
+        : p
+    );
+    updateProductList(updated);
+
+    const newLog = appendActivityLog({
+      actor: currentUser?.fullName || 'Admin',
+      actorRole: 'admin',
+      category: 'product',
+      action: 'INLINE_UPDATE_PRODUCT',
+      title: `Sửa nhanh trực tiếp: ${cleanName}`,
+      description: `Cập nhật tên, thông số kỹ thuật (${cleanViet}) và giá bán (${safePrice.toLocaleString('vi-VN')}₫) ngay trong danh sách.`,
+      status: 'info',
+      targetId: productId
+    });
+    setActivityLogs((prev) => [newLog, ...prev]);
+    setInlineEditProductId(null);
+    showToast(`Đã lưu thông tin & thông số cho "${cleanName}"!`);
+  };
+
   // Filtered Products
   const filteredProducts = useMemo(() => {
     return productList.filter((p) => {
@@ -556,12 +651,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Revenue by product category
   const revenueByCategory = useMemo(() => {
     const catMap: Record<string, { total: number; count: number; label: string }> = {
-      router_wifi: { total: 0, count: 0, label: 'Router & Wi-Fi 7' },
-      switch_enterprise: { total: 0, count: 0, label: 'Switch & Thiết Bị Lõi' },
-      telecom_voip: { total: 0, count: 0, label: 'Tổng Đài & Hội Nghị VoIP' },
-      radio_5g: { total: 0, count: 0, label: 'Truyền Thông 5G & Bộ Đàm' },
-      electronics_power: { total: 0, count: 0, label: 'NAS & Điện Tử Công Nghiệp' },
-      camera_security: { total: 0, count: 0, label: 'Camera An Ninh (Wi-Fi & PoE)' }
+      router_wifi: { total: 0, count: 0, label: 'Router Wi-Fi' },
+      wifi_mesh: { total: 0, count: 0, label: 'Wi-Fi Mesh Deco' },
+      router_4g: { total: 0, count: 0, label: 'Thiết Bị Phát 4G/5G' },
+      range_extender: { total: 0, count: 0, label: 'Bộ Mở Rộng Sóng' },
+      switch_tplink: { total: 0, count: 0, label: 'Switch Mạng & PoE+' },
+      camera_tapo: { total: 0, count: 0, label: 'Camera An Ninh Tapo' },
+      door_security: { total: 0, count: 0, label: 'An Ninh & Kiểm Soát Cửa' },
+      smart_lighting: { total: 0, count: 0, label: 'Đèn Thông Minh' },
+      smart_devices: { total: 0, count: 0, label: 'Thiết Bị Thông Minh Khác' }
     };
 
     orders.forEach((o) => {
@@ -595,9 +693,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [accountSearch, setAccountSearch] = useState('');
   const [accountRoleFilter, setAccountRoleFilter] = useState<'all' | 'admin' | 'staff' | 'customer'>('all');
 
-  // Modal: Add / Edit Account
+  // Modal: Add New Account (kept intact)
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
-  const [editingUser, setEditingUser] = useState<User | null>(null);
 
   const [accName, setAccName] = useState('');
   const [accEmail, setAccEmail] = useState('');
@@ -606,11 +703,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [accRole, setAccRole] = useState<'staff' | 'customer'>('customer');
   const [accStatus, setAccStatus] = useState<'active' | 'locked'>('active');
 
-  const [userToDelete, setUserToDelete] = useState<User | null>(null);
-
   // Open modal for Adding Account
   const openAddAccountModal = () => {
-    setEditingUser(null);
     setAccName('');
     setAccEmail('');
     setAccPhone('');
@@ -620,108 +714,75 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setIsAccountModalOpen(true);
   };
 
-  // Open modal for Editing Account
-  const openEditAccountModal = (u: User) => {
-    setEditingUser(u);
-    setAccName(u.fullName);
-    setAccEmail(u.email);
-    setAccPhone(u.phone);
-    setAccPassword('');
-    setAccRole(u.role === 'staff' ? 'staff' : 'customer');
-    setAccStatus(u.status || 'active');
-    setIsAccountModalOpen(true);
+  // Direct Role Assignment for existing non-Admin accounts
+  const handleAssignUserRole = (targetUser: User, nextRole: 'staff' | 'customer') => {
+    const isTargetRootAdmin = targetUser.id === 'admin-root' || targetUser.role === 'admin' || targetUser.isAdmin === true;
+    if (isTargetRootAdmin) {
+      showToast('Không thể thay đổi phân quyền tài khoản Quản Trị Viên (Admin)!');
+      return;
+    }
+
+    const res = updateUser(targetUser.id, { role: nextRole });
+    if (res.success) {
+      const roleLabel = nextRole === 'staff' ? 'Nhân Viên' : 'Khách Hàng';
+      const newLog = appendActivityLog({
+        actor: currentUser?.fullName || 'Admin',
+        actorRole: 'admin',
+        category: 'account',
+        action: 'ASSIGN_ROLE',
+        title: `Phân quyền tài khoản: ${targetUser.fullName}`,
+        description: `Đã chuyển vai trò tài khoản ${targetUser.email} thành ${roleLabel}.`,
+        status: 'info',
+        targetId: targetUser.id
+      });
+      setActivityLogs((prev) => [newLog, ...prev]);
+      showToast(`Đã phân quyền "${targetUser.fullName}" thành ${roleLabel}!`);
+    } else {
+      showToast(res.message);
+    }
   };
 
-  // Submit Account Save
+  // Submit Add New Account (kept intact)
   const handleSaveAccount = (e: React.FormEvent) => {
     e.preventDefault();
     if (!accName.trim()) {
       showToast('Vui lòng nhập họ tên!');
       return;
     }
-
-    if (editingUser) {
-      const isEditingRootAdmin = editingUser.id === 'admin-root' || editingUser.role === 'admin' || editingUser.isAdmin === true;
-      const resolvedRoleLabel = isEditingRootAdmin
-        ? 'Quản trị viên (Admin)'
-        : accRole === 'staff'
-        ? 'Nhân viên'
-        : 'Khách hàng';
-
-      const res = updateUser(editingUser.id, {
-        fullName: accName.trim(),
-        email: accEmail.trim().toLowerCase(),
-        phone: accPhone.trim(),
-        role: isEditingRootAdmin ? 'admin' : accRole,
-        status: accStatus,
-        ...(accPassword.trim() ? { password: accPassword.trim() } : {})
-      });
-      if (res.success) {
-        const newLog = appendActivityLog({
-          actor: currentUser?.fullName || 'Admin',
-          actorRole: 'admin',
-          category: 'account',
-          action: 'UPDATE_USER',
-          title: `Cập nhật tài khoản: ${accName.trim()}`,
-          description: `Vai trò: ${resolvedRoleLabel}, Trạng thái: ${accStatus === 'active' ? 'Hoạt động' : 'Tạm khóa'}, Email: ${accEmail}.`,
-          status: accStatus === 'locked' ? 'warning' : 'info',
-          targetId: editingUser.id
-        });
-        setActivityLogs((prev) => [newLog, ...prev]);
-        showToast(res.message);
-        setIsAccountModalOpen(false);
-      } else {
-        showToast(res.message);
-      }
-    } else {
-      if (!accEmail.trim() || !accPhone.trim()) {
-        showToast('Vui lòng nhập email và số điện thoại!');
-        return;
-      }
-      const res = addUser({
-        fullName: accName.trim(),
-        email: accEmail.trim().toLowerCase(),
-        phone: accPhone.trim(),
-        password: accPassword.trim() || '123',
-        role: accRole
-      });
-      if (res.success) {
-        const newLog = appendActivityLog({
-          actor: currentUser?.fullName || 'Admin',
-          actorRole: 'admin',
-          category: 'account',
-          action: 'CREATE_USER',
-          title: `Tạo tài khoản mới: ${accName.trim()}`,
-          description: `Email: ${accEmail.trim().toLowerCase()}, Vai trò: ${accRole === 'staff' ? 'Nhân viên' : 'Khách hàng'}, SĐT: ${accPhone.trim()}.`,
-          status: 'success'
-        });
-        setActivityLogs((prev) => [newLog, ...prev]);
-        showToast(res.message);
-        setIsAccountModalOpen(false);
-      } else {
-        showToast(res.message);
-      }
+    if (!accEmail.trim() || !accPhone.trim()) {
+      showToast('Vui lòng nhập email và số điện thoại!');
+      return;
     }
-  };
 
-  const handleConfirmDeleteUser = () => {
-    if (!userToDelete) return;
-    const res = deleteUser(userToDelete.id);
+    const res = addUser({
+      fullName: accName.trim(),
+      email: accEmail.trim().toLowerCase(),
+      phone: accPhone.trim(),
+      password: accPassword.trim() || '123',
+      role: accRole
+    });
     if (res.success) {
+      if (accStatus === 'locked') {
+        const created = allUsers.find((u) => u.email.toLowerCase() === accEmail.trim().toLowerCase());
+        if (created) {
+          updateUser(created.id, { status: 'locked' });
+        }
+      }
       const newLog = appendActivityLog({
         actor: currentUser?.fullName || 'Admin',
         actorRole: 'admin',
         category: 'account',
-        action: 'DELETE_USER',
-        title: `Xóa tài khoản người dùng: ${userToDelete.fullName}`,
-        description: `Đã xóa vĩnh viễn tài khoản ${userToDelete.email} khỏi hệ thống.`,
-        status: 'warning',
-        targetId: userToDelete.id
+        action: 'CREATE_USER',
+        title: `Tạo tài khoản mới: ${accName.trim()}`,
+        description: `Email: ${accEmail.trim().toLowerCase()}, Vai trò: ${accRole === 'staff' ? 'Nhân viên' : 'Khách hàng'}, SĐT: ${accPhone.trim()}.`,
+        status: 'success'
       });
       setActivityLogs((prev) => [newLog, ...prev]);
+      showToast(res.message);
+      setIsAccountModalOpen(false);
+    } else {
+      showToast(res.message);
     }
-    showToast(res.message);
-    setUserToDelete(null);
   };
 
   const filteredUsers = useMemo(() => {
@@ -942,15 +1003,103 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   // ==========================================
-  // REVIEWS & PRODUCT RANKING COMPUTED + HANDLERS
+  // CONSULTATIONS & APPROVALS SYNC + COMPUTED
   // ==========================================
   React.useEffect(() => {
-    const syncListener = () => {
-      setReviews(getStoredReviews());
+    const syncConsults = () => setConsultations(getStoredConsultations());
+    const syncRev = () => setReviews(getStoredReviews());
+    window.addEventListener('3l-tech-consultations-updated', syncConsults);
+    window.addEventListener('3l-tech-reviews-updated', syncRev);
+    window.addEventListener('storage', syncConsults);
+    return () => {
+      window.removeEventListener('3l-tech-consultations-updated', syncConsults);
+      window.removeEventListener('3l-tech-reviews-updated', syncRev);
+      window.removeEventListener('storage', syncConsults);
     };
-    window.addEventListener('3l-tech-reviews-updated', syncListener);
-    return () => window.removeEventListener('3l-tech-reviews-updated', syncListener);
   }, []);
+
+  const isReviewOwner = (rev: ProductReview) => {
+    if (!currentUser) return false;
+    if (rev.userId && rev.userId === currentUser.id) return true;
+    if (
+      rev.customerEmail &&
+      currentUser.email &&
+      rev.customerEmail.trim().toLowerCase() === currentUser.email.trim().toLowerCase()
+    ) {
+      return true;
+    }
+    return false;
+  };
+
+  const pendingOrdersCount = useMemo(
+    () => orders.filter((o) => o.deliveryStatus === 'confirmed').length,
+    [orders]
+  );
+
+  const pendingConsultationsCount = useMemo(
+    () => consultations.filter((c) => c.status === 'pending').length,
+    [consultations]
+  );
+
+  const filteredConsultations = useMemo(() => {
+    return consultations.filter((c) => {
+      if (consultationStatusFilter !== 'all' && c.status !== consultationStatusFilter) return false;
+      if (consultationSearch.trim()) {
+        const q = consultationSearch.toLowerCase();
+        const match =
+          c.customerName.toLowerCase().includes(q) ||
+          c.phone.includes(q) ||
+          (c.email || '').toLowerCase().includes(q) ||
+          c.topic.toLowerCase().includes(q) ||
+          c.message.toLowerCase().includes(q);
+        if (!match) return false;
+      }
+      return true;
+    });
+  }, [consultations, consultationStatusFilter, consultationSearch]);
+
+  const handleUpdateConsultationStatus = (id: string, nextStatus: ConsultationStatus) => {
+    const updated = consultations.map((c) =>
+      c.id === id ? { ...c, status: nextStatus, updatedAt: new Date().toISOString() } : c
+    );
+    setConsultations(updated);
+    saveStoredConsultations(updated);
+    const labelMap: Record<ConsultationStatus, string> = {
+      pending: 'Chờ tiếp nhận',
+      contacting: 'Đang liên hệ tư vấn',
+      completed: 'Đã tư vấn xong'
+    };
+    const newLog = appendActivityLog({
+      actor: currentUser?.fullName || 'Admin',
+      actorRole: 'admin',
+      category: 'system',
+      action: 'UPDATE_CONSULTATION_STATUS',
+      title: `Cập nhật yêu cầu tư vấn #${id}`,
+      description: `Chuyển trạng thái sang "${labelMap[nextStatus]}".`,
+      status: 'info',
+      targetId: id
+    });
+    setActivityLogs((prev) => [newLog, ...prev]);
+    showToast(`Đã chuyển yêu cầu #${id} sang "${labelMap[nextStatus]}"!`);
+  };
+
+  const handleSaveConsultationNote = (id: string) => {
+    const updated = consultations.map((c) =>
+      c.id === id
+        ? { ...c, adminNote: consultNoteDraft.trim(), updatedAt: new Date().toISOString() }
+        : c
+    );
+    setConsultations(updated);
+    saveStoredConsultations(updated);
+    setEditingConsultNoteId(null);
+    setConsultNoteDraft('');
+    showToast(`Đã lưu ghi chú tư vấn cho yêu cầu #${id}!`);
+  };
+
+  const filteredOrders = useMemo(() => {
+    if (orderStatusFilter === 'all') return orders;
+    return orders.filter((o) => o.deliveryStatus === orderStatusFilter);
+  }, [orders, orderStatusFilter]);
 
   const averageCatalogRating = useMemo(() => {
     if (productList.length === 0) return 0;
@@ -1116,8 +1265,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const openAddReviewModal = (preselectedProductId?: string) => {
     setEditingReview(null);
     setRevProductId(preselectedProductId || productList[0]?.id || '');
-    setRevCustomerName('');
-    setRevCustomerEmail('');
+    setRevCustomerName(currentUser?.fullName || 'Admin');
+    setRevCustomerEmail(currentUser?.email || '');
     setRevRating(5);
     setRevTitle('');
     setRevComment('');
@@ -1143,50 +1292,81 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const handleSaveReview = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!revProductId || !revCustomerName.trim() || !revComment.trim()) return;
-    const targetProduct = productList.find((p) => p.id === revProductId);
-
-    let updatedReviews: ProductReview[];
     if (editingReview) {
-      updatedReviews = reviews.map((r) =>
-        r.id === editingReview.id
-          ? {
-              ...r,
-              productId: revProductId,
-              customerName: revCustomerName.trim(),
-              customerEmail: revCustomerEmail.trim() || undefined,
-              rating: revRating,
-              title: revTitle.trim() || undefined,
-              comment: revComment.trim(),
-              status: revStatus,
-              verifiedPurchase: revVerified,
-              adminReply: revAdminReply.trim() || undefined,
-              adminReplyAt: revAdminReply.trim()
-                ? r.adminReplyAt || new Date().toISOString()
-                : undefined
-            }
-          : r
-      );
-      showToast('Đã cập nhật đánh giá & phản hồi quản trị!');
-    } else {
-      const created: ProductReview = {
-        id: `rev-${Date.now().toString().slice(-6)}`,
-        productId: revProductId,
-        customerName: revCustomerName.trim(),
-        customerEmail: revCustomerEmail.trim() || undefined,
-        rating: revRating,
-        title: revTitle.trim() || undefined,
-        comment: revComment.trim(),
-        createdAt: new Date().toISOString(),
-        status: revStatus,
-        verifiedPurchase: revVerified,
-        adminReply: revAdminReply.trim() || undefined,
-        adminReplyAt: revAdminReply.trim() ? new Date().toISOString() : undefined
-      };
-      updatedReviews = [created, ...reviews];
-      showToast(`Đã thêm đánh giá mới cho "${targetProduct?.name || revProductId}"!`);
+      const canEditContent = isReviewOwner(editingReview);
+      const targetProduct = productList.find((p) => p.id === editingReview.productId);
+      const updatedReviews = reviews.map((r) => {
+        if (r.id !== editingReview.id) return r;
+        if (canEditContent) {
+          return {
+            ...r,
+            productId: revProductId,
+            customerName: revCustomerName.trim() || r.customerName,
+            customerEmail: revCustomerEmail.trim() || r.customerEmail,
+            rating: revRating,
+            title: revTitle.trim() || undefined,
+            comment: revComment.trim() || r.comment,
+            status: revStatus,
+            verifiedPurchase: revVerified,
+            adminReply: revAdminReply.trim() || undefined,
+            adminReplyAt: revAdminReply.trim() ? r.adminReplyAt || new Date().toISOString() : undefined
+          };
+        }
+        // Admin cannot modify customer's rating, title, comment, or identity — only moderation & reply
+        return {
+          ...r,
+          status: revStatus,
+          adminReply: revAdminReply.trim() || undefined,
+          adminReplyAt: revAdminReply.trim() ? r.adminReplyAt || new Date().toISOString() : undefined
+        };
+      });
+
+      setReviews(updatedReviews);
+      saveStoredReviews(updatedReviews);
+
+      if (targetProduct) {
+        const updatedProducts = productList.map((p) =>
+          p.id === targetProduct.id ? recalculateSingleProductRating(p, updatedReviews) : p
+        );
+        updateProductList(updatedProducts);
+      }
+
+      const newLog = appendActivityLog({
+        actor: currentUser?.fullName || 'Admin',
+        actorRole: 'admin',
+        category: 'product',
+        action: canEditContent ? 'UPDATE_OWN_REVIEW' : 'REPLY_CUSTOMER_REVIEW',
+        title: canEditContent
+          ? `Cập nhật đánh giá cá nhân trên ${targetProduct?.name || editingReview.productId}`
+          : `Phản hồi đánh giá của ${editingReview.customerName}`,
+        description: `Trạng thái: ${revStatus}${revAdminReply.trim() ? ' · Đã cập nhật phản hồi từ 3L Tech' : ''}.`,
+        status: 'success',
+        targetId: editingReview.id
+      });
+      setActivityLogs((prev) => [newLog, ...prev]);
+      showToast(canEditContent ? 'Đã cập nhật đánh giá của bạn!' : 'Đã lưu phản hồi & trạng thái kiểm duyệt!');
+      setIsReviewModalOpen(false);
+      return;
     }
 
+    if (!revProductId || !revComment.trim()) return;
+    const targetProduct = productList.find((p) => p.id === revProductId);
+    const created: ProductReview = {
+      id: `rev-${Date.now().toString().slice(-6)}`,
+      productId: revProductId,
+      userId: currentUser?.id,
+      customerName: (currentUser?.fullName || revCustomerName || 'Admin').trim(),
+      customerEmail: currentUser?.email || revCustomerEmail.trim() || undefined,
+      rating: revRating,
+      title: revTitle.trim() || undefined,
+      comment: revComment.trim(),
+      createdAt: new Date().toISOString(),
+      status: revStatus,
+      verifiedPurchase: revVerified,
+      adminReply: revAdminReply.trim() || undefined,
+      adminReplyAt: revAdminReply.trim() ? new Date().toISOString() : undefined
+    };
+    const updatedReviews = [created, ...reviews];
     setReviews(updatedReviews);
     saveStoredReviews(updatedReviews);
 
@@ -1195,7 +1375,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         p.id === revProductId
           ? {
               ...recalculateSingleProductRating(p, updatedReviews),
-              reviewCount: editingReview ? p.reviewCount : p.reviewCount + 1
+              reviewCount: p.reviewCount + 1
             }
           : p
       );
@@ -1206,13 +1386,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       actor: currentUser?.fullName || 'Admin',
       actorRole: 'admin',
       category: 'product',
-      action: editingReview ? 'UPDATE_REVIEW' : 'CREATE_REVIEW',
-      title: `${editingReview ? 'Cập nhật' : 'Thêm'} đánh giá ${revRating}★ cho ${targetProduct?.name || revProductId}`,
-      description: `Khách hàng: ${revCustomerName.trim()} · Trạng thái: ${revStatus}.`,
+      action: 'CREATE_REVIEW',
+      title: `Thêm đánh giá ${revRating}★ cho ${targetProduct?.name || revProductId}`,
+      description: `Tác giả: ${created.customerName} · Trạng thái: ${revStatus}.`,
       status: 'success',
       targetId: revProductId
     });
     setActivityLogs((prev) => [newLog, ...prev]);
+    showToast(`Đã thêm đánh giá mới cho "${targetProduct?.name || revProductId}"!`);
     setIsReviewModalOpen(false);
   };
 
@@ -1249,6 +1430,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const handleConfirmDeleteReview = () => {
     if (!reviewToDelete) return;
+    if (!isReviewOwner(reviewToDelete)) {
+      setReviewToDelete(null);
+      showToast('Bạn chỉ có quyền xóa đánh giá do chính tài khoản của bạn tạo!');
+      return;
+    }
     const updatedReviews = reviews.filter((r) => r.id !== reviewToDelete.id);
     setReviews(updatedReviews);
     saveStoredReviews(updatedReviews);
@@ -1503,6 +1689,161 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         </div>
 
+        {/* Quick Situation Action Bar: Thiết Bị & Hạng + Cần Phê Duyệt + Tư Vấn */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-6">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('reviews');
+              setReviewsSubTab('ranking');
+              setRankingSort('rating_desc');
+              setRankingCatFilter('all');
+              setRankingSearch('');
+            }}
+            className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3 shadow-2xs ${
+              activeTab === 'reviews' && reviewsSubTab === 'ranking'
+                ? 'bg-[#0B1F3A] text-white border-blue-800 ring-2 ring-blue-500/30'
+                : 'bg-white hover:bg-blue-50/70 text-[#0F172A] border-blue-200 hover:border-blue-400'
+            }`}
+          >
+            <div className="min-w-0">
+              <span
+                className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 ${
+                  activeTab === 'reviews' && reviewsSubTab === 'ranking' ? 'text-sky-300' : 'text-blue-700'
+                }`}
+              >
+                <Trophy className="w-3.5 h-3.5 shrink-0" />
+                <span>Thiết Bị Hạng ({averageCatalogRating.toFixed(1)}★)</span>
+              </span>
+              <div className="text-xs font-bold truncate mt-1">
+                #1: {topRankedProduct ? topRankedProduct.name : 'Xem bảng xếp hạng'}
+              </div>
+            </div>
+            <ArrowUpDown className="w-4 h-4 shrink-0 opacity-75" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('reviews');
+              setReviewsSubTab('list');
+              setReviewStatusFilter('pending');
+            }}
+            className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3 shadow-2xs ${
+              activeTab === 'reviews' && reviewsSubTab === 'list' && reviewStatusFilter === 'pending'
+                ? 'bg-[#0B1F3A] text-white border-blue-800 ring-2 ring-blue-500/30'
+                : pendingReviewsCount > 0
+                ? 'bg-amber-50/80 hover:bg-amber-100/70 text-[#0F172A] border-amber-300'
+                : 'bg-white hover:bg-blue-50/70 text-[#0F172A] border-slate-200'
+            }`}
+          >
+            <div className="min-w-0">
+              <span
+                className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 ${
+                  activeTab === 'reviews' && reviewsSubTab === 'list' && reviewStatusFilter === 'pending'
+                    ? 'text-sky-300'
+                    : pendingReviewsCount > 0
+                    ? 'text-amber-800'
+                    : 'text-slate-600'
+                }`}
+              >
+                <Clock className="w-3.5 h-3.5 shrink-0" />
+                <span>Đánh Giá Cần Phê Duyệt</span>
+              </span>
+              <div className="text-xs font-bold truncate mt-1">
+                {pendingReviewsCount} đánh giá chờ duyệt
+              </div>
+            </div>
+            <span
+              className={`px-2 py-0.5 rounded-full text-xs font-mono font-bold shrink-0 ${
+                pendingReviewsCount > 0 ? 'bg-amber-600 text-white' : 'bg-slate-200 text-slate-700'
+              }`}
+            >
+              {pendingReviewsCount}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('orders');
+              setOrderStatusFilter('confirmed');
+            }}
+            className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3 shadow-2xs ${
+              activeTab === 'orders' && orderStatusFilter === 'confirmed'
+                ? 'bg-[#0B1F3A] text-white border-blue-800 ring-2 ring-blue-500/30'
+                : pendingOrdersCount > 0
+                ? 'bg-blue-50/80 hover:bg-blue-100/70 text-[#0F172A] border-blue-300'
+                : 'bg-white hover:bg-blue-50/70 text-[#0F172A] border-slate-200'
+            }`}
+          >
+            <div className="min-w-0">
+              <span
+                className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 ${
+                  activeTab === 'orders' && orderStatusFilter === 'confirmed'
+                    ? 'text-sky-300'
+                    : pendingOrdersCount > 0
+                    ? 'text-blue-800'
+                    : 'text-slate-600'
+                }`}
+              >
+                <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+                <span>Đơn Hàng Cần Phê Duyệt</span>
+              </span>
+              <div className="text-xs font-bold truncate mt-1">
+                {pendingOrdersCount} đơn mới chờ xác nhận
+              </div>
+            </div>
+            <span
+              className={`px-2 py-0.5 rounded-full text-xs font-mono font-bold shrink-0 ${
+                pendingOrdersCount > 0 ? 'bg-blue-700 text-white' : 'bg-slate-200 text-slate-700'
+              }`}
+            >
+              {pendingOrdersCount}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('consultations');
+              setConsultationStatusFilter('pending');
+            }}
+            className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3 shadow-2xs ${
+              activeTab === 'consultations'
+                ? 'bg-[#0B1F3A] text-white border-blue-800 ring-2 ring-blue-500/30'
+                : pendingConsultationsCount > 0
+                ? 'bg-emerald-50/80 hover:bg-emerald-100/70 text-[#0F172A] border-emerald-300'
+                : 'bg-white hover:bg-blue-50/70 text-[#0F172A] border-slate-200'
+            }`}
+          >
+            <div className="min-w-0">
+              <span
+                className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 ${
+                  activeTab === 'consultations'
+                    ? 'text-sky-300'
+                    : pendingConsultationsCount > 0
+                    ? 'text-emerald-800'
+                    : 'text-slate-600'
+                }`}
+              >
+                <Headphones className="w-3.5 h-3.5 shrink-0" />
+                <span>Tiếp Nhận Tư Vấn</span>
+              </span>
+              <div className="text-xs font-bold truncate mt-1">
+                {pendingConsultationsCount} yêu cầu chờ liên hệ
+              </div>
+            </div>
+            <span
+              className={`px-2 py-0.5 rounded-full text-xs font-mono font-bold shrink-0 ${
+                pendingConsultationsCount > 0 ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'
+              }`}
+            >
+              {pendingConsultationsCount}
+            </span>
+          </button>
+        </div>
+
         {/* Tab Switcher */}
         <div className="bg-white rounded-2xl border border-[#1E3A8A]/10 shadow-xs overflow-hidden mb-6 w-full max-w-full">
           <div className="flex border-b border-[#1E3A8A]/10 bg-[#F4F7FB] overflow-x-auto scrollbar-none w-full max-w-full min-w-0">
@@ -1579,6 +1920,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <ShoppingBag className="w-3.5 h-3.5" />
               </span>
               <span>Đơn Hàng ({orders.length})</span>
+              {pendingOrdersCount > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-purple-700 text-white text-[10px] font-bold leading-none">
+                  {pendingOrdersCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setActiveTab('consultations')}
+              className={`px-3.5 sm:px-4 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
+                activeTab === 'consultations'
+                  ? 'border-[#265930] text-[#18351E] bg-white font-bold'
+                  : 'border-transparent text-[#556E58] hover:text-[#18351E]'
+              }`}
+            >
+              <span className={`w-6 h-6 rounded-lg flex items-center justify-center ${activeTab === 'consultations' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-[#556E58]'}`}>
+                <Headphones className="w-3.5 h-3.5" />
+              </span>
+              <span>Yêu Cầu Tư Vấn ({consultations.length})</span>
+              {pendingConsultationsCount > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold leading-none">
+                  {pendingConsultationsCount}
+                </span>
+              )}
             </button>
 
             <button
@@ -1672,12 +2037,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs"
                   >
                     <option value="all">Tất cả danh mục ({productList.length})</option>
-                    <option value="router_wifi">Router & Wi-Fi 7</option>
-                    <option value="switch_enterprise">Switch & Thiết Bị Lõi</option>
-                    <option value="telecom_voip">Tổng Đài & Hội Nghị VoIP</option>
-                    <option value="radio_5g">Truyền Thông 5G & Bộ Đàm</option>
-                    <option value="electronics_power">NAS & Điện Tử Công Nghiệp</option>
-                    <option value="camera_security">Camera An Ninh (Wi-Fi & PoE)</option>
+                    <option value="router_wifi">Router Wi-Fi</option>
+                    <option value="wifi_mesh">Wi-Fi Mesh Deco</option>
+                    <option value="router_4g">Thiết Bị Phát 4G/5G</option>
+                    <option value="range_extender">Bộ Mở Rộng Sóng</option>
+                    <option value="switch_tplink">Switch Mạng & PoE+</option>
+                    <option value="camera_tapo">Camera An Ninh Tapo</option>
+                    <option value="door_security">An Ninh & Kiểm Soát Cửa</option>
+                    <option value="smart_lighting">Đèn Thông Minh</option>
+                    <option value="smart_devices">Thiết Bị Thông Minh Khác</option>
                   </select>
                 </div>
 
@@ -1750,91 +2118,180 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200">
-                    {filteredProducts.map((product) => (
-                      <tr key={product.id} className="hover:bg-slate-50 transition-colors">
-                        <td className="p-3">
-                          <img
-                            src={product.image}
-                            alt={product.name}
-                            className="w-12 h-12 object-cover rounded-lg border border-slate-200"
-                          />
-                        </td>
-                        <td className="p-3 font-semibold text-[#0B1F3A]">
-                          <div className="truncate max-w-[220px] font-bold text-xs">{product.name}</div>
-                          <span className="text-[11px] font-normal text-slate-500 block truncate">
-                            {product.vietnameseName} · {product.height}
-                          </span>
-                        </td>
-                        <td className="p-3 text-slate-700">
-                          <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[11px] font-medium">
-                            {product.categoryLabel}
-                          </span>
-                        </td>
-                        <td className="p-3 font-mono font-bold text-[#0B1F3A]">
-                          <div>{product.price.toLocaleString('vi-VN')}₫</div>
-                          {product.originalPrice && (
-                            <div className="text-[10px] text-slate-400 line-through">
-                              {product.originalPrice.toLocaleString('vi-VN')}₫
-                            </div>
-                          )}
-                        </td>
-                        <td className="p-3">
-                          <button
-                            type="button"
-                            onClick={() => openEditRankModal(product)}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 font-semibold transition-colors cursor-pointer"
-                            title="Chỉnh điểm xếp hạng & số lượt đánh giá"
-                          >
-                            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" />
-                            <span>{product.rating.toFixed(1)}</span>
-                            <span className="text-[10px] text-blue-700/80 font-normal">({product.reviewCount})</span>
-                          </button>
-                        </td>
-                        <td className="p-3">
-                          <button
-                            type="button"
-                            onClick={() => handleToggleStock(product.id)}
-                            className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer transition-colors ${
-                              product.inStock
-                                ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                                : 'bg-red-100 text-red-800 hover:bg-red-200'
-                            }`}
-                          >
-                            {product.inStock ? '✓ Còn Hàng' : '✕ Hết Hàng'}
-                          </button>
-                        </td>
-                        <td className="p-3 text-slate-600">
-                          <span className="px-2 py-0.5 rounded bg-slate-100 text-[11px]">
-                            {product.fengShuiElement}
-                          </span>
-                        </td>
-                        <td className="p-3 text-right">
-                          <div className="flex items-center justify-end gap-1.5">
+                    {filteredProducts.map((product) => {
+                      const isInlineEditing = inlineEditProductId === product.id;
+                      return (
+                        <tr
+                          key={product.id}
+                          className={isInlineEditing ? 'bg-blue-50/50 transition-colors' : 'hover:bg-slate-50 transition-colors'}
+                        >
+                          <td className="p-3">
+                            <img
+                              src={product.image}
+                              alt={product.name}
+                              className="w-12 h-12 object-contain bg-white rounded-lg border border-slate-200 p-0.5"
+                            />
+                          </td>
+                          <td className="p-3 font-semibold text-[#0B1F3A] min-w-[260px]">
+                            {isInlineEditing ? (
+                              <div className="space-y-1.5">
+                                <input
+                                  type="text"
+                                  value={inlineName}
+                                  onChange={(e) => setInlineName(e.target.value)}
+                                  placeholder="Tên thiết bị..."
+                                  className="w-full px-2.5 py-1.5 bg-white border border-blue-400 rounded-lg text-xs font-bold text-[#0B1F3A] focus:outline-none focus:ring-1 focus:ring-blue-600"
+                                />
+                                <input
+                                  type="text"
+                                  value={inlineVietName}
+                                  onChange={(e) => setInlineVietName(e.target.value)}
+                                  placeholder="Thông số chính dưới tên..."
+                                  className="w-full px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-[11px] font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-600"
+                                />
+                                <div className="grid grid-cols-2 gap-1.5">
+                                  <input
+                                    type="text"
+                                    value={inlineWatering}
+                                    onChange={(e) => setInlineWatering(e.target.value)}
+                                    placeholder="Thông lượng / Công suất"
+                                    className="w-full px-2 py-1 bg-white border border-slate-300 rounded-lg text-[11px] font-normal text-slate-700"
+                                  />
+                                  <input
+                                    type="text"
+                                    value={inlineHeight}
+                                    onChange={(e) => setInlineHeight(e.target.value)}
+                                    placeholder="Kích thước / Lắp đặt"
+                                    className="w-full px-2 py-1 bg-white border border-slate-300 rounded-lg text-[11px] font-normal text-slate-700"
+                                  />
+                                </div>
+                              </div>
+                            ) : (
+                              <div>
+                                <div className="truncate max-w-[260px] font-bold text-xs">{product.name}</div>
+                                <span className="text-[11px] font-normal text-slate-600 block truncate max-w-[260px]">
+                                  {product.vietnameseName}
+                                </span>
+                                <span className="text-[10px] font-normal text-slate-500 block truncate max-w-[260px]">
+                                  {product.watering} · {product.height}
+                                </span>
+                              </div>
+                            )}
+                          </td>
+                          <td className="p-3 text-slate-700">
+                            <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[11px] font-medium">
+                              {product.categoryLabel}
+                            </span>
+                          </td>
+                          <td className="p-3 font-mono font-bold text-[#0B1F3A]">
+                            {isInlineEditing ? (
+                              <input
+                                type="number"
+                                min={0}
+                                step={10000}
+                                value={inlinePrice}
+                                onChange={(e) => setInlinePrice(Number(e.target.value))}
+                                className="w-28 px-2 py-1.5 bg-white border border-blue-400 rounded-lg text-xs font-mono font-bold text-[#0B1F3A]"
+                              />
+                            ) : (
+                              <>
+                                <div>{product.price.toLocaleString('vi-VN')}₫</div>
+                                {product.originalPrice && (
+                                  <div className="text-[10px] text-slate-400 line-through">
+                                    {product.originalPrice.toLocaleString('vi-VN')}₫
+                                  </div>
+                                )}
+                              </>
+                            )}
+                          </td>
+                          <td className="p-3">
                             <button
-                              onClick={() => openEditProductModal(product)}
-                              className="p-1.5 text-blue-700 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
-                              title="Sửa thông tin sản phẩm"
+                              type="button"
+                              onClick={() => openEditRankModal(product)}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 font-semibold transition-colors cursor-pointer"
+                              title="Chỉnh điểm xếp hạng & số lượt đánh giá"
                             >
-                              <Pencil className="w-4 h-4" />
+                              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" />
+                              <span>{product.rating.toFixed(1)}</span>
+                              <span className="text-[10px] text-blue-700/80 font-normal">({product.reviewCount})</span>
                             </button>
+                          </td>
+                          <td className="p-3">
                             <button
-                              onClick={() => setProductToDelete(product)}
-                              className="p-1.5 text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-                              title="Xóa thiết bị khỏi kho"
+                              type="button"
+                              onClick={() => handleToggleStock(product.id)}
+                              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer transition-colors ${
+                                product.inStock
+                                  ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                                  : 'bg-red-100 text-red-800 hover:bg-red-200'
+                              }`}
                             >
-                              <Trash2 className="w-4 h-4" />
+                              {product.inStock ? '✓ Còn Hàng' : '✕ Hết Hàng'}
                             </button>
-                            <button
-                              onClick={() => onNavigate('products')}
-                              className="p-1.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-                              title="Xem trên cửa hàng"
-                            >
-                              <Eye className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                          </td>
+                          <td className="p-3 text-slate-600">
+                            <span className="px-2 py-0.5 rounded bg-slate-100 text-[11px]">
+                              {product.fengShuiElement}
+                            </span>
+                          </td>
+                          <td className="p-3 text-right">
+                            {isInlineEditing ? (
+                              <div className="flex items-center justify-end gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => saveInlineProductEdit(product.id)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-semibold transition-colors cursor-pointer shadow-xs"
+                                  title="Lưu sửa nhanh"
+                                >
+                                  <Check className="w-3.5 h-3.5" />
+                                  <span>Lưu</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={cancelInlineProductEdit}
+                                  className="inline-flex items-center gap-1 px-2 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer"
+                                  title="Hủy sửa nhanh"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            ) : (
+                              <div className="flex items-center justify-end gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => startInlineProductEdit(product)}
+                                  className="px-2 py-1 text-[11px] font-semibold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                                  title="Sửa tên & thông số trực tiếp ngay trong bảng"
+                                >
+                                  Sửa nhanh
+                                </button>
+                                <button
+                                  onClick={() => openEditProductModal(product)}
+                                  className="p-1.5 text-blue-700 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                                  title="Sửa đầy đủ thông tin sản phẩm"
+                                >
+                                  <Pencil className="w-4 h-4" />
+                                </button>
+                                <button
+                                  onClick={() => setProductToDelete(product)}
+                                  className="p-1.5 text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                                  title="Xóa thiết bị khỏi kho"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                                <button
+                                  onClick={() => onNavigate('products')}
+                                  className="p-1.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                                  title="Xem trên cửa hàng"
+                                >
+                                  <Eye className="w-4 h-4" />
+                                </button>
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -2082,7 +2539,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </p>
                 </div>
 
-                <div className="p-3.5 sm:p-4 rounded-2xl bg-[#F8F9FA] border border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReviewsSubTab('ranking');
+                    setRankingSort('rating_desc');
+                    setRankingCatFilter('all');
+                    setRankingSearch('');
+                  }}
+                  className={`p-3.5 sm:p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+                    reviewsSubTab === 'ranking'
+                      ? 'bg-blue-50 border-blue-500 ring-2 ring-blue-500/20 shadow-xs'
+                      : 'bg-[#F8F9FA] hover:bg-blue-50/60 border-slate-200'
+                  }`}
+                >
                   <div className="flex items-center justify-between text-[11px] font-semibold text-blue-700 uppercase tracking-wider mb-1">
                     <span>Thiết Bị Hạng #1</span>
                     <Trophy className="w-4 h-4 text-blue-600 shrink-0" />
@@ -2096,20 +2566,33 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       {topRankedProduct ? `${topRankedProduct.rating.toFixed(1)}★ (${topRankedProduct.reviewCount} lượt)` : '—'}
                     </span>
                   </p>
-                </div>
+                </button>
 
-                <div className="p-3.5 sm:p-4 rounded-2xl bg-[#F8F9FA] border border-slate-200">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
-                    <span>Cần Kiểm Duyệt</span>
-                    <Clock className="w-4 h-4 text-blue-600 shrink-0" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReviewsSubTab('list');
+                    setReviewStatusFilter('pending');
+                  }}
+                  className={`p-3.5 sm:p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+                    reviewsSubTab === 'list' && reviewStatusFilter === 'pending'
+                      ? 'bg-amber-50 border-amber-500 ring-2 ring-amber-500/25 shadow-xs'
+                      : pendingReviewsCount > 0
+                      ? 'bg-amber-50/70 hover:bg-amber-100/70 border-amber-300'
+                      : 'bg-[#F8F9FA] hover:bg-blue-50/60 border-slate-200'
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-amber-800 uppercase tracking-wider mb-1">
+                    <span>Cần Phê Duyệt</span>
+                    <Clock className="w-4 h-4 text-amber-600 shrink-0" />
                   </div>
                   <div className="text-xl sm:text-2xl font-serif font-bold text-[#0B1F3A]">
                     {pendingReviewsCount}
                   </div>
                   <p className="text-[11px] text-slate-600 mt-1">
-                    Chờ duyệt · {reviews.filter((r) => r.status === 'hidden').length} đánh giá đang ẩn
+                    Nhấn để lọc đánh giá chờ duyệt · {reviews.filter((r) => r.status === 'hidden').length} đang ẩn
                   </p>
-                </div>
+                </button>
               </div>
 
               {/* Sub-view Switcher */}
@@ -2167,12 +2650,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs"
                       >
                         <option value="all">Tất cả danh mục</option>
-                        <option value="router_wifi">Router & Wi-Fi 7</option>
-                        <option value="switch_enterprise">Switch & Thiết Bị Lõi</option>
-                        <option value="telecom_voip">Tổng Đài & Hội Nghị VoIP</option>
-                        <option value="radio_5g">Truyền Thông 5G & Bộ Đàm</option>
-                        <option value="electronics_power">NAS & Điện Tử Công Nghiệp</option>
-                        <option value="camera_security">Camera An Ninh (Wi-Fi & PoE)</option>
+                        <option value="router_wifi">Router Wi-Fi</option>
+                        <option value="wifi_mesh">Wi-Fi Mesh Deco</option>
+                        <option value="router_4g">Thiết Bị Phát 4G/5G</option>
+                        <option value="range_extender">Bộ Mở Rộng Sóng</option>
+                        <option value="switch_tplink">Switch Mạng & PoE+</option>
+                        <option value="camera_tapo">Camera An Ninh Tapo</option>
+                        <option value="door_security">An Ninh & Kiểm Soát Cửa</option>
+                        <option value="smart_lighting">Đèn Thông Minh</option>
+                        <option value="smart_devices">Thiết Bị Thông Minh Khác</option>
                       </select>
                     </div>
                     <div className="sm:col-span-3">
@@ -2535,45 +3021,60 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               )}
                             </div>
 
-                            {/* Action Toolbar */}
-                            <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#1E3A8A]/10">
-                              {rev.status !== 'approved' ? (
+                            {/* Action Toolbar (Admin cannot edit/delete customer reviews; only review author owns edit/delete) */}
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#1E3A8A]/10">
+                              <span className="text-[11px] text-slate-500 italic">
+                                {isReviewOwner(rev)
+                                  ? 'Đánh giá thuộc tài khoản của bạn (được phép sửa / xóa)'
+                                  : 'Chỉ tài khoản khách hàng viết đánh giá mới có quyền sửa / xóa'}
+                              </span>
+                              <div className="flex flex-wrap items-center justify-end gap-2">
+                                {rev.status !== 'approved' ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleReviewStatus(rev, 'approved')}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-semibold transition-colors cursor-pointer"
+                                  >
+                                    <ThumbsUp className="w-3.5 h-3.5" />
+                                    <span>Duyệt Hiển Thị</span>
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleReviewStatus(rev, 'hidden')}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-semibold transition-colors cursor-pointer"
+                                  >
+                                    <EyeOff className="w-3.5 h-3.5" />
+                                    <span>Ẩn Đánh Giá</span>
+                                  </button>
+                                )}
+
                                 <button
                                   type="button"
-                                  onClick={() => handleToggleReviewStatus(rev, 'approved')}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-semibold transition-colors cursor-pointer"
+                                  onClick={() => openEditReviewModal(rev)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-blue-50 text-blue-800 border border-blue-200 text-[11px] font-semibold transition-colors cursor-pointer"
                                 >
-                                  <ThumbsUp className="w-3.5 h-3.5" />
-                                  <span>Duyệt Hiển Thị</span>
+                                  <Reply className="w-3.5 h-3.5" />
+                                  <span>
+                                    {isReviewOwner(rev)
+                                      ? 'Sửa & Phản Hồi'
+                                      : rev.adminReply
+                                      ? 'Sửa Phản Hồi 3L Tech'
+                                      : 'Phản Hồi 3L Tech'}
+                                  </span>
                                 </button>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => handleToggleReviewStatus(rev, 'hidden')}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-semibold transition-colors cursor-pointer"
-                                >
-                                  <EyeOff className="w-3.5 h-3.5" />
-                                  <span>Ẩn Đánh Giá</span>
-                                </button>
-                              )}
 
-                              <button
-                                type="button"
-                                onClick={() => openEditReviewModal(rev)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-800 border border-[#1E3A8A]/20 text-[11px] font-semibold transition-colors cursor-pointer"
-                              >
-                                <Reply className="w-3.5 h-3.5" />
-                                <span>{rev.adminReply ? 'Sửa / Phản Hồi' : 'Phản Hồi & Sửa'}</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => setReviewToDelete(rev)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-semibold transition-colors cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                                <span>Xóa</span>
-                              </button>
+                                {isReviewOwner(rev) && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setReviewToDelete(rev)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-semibold transition-colors cursor-pointer"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                    <span>Xóa</span>
+                                  </button>
+                                )}
+                              </div>
                             </div>
                           </div>
                         );
@@ -2594,10 +3095,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div>
                   <h3 className="text-base font-serif font-bold text-[#142817] flex items-center gap-2">
                     <Users className="w-5 h-5 text-sky-700 shrink-0" />
-                    <span>Quản Lý Tài Khoản Khách Hàng & Nhân Viên</span>
+                    <span>Quản Lý Tài Khoản & Phân Quyền</span>
                   </h3>
                   <p className="text-xs text-[#526856] mt-0.5">
-                    Phân quyền tài khoản (trừ Admin) thành Khách Hàng hoặc Nhân Viên và theo dõi trạng thái hoạt động.
+                    Thêm tài khoản mới, phân quyền tài khoản (trừ Admin) thành Khách Hàng hoặc Nhân Viên và hiển thị trạng thái hoạt động.
                   </p>
                 </div>
 
@@ -2641,7 +3142,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               {/* Users Table */}
               <div className="overflow-x-auto border border-[#1E3A8A]/10 rounded-xl w-full max-w-full">
-                <table className="w-full min-w-[660px] text-left text-xs">
+                <table className="w-full min-w-[700px] text-left text-xs">
                   <thead className="bg-[#F4F7FB] border-b border-[#1E3A8A]/10 text-[#4B634F] font-semibold uppercase tracking-wider text-[11px]">
                     <tr>
                       <th className="p-3">
@@ -2665,13 +3166,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <th className="p-3">
                         <span className="inline-flex items-center gap-1.5">
                           <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-                          <span>Phân Quyền</span>
+                          <span>Quyền Hiện Tại</span>
                         </span>
                       </th>
                       <th className="p-3">
                         <span className="inline-flex items-center gap-1.5">
                           <Activity className="w-3.5 h-3.5 text-emerald-700" />
-                          <span>Trạng Thái</span>
+                          <span>Trạng Thái Hoạt Động</span>
                         </span>
                       </th>
                       <th className="p-3">
@@ -2683,7 +3184,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <th className="p-3 text-right">
                         <span className="inline-flex items-center gap-1.5">
                           <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-700" />
-                          <span>Thao Tác</span>
+                          <span>Phân Quyền</span>
                         </span>
                       </th>
                     </tr>
@@ -2693,6 +3194,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       const isUserAdmin = u.role === 'admin' || u.isAdmin;
                       const isUserStaff = !isUserAdmin && u.role === 'staff';
                       const isLocked = u.status === 'locked';
+                      const isActiveNow = !isLocked && (Boolean(u.isOnline) || currentUser?.id === u.id);
+                      const hasLoggedBefore = !isLocked && !isActiveNow && Boolean(u.lastLoginAt);
                       return (
                         <tr key={u.id} className="hover:bg-[#F9FAF8] transition-colors">
                           <td className="p-3 font-semibold text-[#162719]">
@@ -2738,36 +3241,68 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             </span>
                           </td>
                           <td className="p-3">
-                            <span
-                              className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
-                                isLocked ? 'bg-red-100 text-red-700' : 'bg-emerald-50 text-emerald-700'
-                              }`}
-                            >
-                              {isLocked ? 'Đang Khóa' : 'Hoạt Động'}
-                            </span>
+                            <div className="flex flex-col items-start gap-0.5">
+                              <span
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-semibold ${
+                                  isLocked
+                                    ? 'bg-red-100 text-red-700 border border-red-200'
+                                    : isActiveNow
+                                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                                    : hasLoggedBefore
+                                    ? 'bg-sky-50 text-sky-800 border border-sky-200'
+                                    : 'bg-slate-100 text-slate-600 border border-slate-200'
+                                }`}
+                              >
+                                <span
+                                  className={`w-2 h-2 rounded-full ${
+                                    isLocked
+                                      ? 'bg-red-600'
+                                      : isActiveNow
+                                      ? 'bg-emerald-500 animate-pulse'
+                                      : hasLoggedBefore
+                                      ? 'bg-sky-500'
+                                      : 'bg-slate-400'
+                                  }`}
+                                />
+                                <span>
+                                  {isLocked
+                                    ? 'Đang Khóa'
+                                    : isActiveNow
+                                    ? 'Đang Hoạt Động'
+                                    : hasLoggedBefore
+                                    ? 'Ngoại Tuyến'
+                                    : 'Chưa Đăng Nhập'}
+                                </span>
+                              </span>
+                              {u.lastLoginAt && !isLocked && (
+                                <span className="text-[10px] text-slate-500">
+                                  {isActiveNow
+                                    ? 'Kích hoạt khi đăng nhập'
+                                    : `Đăng nhập gần nhất: ${formatLogRelativeTime(u.lastLoginAt)}`}
+                                </span>
+                              )}
+                            </div>
                           </td>
                           <td className="p-3 text-[#526856]">
                             {new Date(u.registeredAt).toLocaleDateString('vi-VN')}
                           </td>
                           <td className="p-3 text-right">
-                            <div className="flex items-center justify-end gap-1.5">
-                              <button
-                                onClick={() => openEditAccountModal(u)}
-                                className="p-1.5 text-emerald-800 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
-                                title="Sửa thông tin hoặc phân quyền"
+                            {isUserAdmin ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 text-[11px] font-medium">
+                                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
+                                <span>Mặc định (Admin)</span>
+                              </span>
+                            ) : (
+                              <select
+                                aria-label={`Phân quyền cho ${u.fullName}`}
+                                value={isUserStaff ? 'staff' : 'customer'}
+                                onChange={(e) => handleAssignUserRole(u, e.target.value as 'staff' | 'customer')}
+                                className="px-2.5 py-1.5 bg-white border border-blue-200 hover:border-blue-400 rounded-lg text-xs font-semibold text-[#0F172A] cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-600"
                               >
-                                <Pencil className="w-4 h-4" />
-                              </button>
-                              {u.id !== 'admin-root' && (
-                                <button
-                                  onClick={() => setUserToDelete(u)}
-                                  className="p-1.5 text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-                                  title="Xóa tài khoản"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </button>
-                              )}
-                            </div>
+                                <option value="customer">Khách Hàng</option>
+                                <option value="staff">Nhân Viên</option>
+                              </select>
+                            )}
                           </td>
                         </tr>
                       );
@@ -2783,29 +3318,54 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               ========================================================= */}
           {activeTab === 'orders' && (
             <div className="p-3.5 sm:p-6">
-              <div className="flex items-center justify-between gap-3 mb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
                 <div>
                   <h3 className="text-base font-serif font-bold text-[#0B1F3A] flex items-center gap-2">
                     <ShoppingBag className="w-5 h-5 text-purple-700 shrink-0" />
-                    <span>Quản Lý Danh Sách Đơn Hàng ({orders.length})</span>
+                    <span>Quản Lý Danh Sách Đơn Hàng ({filteredOrders.length}/{orders.length})</span>
                   </h3>
                   <p className="text-xs text-slate-600 mt-0.5">
-                    Theo dõi tiến độ đóng gói chống tĩnh điện ESD và vận chuyển thiết bị mạng, điện tử đến khách hàng.
+                    Theo dõi tiến độ phê duyệt, đóng gói chống tĩnh điện ESD và vận chuyển thiết bị mạng, điện tử đến khách hàng.
                   </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(
+                    [
+                      { id: 'all', label: `Tất cả (${orders.length})` },
+                      { id: 'confirmed', label: `Cần duyệt (${pendingOrdersCount})` },
+                      { id: 'packing', label: 'Đang đóng gói' },
+                      { id: 'shipping', label: 'Đang giao' },
+                      { id: 'delivered', label: 'Đã giao' }
+                    ] as const
+                  ).map((st) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => setOrderStatusFilter(st.id)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        orderStatusFilter === st.id
+                          ? 'bg-[#0B1F3A] text-white'
+                          : 'bg-[#F4F7FB] text-slate-700 hover:bg-blue-50 border border-slate-200'
+                      }`}
+                    >
+                      {st.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              {orders.length === 0 ? (
+              {filteredOrders.length === 0 ? (
                 <div className="py-16 text-center bg-[#F8F9FA] rounded-2xl border border-dashed border-slate-300">
                   <ShoppingBag className="w-12 h-12 text-slate-400 mx-auto mb-3 opacity-60" />
-                  <h4 className="text-sm font-semibold text-[#0B1F3A]">Chưa có đơn hàng nào</h4>
+                  <h4 className="text-sm font-semibold text-[#0B1F3A]">Không có đơn hàng nào ở trạng thái này</h4>
                   <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                    Khi khách hàng đặt mua router, switch, thiết bị viễn thông hoặc phụ kiện điện tử, thông tin đơn hàng và mã vận đơn sẽ hiển thị đầy đủ tại đây.
+                    Khi khách hàng đặt mua thiết bị mạng, viễn thông hoặc phụ kiện điện tử, thông tin đơn hàng và mã vận đơn sẽ hiển thị đầy đủ tại đây.
                   </p>
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {orders.map((order) => (
+                  {filteredOrders.map((order) => (
                     <div
                       key={order.id}
                       className="p-4 sm:p-5 rounded-2xl bg-[#F8F9FA] border border-slate-200 space-y-3"
@@ -2885,6 +3445,190 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             ))}
                           </ul>
                         </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* =========================================================
+              TAB: TIẾP NHẬN YÊU CẦU TƯ VẤN (CONSULTATIONS)
+              ========================================================= */}
+          {activeTab === 'consultations' && (
+            <div className="p-3.5 sm:p-6 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-5">
+                <div>
+                  <h3 className="text-base font-serif font-bold text-[#0B1F3A] flex items-center gap-2">
+                    <Headphones className="w-5 h-5 text-emerald-700 shrink-0" />
+                    <span>Tiếp Nhận Yêu Cầu Tư Vấn Khách Hàng ({consultations.length})</span>
+                  </h3>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    Quản lý các yêu cầu tư vấn thiết bị mạng, camera, nhà thông minh và báo giá dự án được gửi từ mục Liên Hệ.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
+                    Chờ tiếp nhận: {consultations.filter((c) => c.status === 'pending').length}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 font-semibold">
+                    Đang tư vấn: {consultations.filter((c) => c.status === 'contacting').length}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
+                    Hoàn tất: {consultations.filter((c) => c.status === 'completed').length}
+                  </span>
+                </div>
+              </div>
+
+              {/* Search & Status Filter */}
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 p-3 sm:p-4 bg-[#F4F7FB] rounded-xl border border-slate-200">
+                <div className="sm:col-span-8 relative">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={consultationSearch}
+                    onChange={(e) => setConsultationSearch(e.target.value)}
+                    placeholder="Tìm theo tên khách, số điện thoại, chủ đề hoặc nội dung tư vấn..."
+                    className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-lg text-xs"
+                  />
+                </div>
+                <div className="sm:col-span-4">
+                  <select
+                    value={consultationStatusFilter}
+                    onChange={(e) => setConsultationStatusFilter(e.target.value as any)}
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium"
+                  >
+                    <option value="all">Tất cả trạng thái ({consultations.length})</option>
+                    <option value="pending">Chờ tiếp nhận ({pendingConsultationsCount})</option>
+                    <option value="contacting">Đang liên hệ tư vấn</option>
+                    <option value="completed">Đã tư vấn xong</option>
+                  </select>
+                </div>
+              </div>
+
+              {filteredConsultations.length === 0 ? (
+                <div className="py-12 text-center bg-[#F8F9FA] rounded-2xl border border-dashed border-slate-300">
+                  <MessageSquare className="w-10 h-10 text-slate-400 mx-auto mb-2.5 opacity-60" />
+                  <h4 className="text-sm font-semibold text-[#0B1F3A]">Không có yêu cầu tư vấn nào phù hợp</h4>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Khi khách hàng gửi form ở trang Liên Hệ, yêu cầu sẽ tự động xuất hiện tại đây để Quản trị viên tiếp nhận.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3.5">
+                  {filteredConsultations.map((req) => (
+                    <div
+                      key={req.id}
+                      className={`p-4 sm:p-5 rounded-2xl border space-y-3 transition-all ${
+                        req.status === 'pending'
+                          ? 'bg-amber-50/35 border-amber-200'
+                          : 'bg-white border-slate-200'
+                      }`}
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono font-bold text-xs px-2 py-0.5 rounded bg-[#0B1F3A] text-white">
+                            {req.id}
+                          </span>
+                          <span className="text-sm font-bold text-[#0F172A]">{req.customerName}</span>
+                          <a
+                            href={`tel:${req.phone.replace(/\s+/g, '')}`}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 text-xs font-mono font-semibold hover:bg-blue-100"
+                          >
+                            <Phone className="w-3 h-3" />
+                            <span>{req.phone}</span>
+                          </a>
+                          {req.email && (
+                            <span className="text-xs text-slate-600 inline-flex items-center gap-1">
+                              <Mail className="w-3 h-3 text-slate-400" />
+                              <span>{req.email}</span>
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-[11px] text-slate-500">
+                            {new Date(req.createdAt).toLocaleString('vi-VN')}
+                          </span>
+                          <select
+                            value={req.status}
+                            onChange={(e) =>
+                              handleUpdateConsultationStatus(req.id, e.target.value as ConsultationStatus)
+                            }
+                            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+                              req.status === 'pending'
+                                ? 'bg-amber-100 text-amber-900 border-amber-300'
+                                : req.status === 'contacting'
+                                ? 'bg-blue-100 text-blue-900 border-blue-300'
+                                : 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                            }`}
+                          >
+                            <option value="pending">Chờ tiếp nhận</option>
+                            <option value="contacting">Đang liên hệ tư vấn</option>
+                            <option value="completed">Đã tư vấn xong</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5 text-xs">
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 text-blue-800 border border-blue-200 font-semibold">
+                          <Tag className="w-3 h-3" />
+                          <span>Nhu cầu: {req.topic}</span>
+                        </div>
+                        <p className="text-slate-700 leading-relaxed bg-[#F8F9FA] p-3 rounded-xl border border-slate-200">
+                          {req.message}
+                        </p>
+                      </div>
+
+                      {/* Admin Note Box */}
+                      <div className="pt-2 border-t border-slate-100">
+                        {editingConsultNoteId === req.id ? (
+                          <div className="flex flex-col sm:flex-row gap-2">
+                            <input
+                              type="text"
+                              value={consultNoteDraft}
+                              onChange={(e) => setConsultNoteDraft(e.target.value)}
+                              placeholder="Nhập ghi chú xử lý, báo giá đã gửi hoặc lịch hẹn lắp đặt..."
+                              className="flex-1 px-3 py-2 bg-white border border-blue-300 rounded-xl text-xs"
+                            />
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => handleSaveConsultationNote(req.id)}
+                                className="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-xl cursor-pointer"
+                              >
+                                Lưu ghi chú
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingConsultNoteId(null)}
+                                className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl cursor-pointer"
+                              >
+                                Hủy
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div className="text-slate-600">
+                              <strong className="text-[#0F172A]">Ghi chú xử lý: </strong>
+                              <span>{req.adminNote ? req.adminNote : 'Chưa có ghi chú nội bộ.'}</span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingConsultNoteId(req.id);
+                                setConsultNoteDraft(req.adminNote || '');
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-semibold cursor-pointer"
+                            >
+                              <Pencil className="w-3 h-3" />
+                              <span>{req.adminNote ? 'Sửa ghi chú' : 'Thêm ghi chú tiếp nhận'}</span>
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -3380,20 +4124,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     required
                     value={prodName}
                     onChange={(e) => setProdName(e.target.value)}
-                    placeholder="vd: ASUS ROG Rapture GT-BE98"
+                    placeholder="vd: Router Wi-Fi 7 Archer BE800 BE19000"
                     className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
                   />
                 </div>
 
                 <div>
                   <label className="block font-semibold text-[#0B1F3A] mb-1">
-                    Tên model / Phiên bản
+                    Thông số tóm tắt dưới tên
                   </label>
                   <input
                     type="text"
                     value={prodVietName}
                     onChange={(e) => setProdVietName(e.target.value)}
-                    placeholder="vd: Router Wi-Fi 7 BE25000 Quad-Band"
+                    placeholder="vd: 3 Băng Tần 19 Gbps · Dual 10G + 4x 2.5G · Màn Hình LED"
                     className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
                   />
                 </div>
@@ -3409,12 +4153,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     onChange={(e) => setProdCategory(e.target.value as any)}
                     className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
                   >
-                    <option value="router_wifi">Router & Wi-Fi 7</option>
-                    <option value="switch_enterprise">Switch & Thiết Bị Lõi</option>
-                    <option value="telecom_voip">Tổng Đài & Hội Nghị VoIP</option>
-                    <option value="radio_5g">Truyền Thông 5G & Bộ Đàm</option>
-                    <option value="electronics_power">NAS & Điện Tử Công Nghiệp</option>
-                    <option value="camera_security">Camera An Ninh (Wi-Fi & PoE)</option>
+                    <option value="router_wifi">Router Wi-Fi</option>
+                    <option value="wifi_mesh">Wi-Fi Mesh Deco</option>
+                    <option value="router_4g">Thiết Bị Phát 4G/5G</option>
+                    <option value="range_extender">Bộ Mở Rộng Sóng</option>
+                    <option value="switch_tplink">Switch Mạng & PoE+</option>
+                    <option value="camera_tapo">Camera An Ninh Tapo</option>
+                    <option value="door_security">An Ninh & Kiểm Soát Cửa</option>
+                    <option value="smart_lighting">Đèn Thông Minh</option>
+                    <option value="smart_devices">Thiết Bị Thông Minh Khác</option>
                   </select>
                 </div>
 
@@ -3443,7 +4190,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     step="10000"
                     value={prodOriginalPrice || ''}
                     onChange={(e) => setProdOriginalPrice(e.target.value ? Number(e.target.value) : undefined)}
-                    placeholder="vd: 18990000"
+                    placeholder="vd: 11990000"
                     className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl font-mono text-slate-500"
                   />
                 </div>
@@ -3459,27 +4206,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     type="text"
                     value={prodHeight}
                     onChange={(e) => setProdHeight(e.target.value)}
-                    placeholder="vd: 1.4kg · Dual 10G + 4x 2.5G"
+                    placeholder="vd: 302 x 262.5 x 96 mm · Để bàn"
                     className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
                   />
                 </div>
 
                 <div>
                   <label className="block font-semibold text-[#0B1F3A] mb-1">
-                    Hãng sản xuất
+                    Dòng sản phẩm
                   </label>
                   <select
                     value={prodFengShui}
                     onChange={(e) => setProdFengShui(e.target.value as any)}
                     className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
                   >
-                    <option value="LIANYUE (Việt Nam)">LIANYUE (Việt Nam)</option>
-                    <option value="Cisco">Cisco</option>
-                    <option value="Ubiquiti">Ubiquiti</option>
-                    <option value="ASUS & TP-Link">ASUS & TP-Link</option>
-                    <option value="Yealink & Poly">Yealink & Poly</option>
-                    <option value="Motorola & Đa hãng">Motorola & Đa hãng</option>
-                    <option value="Synology & APC">Synology & APC</option>
+                    <option value="Dòng Archer Wi-Fi">Dòng Archer Wi-Fi</option>
+                    <option value="Dòng Deco Mesh">Dòng Deco Mesh</option>
+                    <option value="Dòng 4G / 5G LTE & MiFi">Dòng 4G / 5G LTE & MiFi</option>
+                    <option value="Dòng Mở Rộng Sóng RE">Dòng Mở Rộng Sóng RE</option>
+                    <option value="Dòng Switch & Omada">Dòng Switch & Omada</option>
+                    <option value="Dòng Camera Tapo">Dòng Camera Tapo</option>
+                    <option value="Khóa Cửa, Chuông & Cảm Biến">Khóa Cửa, Chuông & Cảm Biến</option>
+                    <option value="Chiếu Sáng Thông Minh">Chiếu Sáng Thông Minh</option>
+                    <option value="Ổ Cắm, Công Tắc & Robot">Ổ Cắm, Công Tắc & Robot</option>
                   </select>
                 </div>
 
@@ -3492,9 +4241,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     onChange={(e) => setProdCareLevel(e.target.value as any)}
                     className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
                   >
-                    <option value="Văn Phòng & Gia Đình">Văn Phòng & Gia Đình</option>
-                    <option value="Doanh Nghiệp (SMB)">Doanh Nghiệp (SMB)</option>
-                    <option value="Data Center / Công Nghiệp">Data Center / Công Nghiệp</option>
+                    <option value="Gia Đình & Căn Hộ">Gia Đình & Căn Hộ</option>
+                    <option value="Văn Phòng & Cửa Hàng">Văn Phòng & Cửa Hàng</option>
+                    <option value="Doanh Nghiệp & KCN">Doanh Nghiệp & KCN</option>
                   </select>
                 </div>
               </div>
@@ -3510,10 +4259,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     onChange={(e) => setProdLight(e.target.value as any)}
                     className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
                   >
-                    <option value="Wi-Fi 7 / 10GbE">Wi-Fi 7 / 10GbE</option>
-                    <option value="Quang SFP+ / PoE+">Quang SFP+ / PoE+</option>
-                    <option value="5G / VoIP / Nguồn Điện">5G / VoIP / Nguồn Điện</option>
-                    <option value="Camera Wi-Fi / PoE">Camera Wi-Fi / PoE</option>
+                    <option value="Wi-Fi 7 / Wi-Fi 6">Wi-Fi 7 / Wi-Fi 6</option>
+                    <option value="Wi-Fi Mesh / EasyMesh">Wi-Fi Mesh / EasyMesh</option>
+                    <option value="4G+ LTE / 5G Di Động">4G+ LTE / 5G Di Động</option>
+                    <option value="Gigabit PoE+ / Omada">Gigabit PoE+ / Omada</option>
+                    <option value="Camera AI / Starlight">Camera AI / Starlight</option>
+                    <option value="An Ninh & Smart Home">An Ninh & Smart Home</option>
                   </select>
                 </div>
 
@@ -3525,7 +4276,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     type="text"
                     value={prodWatering}
                     onChange={(e) => setProdWatering(e.target.value)}
-                    placeholder="vd: 24 cổng PoE+ 370W · 4x SFP+ 10G"
+                    placeholder="vd: Wi-Fi 7 BE19000 · Dual 10G + 4x 2.5G"
                     className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
                   />
                 </div>
@@ -3678,14 +4429,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {/* =========================================================
-          MODAL: THÊM / SỬA TÀI KHOẢN NGƯỜI DÙNG
+          MODAL: THÊM TÀI KHOẢN NGƯỜI DÙNG MỚI (GIỮ NGUYÊN)
           ========================================================= */}
       {isAccountModalOpen && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in">
           <div className="relative bg-white rounded-2xl max-w-md w-full shadow-2xl border border-[#1E3A8A]/15 overflow-hidden my-auto">
             <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#1E3A8A]/10 bg-[#F4F7FB] flex items-center justify-between">
               <h3 className="text-sm sm:text-base font-serif font-bold text-[#0F172A] truncate pr-2">
-                {editingUser ? `Chỉnh Sửa Tài Khoản: ${editingUser.fullName}` : 'Thêm Tài Khoản Mới'}
+                Thêm Tài Khoản Mới
               </h3>
               <button
                 onClick={() => setIsAccountModalOpen(false)}
@@ -3740,13 +4491,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               <div>
                 <label className="block font-semibold text-[#0F172A] mb-1">
-                  {editingUser ? 'Mật khẩu mới (Để trống nếu không đổi)' : 'Mật khẩu đăng nhập'}
+                  Mật khẩu đăng nhập
                 </label>
                 <input
                   type="password"
                   value={accPassword}
                   onChange={(e) => setAccPassword(e.target.value)}
-                  placeholder={editingUser ? 'Nhập mật khẩu mới...' : 'Mặc định: 123'}
+                  placeholder="Mặc định: 123"
                   className="w-full px-3 py-2 bg-white border border-[#1E3A8A]/20 rounded-xl"
                 />
               </div>
@@ -3756,21 +4507,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <label className="block font-semibold text-[#0F172A] mb-1">
                     Phân quyền (Role)
                   </label>
-                  {editingUser && (editingUser.id === 'admin-root' || editingUser.role === 'admin' || editingUser.isAdmin) ? (
-                    <div className="w-full px-3 py-2 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-900 font-semibold flex items-center gap-1.5">
-                      <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
-                      <span>Quản Trị Viên (Admin)</span>
-                    </div>
-                  ) : (
-                    <select
-                      value={accRole}
-                      onChange={(e) => setAccRole(e.target.value as 'staff' | 'customer')}
-                      className="w-full px-3 py-2 bg-white border border-[#1E3A8A]/20 rounded-xl"
-                    >
-                      <option value="customer">Khách Hàng</option>
-                      <option value="staff">Nhân Viên</option>
-                    </select>
-                  )}
+                  <select
+                    value={accRole}
+                    onChange={(e) => setAccRole(e.target.value as 'staff' | 'customer')}
+                    className="w-full px-3 py-2 bg-white border border-[#1E3A8A]/20 rounded-xl"
+                  >
+                    <option value="customer">Khách Hàng</option>
+                    <option value="staff">Nhân Viên</option>
+                  </select>
                 </div>
 
                 <div>
@@ -3800,45 +4544,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="submit"
                   className="px-5 py-2 bg-[#1B3620] hover:bg-[#284E2F] text-white text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
                 >
-                  {editingUser ? 'Lưu Thông Tin' : 'Tạo Tài Khoản'}
+                  Tạo Tài Khoản
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
-
-      {/* =========================================================
-          MODAL: XÁC NHẬN XÓA TÀI KHOẢN
-          ========================================================= */}
-      {userToDelete && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-in fade-in">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-4 sm:p-6 shadow-2xl border border-red-200 text-center space-y-4">
-            <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
-              <Trash2 className="w-6 h-6" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-[#0F172A]">Xác Nhận Xóa Tài Khoản?</h3>
-              <p className="text-xs text-[#526856] mt-1.5 leading-relaxed">
-                Bạn có chắc chắn muốn xóa tài khoản <strong>"{userToDelete.fullName}"</strong> ({userToDelete.email})? Thao tác này không thể hoàn tác.
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setUserToDelete(null)}
-                className="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl transition-colors cursor-pointer"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmDeleteUser}
-                className="py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
-              >
-                Xác Nhận Xóa
-              </button>
-            </div>
           </div>
         </div>
       )}
@@ -4215,186 +4924,226 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {/* =========================================================
-          MODAL: THÊM / SỬA ĐÁNH GIÁ & PHẢN HỒI ADMIN
+          MODAL: PHẢN HỒI / CHỈNH SỬA ĐÁNH GIÁ (CHỈ CHỦ TÀI KHOẢN ĐƯỢC SỬA NỘI DUNG)
           ========================================================= */}
-      {isReviewModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in">
-          <div className="relative bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-[#1E3A8A]/15 overflow-hidden my-auto max-h-[92vh] flex flex-col">
-            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#1E3A8A]/10 bg-[#F4F7FB] flex items-center justify-between">
-              <div className="flex items-center gap-2 min-w-0 pr-2">
-                <MessageSquareQuote className="w-4 h-4 text-emerald-700 shrink-0" />
-                <h3 className="text-sm sm:text-base font-serif font-bold text-[#0F172A] truncate">
-                  {editingReview ? 'Chỉnh Sửa & Phản Hồi Đánh Giá' : 'Thêm Đánh Giá Khách Hàng Mới'}
-                </h3>
-              </div>
-              <button
-                onClick={() => setIsReviewModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveReview} className="p-4 sm:p-6 space-y-3.5 text-xs overflow-y-auto">
-              <div>
-                <label className="block font-semibold text-[#0F172A] mb-1">
-                  Sản Phẩm Được Đánh Giá <span className="text-red-500">*</span>
-                </label>
-                <select
-                  required
-                  value={revProductId}
-                  onChange={(e) => setRevProductId(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-[#1E3A8A]/20 rounded-xl"
-                >
-                  {productList.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name} ({p.rating}★)
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-[#0F172A] mb-1">
-                    Tên Khách Hàng <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={revCustomerName}
-                    onChange={(e) => setRevCustomerName(e.target.value)}
-                    placeholder="vd: Nguyễn Hải Đăng"
-                    className="w-full px-3 py-2 bg-white border border-[#1E3A8A]/20 rounded-xl"
-                  />
+      {isReviewModalOpen && (() => {
+        const isEditingOthersReview = Boolean(editingReview && !isReviewOwner(editingReview));
+        return (
+          <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in">
+            <div className="relative bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-[#1E3A8A]/15 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+              <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#1E3A8A]/10 bg-[#F4F7FB] flex items-center justify-between">
+                <div className="flex items-center gap-2 min-w-0 pr-2">
+                  <MessageSquareQuote className="w-4 h-4 text-emerald-700 shrink-0" />
+                  <h3 className="text-sm sm:text-base font-serif font-bold text-[#0F172A] truncate">
+                    {isEditingOthersReview
+                      ? 'Phản Hồi & Kiểm Duyệt Đánh Giá Khách Hàng'
+                      : editingReview
+                      ? 'Chỉnh Sửa Đánh Giá Của Bạn'
+                      : 'Thêm Đánh Giá Mới'}
+                  </h3>
                 </div>
-                <div>
-                  <label className="block font-semibold text-[#0F172A] mb-1">
-                    Email Khách Hàng
-                  </label>
-                  <input
-                    type="email"
-                    value={revCustomerEmail}
-                    onChange={(e) => setRevCustomerEmail(e.target.value)}
-                    placeholder="khachhang@gmail.com"
-                    className="w-full px-3 py-2 bg-white border border-[#1E3A8A]/20 rounded-xl"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-                <div>
-                  <label className="block font-semibold text-[#0F172A] mb-1">
-                    Mức Sao Đánh Giá
-                  </label>
-                  <div className="flex items-center gap-1 py-1">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <button
-                        key={star}
-                        type="button"
-                        onClick={() => setRevRating(star)}
-                        className="p-1 rounded hover:bg-blue-50 cursor-pointer"
-                      >
-                        <Star
-                          className={`w-5 h-5 ${
-                            star <= revRating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'
-                          }`}
-                        />
-                      </button>
-                    ))}
-                    <span className="ml-2 font-mono font-bold text-[#0F172A]">{revRating} / 5</span>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-[#0F172A] mb-1">
-                    Trạng Thái Kiểm Duyệt
-                  </label>
-                  <select
-                    value={revStatus}
-                    onChange={(e) => setRevStatus(e.target.value as ReviewStatus)}
-                    className="w-full px-3 py-2 bg-white border border-[#1E3A8A]/20 rounded-xl"
-                  >
-                    <option value="approved">Duyệt Hiển Thị Công Khai</option>
-                    <option value="pending">Chờ Duyệt</option>
-                    <option value="hidden">Ẩn Khỏi Cửa Hàng</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-semibold text-[#0B1F3A] mb-1">
-                  Tiêu Đề Ngắn
-                </label>
-                <input
-                  type="text"
-                  value={revTitle}
-                  onChange={(e) => setRevTitle(e.target.value)}
-                  placeholder="vd: Thiết bị nguyên seal CO/CQ, đóng gói ESD cẩn thận"
-                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold text-[#0B1F3A] mb-1">
-                  Nội Dung Đánh Giá <span className="text-red-500">*</span>
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  value={revComment}
-                  onChange={(e) => setRevComment(e.target.value)}
-                  placeholder="Cảm nhận thực tế của khách hàng về tốc độ mạng, độ ổn định và giao hàng..."
-                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
-                />
-              </div>
-
-              <div>
-                <label className="flex items-center gap-1.5 font-semibold text-[#0B1F3A] mb-1">
-                  <Reply className="w-3.5 h-3.5 text-blue-600" />
-                  <span>Phản Hồi Của Admin / Kỹ Thuật Viên 3L Tech</span>
-                </label>
-                <textarea
-                  rows={2}
-                  value={revAdminReply}
-                  onChange={(e) => setRevAdminReply(e.target.value)}
-                  placeholder="Nhập lời cảm ơn hoặc hướng dẫn cài đặt VLAN, Mesh, bảo hành gửi tới khách hàng..."
-                  className="w-full px-3 py-2 bg-[#F8F9FA] border border-slate-200 rounded-xl"
-                />
-              </div>
-
-              <label className="flex items-center gap-2 cursor-pointer pt-1">
-                <input
-                  type="checkbox"
-                  checked={revVerified}
-                  onChange={(e) => setRevVerified(e.target.checked)}
-                  className="w-4 h-4 rounded text-blue-600"
-                />
-                <span className="font-semibold text-[#0B1F3A]">
-                  Gắn nhãn "Đã mua hàng tại 3L Tech"
-                </span>
-              </label>
-
-              <div className="pt-3 border-t border-[#1E3A8A]/10 flex items-center justify-end gap-2">
                 <button
-                  type="button"
                   onClick={() => setIsReviewModalOpen(false)}
-                  className="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl border border-slate-300 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
                 >
-                  Hủy Bỏ
-                </button>
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#1B3620] hover:bg-[#284E2F] text-white text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  <span>{editingReview ? 'Lưu Đánh Giá & Phản Hồi' : 'Thêm Đánh Giá'}</span>
+                  <X className="w-5 h-5" />
                 </button>
               </div>
-            </form>
+
+              <form onSubmit={handleSaveReview} className="p-4 sm:p-6 space-y-3.5 text-xs overflow-y-auto">
+                {isEditingOthersReview && (
+                  <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 flex items-start gap-2">
+                    <Lock className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
+                    <span>
+                      Admin không có quyền chỉnh sửa nội dung hoặc số sao đánh giá của khách hàng. Chỉ tài khoản tạo đánh giá mới được sửa/xóa; bạn chỉ có thể duyệt hiển thị và gửi phản hồi của 3L Tech.
+                    </span>
+                  </div>
+                )}
+
+                {isEditingOthersReview && editingReview ? (
+                  <div className="p-3.5 rounded-xl bg-[#F8F9FA] border border-slate-200 space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <strong className="text-[#0F172A]">{editingReview.customerName}</strong>
+                      <span className="font-mono font-bold text-amber-600">{editingReview.rating} ★</span>
+                    </div>
+                    {editingReview.title && <div className="font-semibold text-[#0F172A]">{editingReview.title}</div>}
+                    <p className="text-slate-700 leading-relaxed">{editingReview.comment}</p>
+                  </div>
+                ) : (
+                  <>
+                    <div>
+                      <label className="block font-semibold text-[#0F172A] mb-1">
+                        Sản Phẩm Được Đánh Giá <span className="text-red-500">*</span>
+                      </label>
+                      <select
+                        required
+                        value={revProductId}
+                        onChange={(e) => setRevProductId(e.target.value)}
+                        className="w-full px-3 py-2 bg-white border border-[#1E3A8A]/20 rounded-xl"
+                      >
+                        {productList.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} ({p.rating}★)
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block font-semibold text-[#0F172A] mb-1">
+                          Tài Khoản Tác Giả <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={revCustomerName}
+                          onChange={(e) => setRevCustomerName(e.target.value)}
+                          placeholder="Tên tài khoản"
+                          className="w-full px-3 py-2 bg-white border border-[#1E3A8A]/20 rounded-xl"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-semibold text-[#0F172A] mb-1">
+                          Email
+                        </label>
+                        <input
+                          type="email"
+                          value={revCustomerEmail}
+                          onChange={(e) => setRevCustomerEmail(e.target.value)}
+                          placeholder="admin@3ltech.vn"
+                          className="w-full px-3 py-2 bg-white border border-[#1E3A8A]/20 rounded-xl"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                      <div>
+                        <label className="block font-semibold text-[#0F172A] mb-1">
+                          Mức Sao Đánh Giá
+                        </label>
+                        <div className="flex items-center gap-1 py-1">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              type="button"
+                              onClick={() => setRevRating(star)}
+                              className="p-1 rounded hover:bg-blue-50 cursor-pointer"
+                            >
+                              <Star
+                                className={`w-5 h-5 ${
+                                  star <= revRating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'
+                                }`}
+                              />
+                            </button>
+                          ))}
+                          <span className="ml-2 font-mono font-bold text-[#0F172A]">{revRating} / 5</span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block font-semibold text-[#0F172A] mb-1">
+                          Trạng Thái Kiểm Duyệt
+                        </label>
+                        <select
+                          value={revStatus}
+                          onChange={(e) => setRevStatus(e.target.value as ReviewStatus)}
+                          className="w-full px-3 py-2 bg-white border border-[#1E3A8A]/20 rounded-xl"
+                        >
+                          <option value="approved">Duyệt Hiển Thị Công Khai</option>
+                          <option value="pending">Chờ Duyệt</option>
+                          <option value="hidden">Ẩn Khỏi Cửa Hàng</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold text-[#0B1F3A] mb-1">
+                        Tiêu Đề Ngắn
+                      </label>
+                      <input
+                        type="text"
+                        value={revTitle}
+                        onChange={(e) => setRevTitle(e.target.value)}
+                        placeholder="vd: Thiết bị nguyên seal CO/CQ, đóng gói ESD cẩn thận"
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold text-[#0B1F3A] mb-1">
+                        Nội Dung Đánh Giá <span className="text-red-500">*</span>
+                      </label>
+                      <textarea
+                        rows={3}
+                        required
+                        value={revComment}
+                        onChange={(e) => setRevComment(e.target.value)}
+                        placeholder="Cảm nhận thực tế về tốc độ mạng, độ ổn định và giao hàng..."
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
+                      />
+                    </div>
+                  </>
+                )}
+
+                {isEditingOthersReview && (
+                  <div>
+                    <label className="block font-semibold text-[#0F172A] mb-1">
+                      Trạng Thái Kiểm Duyệt
+                    </label>
+                    <select
+                      value={revStatus}
+                      onChange={(e) => setRevStatus(e.target.value as ReviewStatus)}
+                      className="w-full px-3 py-2 bg-white border border-[#1E3A8A]/20 rounded-xl"
+                    >
+                      <option value="approved">Duyệt Hiển Thị Công Khai</option>
+                      <option value="pending">Chờ Duyệt</option>
+                      <option value="hidden">Ẩn Khỏi Cửa Hàng</option>
+                    </select>
+                  </div>
+                )}
+
+                <div>
+                  <label className="flex items-center gap-1.5 font-semibold text-[#0B1F3A] mb-1">
+                    <Reply className="w-3.5 h-3.5 text-blue-600" />
+                    <span>Phản Hồi Của Admin / Kỹ Thuật Viên 3L Tech</span>
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={revAdminReply}
+                    onChange={(e) => setRevAdminReply(e.target.value)}
+                    placeholder="Nhập lời cảm ơn hoặc hướng dẫn cài đặt VLAN, Mesh, bảo hành gửi tới khách hàng..."
+                    className="w-full px-3 py-2 bg-[#F8F9FA] border border-slate-200 rounded-xl"
+                  />
+                </div>
+
+                <div className="pt-3 border-t border-[#1E3A8A]/10 flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsReviewModalOpen(false)}
+                    className="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl border border-slate-300 transition-colors cursor-pointer"
+                  >
+                    Hủy Bỏ
+                  </button>
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#1B3620] hover:bg-[#284E2F] text-white text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span>
+                      {isEditingOthersReview
+                        ? 'Lưu Phản Hồi 3L Tech'
+                        : editingReview
+                        ? 'Lưu Đánh Giá & Phản Hồi'
+                        : 'Thêm Đánh Giá'}
+                    </span>
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* =========================================================
           MODAL: XÁC NHẬN XÓA ĐÁNH GIÁ

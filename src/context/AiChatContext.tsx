@@ -19,12 +19,12 @@ interface AiChatContextType {
   clearMessages: () => void;
 }
 
-const AI_CHAT_STORAGE_KEY = '3l_tech_ai_chat_v1';
+const AI_CHAT_STORAGE_KEY = '3l_tech_tplink_ai_chat_v3';
 
 const INITIAL_GREETING: ChatMessage = {
   id: 'greeting',
   role: 'model',
-  text: `Xin chào! Mình là **Trợ lý AI & Kỹ Sư Giải Pháp Mạng 3L Tech** tại TP Hải Phòng. 📡\n\nMình có thể hỗ trợ bạn:\n- 🌐 **Hạ tầng Mạng & Wi-Fi 7**: Tư vấn Router ASUS/TP-Link Deco Wi-Fi 7, Switch PoE+ Cisco Catalyst & UniFi chuẩn Rack 10G SFP+.\n- 📞 **Truyền thông & Bộ đàm 5G**: Tổng đài VoIP Yealink, Hội nghị truyền hình Poly 4K, Gateway 5G Peplink & Bộ đàm Motorola IP68.\n- 🔋 **Lưu trữ & Điện tử công nghiệp**: Máy chủ NAS Synology DS923+ & Bộ lưu điện sóng sin thuần APC Smart-UPS.\n- 🎁 **Khuyến mãi hôm nay**: Mã giảm giá **3LTECH10** (-10%), **SWITCHVIP10** (-10%) & **FREESHIP**.\n\nBạn đang tìm thiết bị mạng, truyền thông hay giải pháp lưu trữ cho gia đình, văn phòng hay nhà xưởng ạ?`,
+  text: `Xin chào! Mình là **Trợ lý AI & Kỹ Sư Giải Pháp Mạng & Smart Home tại 3L Tech** (Showroom KCN An Dương, TP Hải Phòng). 📡\n\nMình có thể tư vấn theo thông số chuẩn từ **tp-link.com/vn**:\n- 🌐 **Router Wi-Fi 7 / 6 & Wi-Fi Mesh Deco**: Archer BE900, BE550, AX73, Deco BE65, Deco X50...\n- 📶 **Phát Wi-Fi 4G/5G & Mở Rộng Sóng**: Archer NX200 5G, MR600, MiFi M8550, kích sóng RE655BE, RE705X...\n- 🔌 **Switch PoE+ & Camera An Ninh**: Switch Omada SG3428MP, TL-SG1008P, Camera C560WS 4K, C425 Solar, C225...\n- 🔐 **Khóa Cửa, Đèn & Smart Home**: Khóa Tapo DL130, Chuông cửa D235, Đèn Matter L535E/L930-5, Ổ cắm P110M & Robot hút bụi RV70 Pro Ultra...\n- 🎁 **Khuyến mãi hôm nay**: Mã giảm giá **3LTECH10** (-10%), **TPLINKVIP10** (-10%), **TAPOMESH15** (-15%) & **FREESHIP**.\n\nBạn đang tìm dòng thiết bị nào cho gia đình, văn phòng hay nhà xưởng ạ?`,
   timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
   source: 'gemini',
 };

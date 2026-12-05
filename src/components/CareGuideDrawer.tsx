@@ -15,7 +15,7 @@ export const CareGuideDrawer: React.FC = () => {
           <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-[#F4F7FB]">
             <div>
               <h2 className="text-base sm:text-lg font-serif font-bold text-[#0F172A]">
-                Cẩm Nang Hạ Tầng Mạng & Điện Tử
+                Cẩm Nang Thiết Bị TP-Link & Camera Tapo
               </h2>
               <p className="text-xs text-slate-500">Kinh nghiệm triển khai thực tế từ kỹ sư 3L Tech</p>
             </div>
@@ -34,60 +34,60 @@ export const CareGuideDrawer: React.FC = () => {
             <div className="p-4 bg-[#F4F7FB] rounded-xl border border-slate-200 space-y-2">
               <div className="flex items-center gap-2 font-semibold text-sm text-[#0F172A]">
                 <Wifi className="w-4 h-4 text-blue-600" />
-                <span>1. Tối Ưu Sóng Wi-Fi 7 & Hệ Thống Mesh</span>
+                <span>1. Tối Ưu Router Archer & Hệ Thống Wi-Fi Mesh Deco</span>
               </div>
               <p>
-                Nối dây LAN Cat6A (Ethernet Backhaul) giữa Router chính và các node vệ tinh giúp tận dụng trọn vẹn băng thông <strong>320MHz trên băng tần 6GHz</strong>, giảm thiểu rớt gói khi di chuyển giữa các tầng.
+                Nối dây LAN Cat6A (Ethernet Backhaul) giữa các node Deco giúp tận dụng trọn vẹn băng thông <strong>320MHz trên băng tần 6GHz</strong>, giữ kết nối liền mạch khi di chuyển giữa các tầng.
               </p>
               <div className="bg-white p-2.5 rounded-lg border border-slate-200 text-[11px] text-[#0F172A]">
-                <strong>Mẹo đặt thiết bị:</strong> Đặt Router cách mặt sàn 1.2–1.8m ở khu vực thông thoáng, tránh giấu trong tủ sắt hoặc sát nguồn nhiễu điện từ.
+                <strong>Mẹo đặt thiết bị:</strong> Đặt Router Archer hoặc Deco cách mặt sàn 1.2–1.6m ở vị trí thoáng, tránh đặt trong tủ sắt hoặc sát tường dày.
               </div>
             </div>
 
-            {/* Rule 2: Switch PoE+ & VLAN */}
+            {/* Rule 2: 4G LTE & Range Extender */}
             <div className="p-4 bg-[#F4F7FB] rounded-xl border border-slate-200 space-y-2">
               <div className="flex items-center gap-2 font-semibold text-sm text-[#0F172A]">
                 <Network className="w-4 h-4 text-blue-600" />
-                <span>2. Phân Bổ Switch PoE+ & Cô Lập VLAN</span>
+                <span>2. Thiết Bị Phát 4G LTE & Bộ Mở Rộng Sóng RE</span>
               </div>
               <p>
-                Luôn giữ mức tiêu thụ PoE dưới <strong>80% công suất nguồn Switch</strong> và tách riêng VLAN cho hệ thống tổng đài VoIP, mạng nội bộ doanh nghiệp và Wi-Fi khách nhằm đảm bảo băng thông và bảo mật.
+                Đặt bộ kích sóng TP-Link RE ở điểm giữa còn <strong>2–3 vạch tín hiệu Wi-Fi</strong> từ Router chính và kích hoạt EasyMesh để dùng chung 1 tên Wi-Fi duy nhất. Với Router 4G (TL-MR100, Archer MR600), đặt gần cửa sổ để sóng di động mạnh nhất.
               </p>
               <p className="text-[11px] text-slate-500">
-                <strong>Lưu ý QoS:</strong> Bật ưu tiên gói thoại SIP/RTP (DSCP EF) để cuộc gọi hội nghị luôn rõ nét ngay cả khi mạng đang tải dữ liệu lớn.
+                <strong>Mẹo di động:</strong> Luôn sạc pin chuẩn 5V/2A cho dòng MiFi M7000/M7350 và bật chế độ tiết kiệm pin khi mang đi công tác dài ngày.
               </p>
             </div>
 
-            {/* Rule 3: Surge & ESD Protection */}
+            {/* Rule 3: Switch TP-Link & Surge Protection */}
             <div className="p-4 bg-rose-50/60 rounded-xl border border-rose-200 space-y-2">
               <div className="flex items-center gap-2 font-semibold text-sm text-rose-700">
                 <AlertTriangle className="w-4 h-4" />
-                <span>3. Chống Sét Đường Truyền & Bảo Vệ Tĩnh Điện</span>
+                <span>3. Switch TP-Link PoE+ & Chống Sét Đường Truyền</span>
               </div>
               <ul className="space-y-1.5 list-disc pl-4 text-[11px] text-slate-700">
                 <li>
-                  <strong>Tiếp địa tủ Rack đúng chuẩn:</strong> Tránh hiện tượng rò điện vỏ Switch và hỏng cổng RJ45/SFP+ khi thời tiết ẩm hoặc giông sét.
+                  <strong>Dự phòng 20% công suất PoE:</strong> Giúp Switch PoE+ cấp nguồn ổn định cho Camera hoặc Access Point, không bị sụt áp vào ban đêm.
                 </li>
                 <li>
-                  <strong>Dùng mô-đun quang khi kéo xa:</strong> Kết nối liên tòa nhà hoặc nhà xưởng dài trên 90m bằng cáp quang thay cho cáp đồng.
+                  <strong>Dùng cổng quang SFP/SFP+ khi kéo xa:</strong> Kết nối liên tầng hoặc nhà xưởng trên 90m bằng cáp quang thay cho cáp đồng.
                 </li>
                 <li>
-                  <strong>Cập nhật Firmware định kỳ:</strong> Vá lỗi bảo mật và cải thiện độ ổn định định tuyến trên Router & NAS.
+                  <strong>Cập nhật Firmware định kỳ:</strong> Vá lỗi bảo mật và cải thiện hiệu năng trên ứng dụng TP-Link Tether, Deco & Omada.
                 </li>
               </ul>
             </div>
 
-            {/* Rule 4: NAS & UPS */}
+            {/* Rule 4: Camera Tapo */}
             <div className="p-4 bg-[#F4F7FB] rounded-xl border border-slate-200 space-y-2">
               <div className="flex items-center gap-2 font-semibold text-sm text-[#0F172A]">
                 <Server className="w-4 h-4 text-blue-600" />
-                <span>4. Lưu Trữ RAID NAS & Bộ Lưu Điện UPS</span>
+                <span>4. Camera Tapo AI, Thẻ Nhớ & Tấm Pin Năng Lượng Mặt Trời</span>
               </div>
               <p>
-                Cắm nguồn Router, Switch lõi và NAS Synology qua <strong>UPS Sóng Sine Chuẩn</strong> kèm cáp USB điều khiển để tự động đóng mảng đĩa RAID an toàn trước khi hết ắc-quy.
+                Sử dụng <strong>thẻ nhớ microSD chuẩn High-Endurance</strong> (tới 512GB) hoặc gói Tapo Care Cloud để ghi hình AI 2K/4K liên tục không mất khung hình quan trọng.
               </p>
               <p className="text-[11px]">
-                Duy trì thay ắc-quy UPS định kỳ 24–36 tháng và kiểm tra tình trạng S.M.A.R.T của ổ cứng mỗi tháng một lần.
+                Với dòng camera dùng pin ngoài trời (Tapo C420S2, C425), lắp tấm pin mặt trời hướng nắng tối thiểu 3–4 giờ mỗi ngày để duy trì hoạt động quanh năm.
               </p>
             </div>
 
@@ -97,7 +97,7 @@ export const CareGuideDrawer: React.FC = () => {
               <div>
                 <strong className="block font-semibold">Hỗ trợ cấu hình & bảo trì miễn phí</strong>
                 <span>
-                  Liên hệ Showroom 3L Tech tại Lô CN7, KCN An Dương, P. An Phong, TP Hải Phòng hoặc Hotline 1900 8829 để được kỹ sư hỗ trợ VLAN, Mesh, VoIP & cập nhật Firmware miễn phí.
+                  Liên hệ Showroom 3L Tech tại Lô CN7, KCN An Dương, P. An Phong, TP Hải Phòng hoặc Hotline 1900 8829 để được kỹ sư hỗ trợ cài Router, Deco Mesh, Switch & Camera Tapo miễn phí.
                 </span>
               </div>
             </div>

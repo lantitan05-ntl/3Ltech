@@ -18,7 +18,10 @@ import {
   CheckCircle2,
   Truck,
   MapPin,
-  Clock
+  Clock,
+  Pencil,
+  Trash2,
+  LogIn
 } from 'lucide-react';
 import { PlantProduct, ProductReview } from '../types';
 import { useCart } from '../context/CartContext';
@@ -36,7 +39,7 @@ interface ProductModalProps {
 
 export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) => {
   const { addToCart, openCheckout, deliveryPreviewAddress, setDeliveryPreviewAddress } = useCart();
-  const { currentUser } = useAuth();
+  const { currentUser, openAuth } = useAuth();
   const { isFavorite, toggleFavorite } = useFavorites();
   const [quantity, setQuantity] = useState(1);
   const [selectedVariant, setSelectedVariant] = useState<{ id: string; name: string; extraPrice: number } | undefined>(
@@ -52,11 +55,18 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
   const [reviewComment, setReviewComment] = useState('');
   const [reviewSubmittedNotice, setReviewSubmittedNotice] = useState(false);
 
+  // Own-review inline edit states
+  const [editingOwnReviewId, setEditingOwnReviewId] = useState<string | null>(null);
+  const [editOwnRating, setEditOwnRating] = useState(5);
+  const [editOwnTitle, setEditOwnTitle] = useState('');
+  const [editOwnComment, setEditOwnComment] = useState('');
+
   useEffect(() => {
     setSelectedVariant(product?.potVariants?.[0]);
     setQuantity(1);
     setActiveTab('info');
     setReviewSubmittedNotice(false);
+    setEditingOwnReviewId(null);
   }, [product?.id]);
 
   useEffect(() => {
@@ -71,27 +81,47 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
     return () => window.removeEventListener('3l-tech-reviews-updated', onReviewsUpdated);
   }, []);
 
+  const isOwnReview = (rev: ProductReview) => {
+    if (!currentUser) return false;
+    if (rev.userId && rev.userId === currentUser.id) return true;
+    if (
+      rev.customerEmail &&
+      currentUser.email &&
+      rev.customerEmail.trim().toLowerCase() === currentUser.email.trim().toLowerCase()
+    ) {
+      return true;
+    }
+    return false;
+  };
+
   const productReviews = useMemo(() => {
     if (!product) return [];
-    return allReviews.filter((r) => r.productId === product.id && r.status === 'approved');
-  }, [allReviews, product]);
+    return allReviews.filter(
+      (r) => r.productId === product.id && (r.status === 'approved' || isOwnReview(r))
+    );
+  }, [allReviews, product, currentUser?.id, currentUser?.email]);
 
   if (!product) return null;
 
   const handleSubmitCustomerReview = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!currentUser) {
+      openAuth('login', 'Vui lòng đăng nhập tài khoản để gửi và quản lý đánh giá của bạn.');
+      return;
+    }
     if (!customerName.trim() || !reviewComment.trim()) return;
     const newRev: ProductReview = {
       id: `rev-${Date.now().toString().slice(-6)}`,
       productId: product.id,
+      userId: currentUser.id,
       customerName: customerName.trim(),
-      customerEmail: currentUser?.email,
+      customerEmail: currentUser.email,
       rating: reviewRating,
       title: reviewTitle.trim() || undefined,
       comment: reviewComment.trim(),
       createdAt: new Date().toISOString(),
       status: 'pending',
-      verifiedPurchase: Boolean(currentUser)
+      verifiedPurchase: true
     };
     const updated = [newRev, ...allReviews];
     setAllReviews(updated);
@@ -100,6 +130,45 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
     setReviewComment('');
     setReviewRating(5);
     setReviewSubmittedNotice(true);
+  };
+
+  const handleStartEditOwnReview = (rev: ProductReview) => {
+    if (!isOwnReview(rev)) return;
+    setEditingOwnReviewId(rev.id);
+    setEditOwnRating(rev.rating);
+    setEditOwnTitle(rev.title || '');
+    setEditOwnComment(rev.comment);
+  };
+
+  const handleSaveEditOwnReview = (e: React.FormEvent, revId: string) => {
+    e.preventDefault();
+    if (!editOwnComment.trim()) return;
+    const target = allReviews.find((r) => r.id === revId);
+    if (!target || !isOwnReview(target)) return;
+
+    const updated = allReviews.map((r) =>
+      r.id === revId
+        ? {
+            ...r,
+            rating: editOwnRating,
+            title: editOwnTitle.trim() || undefined,
+            comment: editOwnComment.trim()
+          }
+        : r
+    );
+    setAllReviews(updated);
+    saveStoredReviews(updated);
+    setEditingOwnReviewId(null);
+  };
+
+  const handleDeleteOwnReview = (rev: ProductReview) => {
+    if (!isOwnReview(rev)) return;
+    const updated = allReviews.filter((r) => r.id !== rev.id);
+    setAllReviews(updated);
+    saveStoredReviews(updated);
+    if (editingOwnReviewId === rev.id) {
+      setEditingOwnReviewId(null);
+    }
   };
 
   const currentExtra = selectedVariant?.extraPrice || 0;
@@ -176,11 +245,11 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8">
             {/* Left: Product Visual */}
             <div className="md:col-span-6 flex flex-col">
-              <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-[#EFF4FB] border border-slate-200">
+              <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-white border border-slate-200 p-4">
                 <img
                   src={getSafeImageUrl(product.image)}
                   alt={product.name}
-                  className="w-full h-full object-cover object-center"
+                  className="w-full h-full object-contain object-center"
                   referrerPolicy="no-referrer"
                   onError={handleImageError}
                 />
@@ -218,12 +287,17 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
                   {product.name}
                 </h2>
 
-                <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs sm:text-sm text-slate-600">
-                  <span>{product.vietnameseName}</span>
-                  <span aria-hidden="true">·</span>
+                <div className="mt-1.5 px-3 py-2 rounded-lg bg-blue-50/75 border border-blue-100 text-xs sm:text-sm font-medium text-blue-900 leading-snug">
+                  <div>{product.vietnameseName}</div>
+                  {product.scientificName && product.scientificName !== product.vietnameseName && (
+                    <div className="text-[11px] font-mono text-slate-600 mt-0.5">{product.scientificName}</div>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 mt-2 text-xs sm:text-sm text-slate-600">
                   <span>Phân khúc: <strong className="text-[#0F172A]">{product.careLevel}</strong></span>
                   <span aria-hidden="true">·</span>
-                  <span>Hãng <strong className="text-blue-700">{product.fengShuiElement}</strong></span>
+                  <span>Dòng thiết bị: <strong className="text-blue-700">{product.fengShuiElement}</strong></span>
                   <span aria-hidden="true">·</span>
                   <button
                     type="button"
@@ -248,8 +322,8 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
                       </span>
                     )}
                   </div>
-                  <span className="text-xs sm:text-sm text-emerald-700 font-semibold flex items-center gap-1 shrink-0">
-                    <Check className="w-4 h-4" /> Sẵn hàng tại Showroom
+                  <span className="text-xs text-slate-500 font-medium shrink-0">
+                    Chính hãng · Bảo hành 24–36T
                   </span>
                 </div>
 
@@ -386,123 +460,229 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
                         </span>
                       </div>
 
-                      {/* Approved Reviews List */}
+                      {/* Approved & Own Reviews List */}
                       {productReviews.length === 0 ? (
                         <div className="p-4 text-center rounded-xl bg-[#F4F7FB] border border-slate-200 text-xs text-slate-500">
                           <MessageSquareQuote className="w-6 h-6 mx-auto mb-1 opacity-50" />
                           <p>Chưa có bình luận chi tiết nào cho thiết bị này. Hãy là người đầu tiên chia sẻ trải nghiệm!</p>
                         </div>
                       ) : (
-                        <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
-                          {productReviews.map((rev) => (
-                            <div
-                              key={rev.id}
-                              className="p-3 rounded-xl bg-[#F4F7FB] border border-slate-200 space-y-1.5"
-                            >
-                              <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className="font-bold text-xs text-[#0F172A]">{rev.customerName}</span>
-                                  {rev.verifiedPurchase && (
-                                    <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-emerald-800 bg-emerald-100/80 px-1.5 py-0.5 rounded">
-                                      <CheckCircle2 className="w-3 h-3" /> Đã mua hàng
+                        <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                          {productReviews.map((rev) => {
+                            const owned = isOwnReview(rev);
+                            const isEditingThis = editingOwnReviewId === rev.id;
+                            return (
+                              <div
+                                key={rev.id}
+                                className="p-3 rounded-xl bg-[#F4F7FB] border border-slate-200 space-y-1.5"
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    <span className="font-bold text-xs text-[#0F172A]">{rev.customerName}</span>
+                                    {rev.verifiedPurchase && (
+                                      <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-emerald-800 bg-emerald-100/80 px-1.5 py-0.5 rounded">
+                                        <CheckCircle2 className="w-3 h-3" /> Đã mua hàng
+                                      </span>
+                                    )}
+                                    {owned && rev.status === 'pending' && (
+                                      <span className="text-[10px] font-semibold text-blue-800 bg-blue-100 px-1.5 py-0.5 rounded">
+                                        Chờ duyệt
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="flex items-center gap-1.5 shrink-0">
+                                    <span className="text-[10px] text-slate-500">
+                                      {new Date(rev.createdAt).toLocaleDateString('vi-VN')}
                                     </span>
-                                  )}
+                                    {owned && !isEditingThis && (
+                                      <>
+                                        <button
+                                          type="button"
+                                          onClick={() => handleStartEditOwnReview(rev)}
+                                          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-white hover:bg-blue-50 text-blue-700 border border-slate-200 text-[10px] font-semibold cursor-pointer"
+                                          title="Sửa đánh giá của bạn"
+                                        >
+                                          <Pencil className="w-2.5 h-2.5" />
+                                          <span>Sửa</span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => handleDeleteOwnReview(rev)}
+                                          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-white hover:bg-red-50 text-red-600 border border-slate-200 text-[10px] font-semibold cursor-pointer"
+                                          title="Xóa đánh giá của bạn"
+                                        >
+                                          <Trash2 className="w-2.5 h-2.5" />
+                                          <span>Xóa</span>
+                                        </button>
+                                      </>
+                                    )}
+                                  </div>
                                 </div>
-                                <span className="text-[10px] text-slate-500">
-                                  {new Date(rev.createdAt).toLocaleDateString('vi-VN')}
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-0.5">
-                                {[1, 2, 3, 4, 5].map((s) => (
-                                  <Star
-                                    key={s}
-                                    className={`w-3 h-3 ${
-                                      s <= rev.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'
-                                    }`}
-                                  />
-                                ))}
-                                {rev.title && (
-                                  <span className="ml-1.5 font-semibold text-xs text-[#0F172A]">{rev.title}</span>
+
+                                {isEditingThis ? (
+                                  <form
+                                    onSubmit={(e) => handleSaveEditOwnReview(e, rev.id)}
+                                    className="space-y-2 pt-1"
+                                  >
+                                    <div className="flex items-center gap-1">
+                                      {[1, 2, 3, 4, 5].map((s) => (
+                                        <button
+                                          key={s}
+                                          type="button"
+                                          onClick={() => setEditOwnRating(s)}
+                                          className="p-0.5 cursor-pointer"
+                                        >
+                                          <Star
+                                            className={`w-4 h-4 ${
+                                              s <= editOwnRating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'
+                                            }`}
+                                          />
+                                        </button>
+                                      ))}
+                                    </div>
+                                    <input
+                                      type="text"
+                                      value={editOwnTitle}
+                                      onChange={(e) => setEditOwnTitle(e.target.value)}
+                                      placeholder="Tiêu đề ngắn (tùy chọn)"
+                                      className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs"
+                                    />
+                                    <textarea
+                                      rows={2}
+                                      required
+                                      value={editOwnComment}
+                                      onChange={(e) => setEditOwnComment(e.target.value)}
+                                      className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs"
+                                    />
+                                    <div className="flex items-center justify-end gap-1.5">
+                                      <button
+                                        type="button"
+                                        onClick={() => setEditingOwnReviewId(null)}
+                                        className="px-2.5 py-1 bg-white border border-slate-200 text-slate-600 rounded-lg text-[11px] font-semibold cursor-pointer"
+                                      >
+                                        Hủy
+                                      </button>
+                                      <button
+                                        type="submit"
+                                        className="px-3 py-1 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-[11px] font-semibold cursor-pointer"
+                                      >
+                                        Lưu thay đổi
+                                      </button>
+                                    </div>
+                                  </form>
+                                ) : (
+                                  <>
+                                    <div className="flex items-center gap-0.5">
+                                      {[1, 2, 3, 4, 5].map((s) => (
+                                        <Star
+                                          key={s}
+                                          className={`w-3 h-3 ${
+                                            s <= rev.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'
+                                          }`}
+                                        />
+                                      ))}
+                                      {rev.title && (
+                                        <span className="ml-1.5 font-semibold text-xs text-[#0F172A]">{rev.title}</span>
+                                      )}
+                                    </div>
+                                    <p className="text-xs text-slate-700">{rev.comment}</p>
+                                  </>
                                 )}
-                              </div>
-                              <p className="text-xs text-slate-700">{rev.comment}</p>
-                              {rev.adminReply && (
-                                <div className="mt-1.5 p-2.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px]">
+
+                                {rev.adminReply && (
+                                  <div className="mt-1.5 p-2.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px]">
                                     <div className="font-bold text-[#0F172A] flex items-center gap-1 mb-0.5">
                                       <Reply className="w-3 h-3 text-blue-600" />
                                       <span>Phản hồi từ 3L Tech:</span>
                                     </div>
-                                  <p className="text-slate-700">{rev.adminReply}</p>
-                                </div>
-                              )}
-                            </div>
-                          ))}
+                                    <p className="text-slate-700">{rev.adminReply}</p>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
                         </div>
                       )}
 
-                      {/* Customer Review Form */}
-                      <form
-                        onSubmit={handleSubmitCustomerReview}
-                        className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2.5"
-                      >
-                        <div className="text-xs font-bold text-[#0F172A]">Gửi đánh giá của bạn</div>
-                        {reviewSubmittedNotice && (
-                          <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800 flex items-center gap-1.5">
-                            <CheckCircle2 className="w-4 h-4 shrink-0" />
-                            <span>Cảm ơn bạn! Đánh giá đã được gửi và đang chờ Admin phê duyệt hiển thị.</span>
-                          </div>
-                        )}
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <input
-                            type="text"
-                            required
-                            value={customerName}
-                            onChange={(e) => setCustomerName(e.target.value)}
-                            placeholder="Tên của bạn *"
-                            className="flex-1 min-w-[140px] px-3 py-1.5 bg-[#F4F7FB] border border-slate-200 rounded-lg text-xs"
-                          />
-                          <div className="flex items-center gap-1">
-                            {[1, 2, 3, 4, 5].map((s) => (
-                              <button
-                                key={s}
-                                type="button"
-                                onClick={() => setReviewRating(s)}
-                                className="p-0.5 cursor-pointer"
-                              >
-                                <Star
-                                  className={`w-4 h-4 ${
-                                    s <= reviewRating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'
-                                  }`}
-                                />
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                        <input
-                          type="text"
-                          value={reviewTitle}
-                          onChange={(e) => setReviewTitle(e.target.value)}
-                          placeholder="Tiêu đề ngắn (tùy chọn)"
-                          className="w-full px-3 py-1.5 bg-[#F4F7FB] border border-slate-200 rounded-lg text-xs"
-                        />
-                        <div className="flex gap-2">
-                          <textarea
-                            rows={2}
-                            required
-                            value={reviewComment}
-                            onChange={(e) => setReviewComment(e.target.value)}
-                            placeholder="Chia sẻ cảm nhận về độ ổn định, tốc độ truyền tải hoặc đóng gói giao hàng..."
-                            className="flex-1 px-3 py-1.5 bg-[#F4F7FB] border border-slate-200 rounded-lg text-xs"
-                          />
+                      {/* Customer Review Form (Authenticated per account) */}
+                      {!currentUser ? (
+                        <div className="p-3.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-3">
+                          <span className="text-xs text-slate-600">
+                            Đăng nhập tài khoản để gửi đánh giá (chỉ chủ tài khoản mới được sửa hoặc xóa đánh giá của mình).
+                          </span>
                           <button
-                            type="submit"
-                            className="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1 self-end cursor-pointer shrink-0"
+                            type="button"
+                            onClick={() => openAuth('login', 'Đăng nhập tài khoản để gửi đánh giá sản phẩm.')}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-lg shrink-0 cursor-pointer"
                           >
-                            <Send className="w-3.5 h-3.5" />
-                            <span>Gửi</span>
+                            <LogIn className="w-3.5 h-3.5" />
+                            <span>Đăng nhập</span>
                           </button>
                         </div>
-                      </form>
+                      ) : (
+                        <form
+                          onSubmit={handleSubmitCustomerReview}
+                          className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2.5"
+                        >
+                          <div className="text-xs font-bold text-[#0F172A]">Gửi đánh giá của bạn</div>
+                          {reviewSubmittedNotice && (
+                            <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800 flex items-center gap-1.5">
+                              <CheckCircle2 className="w-4 h-4 shrink-0" />
+                              <span>Cảm ơn bạn! Đánh giá đã được gửi và đang chờ Admin phê duyệt hiển thị.</span>
+                            </div>
+                          )}
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <input
+                              type="text"
+                              required
+                              value={customerName}
+                              onChange={(e) => setCustomerName(e.target.value)}
+                              placeholder="Tên của bạn *"
+                              className="flex-1 min-w-[140px] px-3 py-1.5 bg-[#F4F7FB] border border-slate-200 rounded-lg text-xs"
+                            />
+                            <div className="flex items-center gap-1">
+                              {[1, 2, 3, 4, 5].map((s) => (
+                                <button
+                                  key={s}
+                                  type="button"
+                                  onClick={() => setReviewRating(s)}
+                                  className="p-0.5 cursor-pointer"
+                                >
+                                  <Star
+                                    className={`w-4 h-4 ${
+                                      s <= reviewRating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'
+                                    }`}
+                                  />
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          <input
+                            type="text"
+                            value={reviewTitle}
+                            onChange={(e) => setReviewTitle(e.target.value)}
+                            placeholder="Tiêu đề ngắn (tùy chọn)"
+                            className="w-full px-3 py-1.5 bg-[#F4F7FB] border border-slate-200 rounded-lg text-xs"
+                          />
+                          <div className="flex gap-2">
+                            <textarea
+                              rows={2}
+                              required
+                              value={reviewComment}
+                              onChange={(e) => setReviewComment(e.target.value)}
+                              placeholder="Chia sẻ cảm nhận về độ phủ sóng Wi-Fi, tốc độ hoặc hình ảnh Camera Tapo..."
+                              className="flex-1 px-3 py-1.5 bg-[#F4F7FB] border border-slate-200 rounded-lg text-xs"
+                            />
+                            <button
+                              type="submit"
+                              className="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1 self-end cursor-pointer shrink-0"
+                            >
+                              <Send className="w-3.5 h-3.5" />
+                              <span>Gửi</span>
+                            </button>
+                          </div>
+                        </form>
+                      )}
                     </div>
                   )}
                 </div>
@@ -622,7 +802,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, onClose }) 
                   </span>
                   <span aria-hidden="true" className="hidden sm:inline">·</span>
                   <span className="flex items-center gap-1">
-                    <HeartHandshake className="w-3.5 h-3.5 text-blue-600" /> Kiểm tra Serial & CO/CQ trước khi nhận
+                    <HeartHandshake className="w-3.5 h-3.5 text-blue-600" /> Chính hãng TP-Link Việt Nam (tp-link.com/vn) · Đủ CO/CQ
                   </span>
                 </div>
               </div>

@@ -10,7 +10,7 @@ interface MobileBottomNavProps {
 }
 
 export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentPage, onNavigate }) => {
-  const { totalItems, openCart, isCartShaking } = useCart();
+  const { totalItems, isCartShaking } = useCart();
   const { openChat } = useAiChat();
 
   return (
@@ -59,13 +59,19 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentPage, o
 
       {/* Cart button */}
       <button
-        onClick={openCart}
-        className="relative flex flex-col items-center justify-center text-[11px] text-[#0F172A] font-semibold py-1.5 px-2 cursor-pointer"
+        onClick={() => onNavigate('cart')}
+        className={`relative flex flex-col items-center justify-center text-[11px] font-semibold py-1.5 px-2 cursor-pointer ${
+          currentPage === 'cart' ? 'text-blue-700 font-bold' : 'text-[#0F172A]'
+        }`}
       >
         <div className="relative">
           <ShoppingBag
             className={`w-5 h-5 mb-0.5 transition-transform ${
-              isCartShaking ? 'animate-cart-shake text-blue-600' : 'text-[#0F172A]'
+              isCartShaking
+                ? 'animate-cart-shake text-blue-600'
+                : currentPage === 'cart'
+                ? 'text-blue-600'
+                : 'text-[#0F172A]'
             }`}
           />
           {totalItems > 0 && (
@@ -79,7 +85,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentPage, o
             </span>
           )}
         </div>
-        <span className={isCartShaking ? 'text-blue-700 font-bold' : ''}>Giỏ hàng</span>
+        <span className={isCartShaking || currentPage === 'cart' ? 'text-blue-700 font-bold' : ''}>Giỏ hàng</span>
       </button>
     </div>
   );

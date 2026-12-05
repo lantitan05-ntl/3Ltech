@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F4F7FB"/>
+      <stop offset="100%" stop-color="#DCE8FA"/>
+    </linearGradient>
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E2ECF9"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <ellipse cx="400" cy="485" rx="145" ry="22" fill="#0B1F3A" opacity="0.12"/>
+  <!-- Signal Rings -->
+  <circle cx="400" cy="295" r="195" fill="none" stroke="#3B82F6" stroke-width="2" stroke-dasharray="10 8" opacity="0.28"/>
+  <circle cx="400" cy="295" r="155" fill="none" stroke="#0EA5E9" stroke-width="2.5" opacity="0.32"/>
+  <!-- Compact Rounded Wall-Plug Body -->
+  <rect x="295" y="150" width="210" height="290" rx="48" fill="url(#shell)" stroke="#CBD5E1" stroke-width="3"/>
+  <rect x="315" y="170" width="170" height="250" rx="36" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <!-- Central WPS / Signal Arcs -->
+  <circle cx="400" cy="245" r="42" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="2"/>
+  <circle cx="400" cy="245" r="22" fill="#1D4ED8"/>
+  <circle cx="400" cy="245" r="10" fill="#38BDF8"/>
+  <!-- 5 Signal Bar Indicators -->
+  <rect x="336" y="316" width="128" height="28" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <circle cx="360" cy="330" r="4" fill="#22C55E"/>
+  <circle cx="380" cy="330" r="4" fill="#2563EB"/>
+  <circle cx="400" cy="330" r="4" fill="#38BDF8"/>
+  <circle cx="420" cy="330" r="4" fill="#38BDF8"/>
+  <circle cx="440" cy="330" r="4" fill="#CBD5E1"/>
+  <!-- Subtle Texture Lines -->
+  <line x1="345" y1="368" x2="455" y2="368" stroke="#E2E8F0" stroke-width="3" stroke-linecap="round"/>
+  <line x1="355" y1="382" x2="445" y2="382" stroke="#E2E8F0" stroke-width="3" stroke-linecap="round"/>
+  <rect x="315" y="510" width="170" height="32" rx="10" fill="#0B1F3A"/>
+  <text x="400" y="531" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#E0F2FE" text-anchor="middle">COMPACT REPEATER</text>
+</svg>

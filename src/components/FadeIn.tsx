@@ -17,24 +17,37 @@ export const FadeIn: React.FC<FadeInProps> = ({
   const domRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Graceful fallback for environments without IntersectionObserver
     if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
       setIsVisible(true);
       return;
     }
 
-    // Check if user prefers reduced motion
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) {
       setIsVisible(true);
       return;
     }
 
+    const currentEl = domRef.current;
+    if (currentEl) {
+      const rect = currentEl.getBoundingClientRect();
+      if (rect.top < window.innerHeight + 200 && rect.bottom > -100) {
+        setIsVisible(true);
+        return;
+      }
+    }
+
+    // Failsafe: never leave long multi-section pages invisible
+    const failsafeTimer = window.setTimeout(() => {
+      setIsVisible(true);
+    }, 300);
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             setIsVisible(true);
+            window.clearTimeout(failsafeTimer);
             if (domRef.current) {
               observer.unobserve(domRef.current);
             }
@@ -42,30 +55,33 @@ export const FadeIn: React.FC<FadeInProps> = ({
         });
       },
       {
-        threshold: 0.08,
-        rootMargin: '0px 0px -30px 0px'
+        threshold: 0,
+        rootMargin: '250px 0px'
       }
     );
 
-    const currentEl = domRef.current;
     if (currentEl) {
       observer.observe(currentEl);
     }
 
     return () => {
+      window.clearTimeout(failsafeTimer);
       if (currentEl) observer.unobserve(currentEl);
     };
   }, []);
 
-  const transformStyle = direction === 'up'
-    ? isVisible ? 'translate-y-0' : 'translate-y-5'
-    : '';
+  const transformStyle =
+    direction === 'up'
+      ? isVisible
+        ? 'translate-y-0'
+        : 'translate-y-4'
+      : '';
 
   return (
     <div
       ref={domRef}
       style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-out will-change-[opacity,transform] ${
+      className={`transition-all duration-500 ease-out will-change-[opacity,transform] ${
         isVisible ? 'opacity-100' : 'opacity-0'
       } ${transformStyle} ${className}`}
     >

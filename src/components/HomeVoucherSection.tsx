@@ -42,7 +42,7 @@ export const HomeVoucherSection: React.FC = () => {
             </h2>
           </div>
           <p className="text-sm sm:text-base text-slate-600 max-w-sm">
-            Áp dụng trực tiếp tại giỏ hàng để nhận ưu đãi cho camera LIANYUE, router Wi-Fi 7, switch PoE+, thiết bị viễn thông & điện tử chính hãng.
+            Áp dụng trực tiếp tại giỏ hàng để nhận ưu đãi cho Router Wi-Fi, Wi-Fi Mesh Deco, Thiết bị phát 4G, Bộ mở rộng sóng, Switch & Camera Tapo chính hãng TP-Link.
           </p>
         </div>
 

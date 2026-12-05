@@ -154,7 +154,7 @@ export const AiChatWidget: React.FC = () => {
               type="text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              placeholder="Hỏi về Camera LIANYUE, Router Wi-Fi 7, Switch PoE+..."
+              placeholder="Hỏi về Router TP-Link, Deco Mesh, 4G, Kích sóng, Switch, Tapo..."
               disabled={isLoading}
               className="flex-1 px-3 py-2 bg-[#F4F7FB] border border-slate-200 rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:border-blue-600"
             />

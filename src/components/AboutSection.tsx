@@ -11,10 +11,10 @@ export const AboutSection: React.FC = () => {
             Về Chúng Tôi · 3L Tech
           </span>
           <h2 className="text-xl sm:text-3xl font-serif font-bold text-[#0F172A] mb-3 [text-wrap:balance]">
-            Kiến tạo hạ tầng mạng, camera & truyền thông tin cậy cho doanh nghiệp và gia đình
+            Kiến tạo hạ tầng Wi-Fi, mạng LAN & giám sát Camera Tapo tin cậy chuẩn TP-Link Việt Nam
           </h2>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            Tọa lạc tại <strong>Lô CN7, Khu công nghiệp An Dương, Phường An Phong, TP Hải Phòng</strong> — ngay tổ hợp sản xuất công nghệ cao của <strong>Công ty TNHH LIANYUE (Việt Nam)</strong>, 3L Tech là trung tâm phân phối thiết bị mạng Wi-Fi 7, Camera không dây & PoE, Switch doanh nghiệp, tổng đài VoIP, bộ đàm 5G và điện tử công nghiệp chính hãng hàng đầu khu vực Duyên hải Bắc Bộ.
+            Tọa lạc tại <strong>Lô CN7, Khu công nghiệp An Dương, Phường An Phong, TP Hải Phòng</strong>, 3L Tech là trung tâm phân phối chính hãng hệ sinh thái <strong>TP-Link Việt Nam (tp-link.com/vn)</strong> gồm Router Wi-Fi Archer, Wi-Fi Mesh Deco, Thiết bị phát 4G LTE, Bộ mở rộng sóng RE, Switch và Camera Tapo hàng đầu khu vực Duyên hải Bắc Bộ.
           </p>
         </div>
 
@@ -27,11 +27,11 @@ export const AboutSection: React.FC = () => {
               </div>
               <h3 className="text-base font-semibold text-[#0F172A] mb-2">LỰA CHỌN CHUẨN · Đúng Hạ Tầng</h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Đội ngũ kỹ sư mạng thực chiến tư vấn đúng băng thông, đúng ngân sách từ căn hộ Wi-Fi 7 Mesh, camera an ninh không dây/PoE đến tủ rack Switch doanh nghiệp.
+                Đội ngũ kỹ sư mạng thực chiến tư vấn đúng chuẩn Wi-Fi và ngân sách: từ căn hộ dùng Archer & Deco Mesh, bộ phát 4G di động, kích sóng RE đến Switch Gigabit/PoE+ và Camera Tapo.
               </p>
             </div>
             <div className="mt-4 pt-3 border-t border-blue-100 text-xs text-blue-700 font-semibold flex items-center gap-1">
-              <Router className="w-3.5 h-3.5" /> 100% Chính hãng nguyên seal & CO/CQ
+              <Router className="w-3.5 h-3.5" /> 100% Chính hãng TP-Link nguyên seal & CO/CQ
             </div>
           </div>
 
@@ -42,11 +42,11 @@ export const AboutSection: React.FC = () => {
               </div>
               <h3 className="text-base font-semibold text-[#0F172A] mb-2">LIÊN KẾT ĐỈNH · Kiểm Định 25 Bước</h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Mỗi thiết bị xuất kho đều được kiểm tra số serial, đo công suất PoE+, test thông lượng quang 10G SFP+, hiệu chỉnh góc quay camera và cấu hình sẵn VLAN theo yêu cầu.
+                Mỗi sản phẩm TP-Link xuất kho đều được kiểm tra số serial chính hãng, đo thông lượng Wi-Fi 7/6, kiểm tra băng tần 4G LTE, công suất Switch PoE+ và test AI Camera Tapo trước khi bàn giao.
               </p>
             </div>
             <div className="mt-4 pt-3 border-t border-blue-100 text-xs text-blue-700 font-semibold flex items-center gap-1">
-              <Award className="w-3.5 h-3.5" /> Đối tác LIANYUE (VN) · Cisco · Ubiquiti · Poly
+              <Award className="w-3.5 h-3.5" /> Nhà phân phối chính hãng TP-Link Việt Nam
             </div>
           </div>
 
@@ -73,10 +73,10 @@ export const AboutSection: React.FC = () => {
               Showroom & Lab Kiểm Định Thiết Bị Hải Phòng
             </span>
             <h3 className="text-lg sm:text-xl font-serif font-bold text-white">
-              Trải nghiệm thực tế hệ thống camera, tủ mạng, tổng đài VoIP & NAS ngay tại quầy
+              Trải nghiệm thực tế Router Archer, Wi-Fi Mesh Deco, Thiết bị 4G, Switch & Camera Tapo ngay tại quầy
             </h3>
             <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed">
-              Khách hàng và doanh nghiệp tại Hải Phòng có thể ghé trực tiếp Showroom KCN An Dương để trải nghiệm các dòng thiết bị sản xuất bởi <strong>Công ty TNHH LIANYUE (Việt Nam)</strong> (Router Archer BE800 Wi-Fi 7, Switch Omada PoE+, Camera không dây Tapo & Camera có dây PoE VIGI, Gateway 5G VoIP) cùng hệ sinh thái Cisco/Ubiquiti/Poly và nhận cấu hình sẵn trước khi lắp đặt.
+              Khách hàng và doanh nghiệp tại Hải Phòng có thể ghé trực tiếp Showroom KCN An Dương để trải nghiệm 69 dòng sản phẩm chính hãng do <strong>TP-Link Việt Nam (tp-link.com/vn)</strong> phân phối (Router Archer BE800/AX73, Wi-Fi Mesh Deco BE85/X50, Thiết bị phát 4G TL-MR100/M7350, Kích sóng RE700X, Switch PoE+/SFP+ và Camera Tapo C200/C520WS/C425) và nhận cài đặt sẵn tên Wi-Fi trước khi lắp đặt.
             </p>
 
             <div className="pt-2 flex flex-col sm:flex-row gap-4 text-xs text-blue-100">

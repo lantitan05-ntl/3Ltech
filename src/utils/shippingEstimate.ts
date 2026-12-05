@@ -31,9 +31,8 @@ export function calculateShippingEstimate(params: {
   const fullText = `${cityRaw} ${districtRaw} ${addressRaw}`.toLowerCase();
 
   const checkIsEnterpriseHardware = (p: PlantProduct) =>
-    p.category === 'switch_enterprise' ||
-    p.category === 'electronics_power' ||
-    p.price >= 22000000;
+    p.category === 'switch_tplink' ||
+    p.price >= 10000000;
 
   const hasEnterpriseHardware = params.product
     ? checkIsEnterpriseHardware(params.product)

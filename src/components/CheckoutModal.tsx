@@ -26,11 +26,11 @@ export const CheckoutModal: React.FC = () => {
   const {
     isCheckoutOpen,
     closeCheckout,
-    items,
-    subtotal,
-    discount,
-    shippingFee,
-    total,
+    selectedItems: items,
+    selectedSubtotal: subtotal,
+    selectedDiscount: discount,
+    selectedShippingFee: shippingFee,
+    selectedTotal: total,
     submitOrder,
     openCart,
     deliveryPreviewAddress
@@ -160,7 +160,7 @@ export const CheckoutModal: React.FC = () => {
             </button>
             <div className="min-w-0">
               <h2 className="text-sm sm:text-lg font-serif font-bold text-[#0F172A] truncate">
-                Thanh Toán Đơn Hàng Thiết Bị Mạng & Viễn Thông
+                Thanh Toán Đơn Hàng Thiết Bị TP-Link Chính Hãng
               </h2>
               <div className="text-[11px] sm:text-xs text-slate-500 flex items-center gap-1.5 truncate">
                 <Lock className="w-3 h-3 text-blue-600 shrink-0" />
@@ -189,7 +189,7 @@ export const CheckoutModal: React.FC = () => {
                   <span className="w-6 h-6 rounded-full bg-blue-700 text-white text-xs font-bold flex items-center justify-center font-mono">
                     1
                   </span>
-                  <span>Thông Tin Giao Thiết Bị Mạng & Điện Tử</span>
+                  <span>Thông Tin Giao Thiết Bị TP-Link & Camera Tapo</span>
                 </h3>
 
                 <div className="space-y-3.5">
@@ -350,7 +350,7 @@ export const CheckoutModal: React.FC = () => {
                       rows={2}
                       value={customer.note}
                       onChange={(e) => setCustomer({ ...customer, note: e.target.value })}
-                      placeholder="Ví dụ: Giao giờ hành chính, xuất hóa đơn VAT, cấu hình sẵn VLAN / tần số bộ đàm trước khi giao..."
+                      placeholder="Ví dụ: Giao giờ hành chính, xuất hóa đơn VAT, cài sẵn tên Wi-Fi Mesh Deco / Router trước khi giao..."
                       className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
                     />
                   </div>
@@ -598,7 +598,7 @@ export const CheckoutModal: React.FC = () => {
                         <span>Thanh toán tiền mặt cho nhân viên giao hàng sau khi mở hộp đồng kiểm</span>
                       </div>
                       <p>
-                        Quý khách được kiểm tra nguyên seal hộp, đối chiếu số Serial thiết bị mạng/điện tử và kiểm tra nguồn cơ bản trước khi thanh toán. Nếu không đúng cam kết chính hãng, quý khách có quyền từ chối nhận mà không mất phí.
+                        Quý khách được kiểm tra nguyên seal hộp TP-Link, đối chiếu số Serial chính hãng và kiểm tra nguồn cơ bản trước khi thanh toán. Nếu không đúng cam kết chính hãng, quý khách có quyền từ chối nhận mà không mất phí.
                       </p>
                     </div>
                   )}

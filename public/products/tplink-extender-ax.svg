@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F4F7FB"/>
+      <stop offset="100%" stop-color="#DCE8FA"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E8F0FA"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <ellipse cx="400" cy="495" rx="180" ry="26" fill="#0B1F3A" opacity="0.12"/>
+  <!-- Wi-Fi wave arcs -->
+  <path d="M235 190 A230 230 0 0 1 565 190" fill="none" stroke="#2563EB" stroke-width="5" stroke-linecap="round" opacity="0.22"/>
+  <path d="M275 225 A175 175 0 0 1 525 225" fill="none" stroke="#0EA5E9" stroke-width="5" stroke-linecap="round" opacity="0.35"/>
+  <!-- Dual Antennas -->
+  <rect x="275" y="125" width="22" height="230" rx="11" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+  <rect x="503" y="125" width="22" height="230" rx="11" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+  <rect x="279" y="135" width="14" height="28" rx="7" fill="#38BDF8" opacity="0.45"/>
+  <rect x="507" y="135" width="14" height="28" rx="7" fill="#38BDF8" opacity="0.45"/>
+  <!-- Main Wall-Plug Unit -->
+  <rect x="298" y="185" width="204" height="280" rx="22" fill="url(#body)" stroke="#CBD5E1" stroke-width="3"/>
+  <rect x="314" y="200" width="172" height="250" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <!-- Signal LED Strip -->
+  <circle cx="400" cy="246" r="18" fill="#0F172A"/>
+  <circle cx="400" cy="246" r="14" fill="#1D4ED8"/>
+  <circle cx="400" cy="246" r="7" fill="#38BDF8"/>
+  <!-- Vertical Status LEDs -->
+  <rect x="364" y="286" width="72" height="46" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+  <circle cx="380" cy="309" r="4.5" fill="#22C55E"/>
+  <circle cx="394" cy="309" r="4.5" fill="#38BDF8"/>
+  <circle cx="408" cy="309" r="4.5" fill="#38BDF8"/>
+  <circle cx="422" cy="309" r="4.5" fill="#2563EB"/>
+  <!-- Ventilation Slits -->
+  <line x1="340" y1="365" x2="460" y2="365" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+  <line x1="340" y1="382" x2="460" y2="382" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+  <line x1="340" y1="399" x2="460" y2="399" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+  <!-- Bottom Gigabit Port -->
+  <rect x="380" y="458" width="40" height="14" rx="4" fill="#1E293B"/>
+  <!-- Badge -->
+  <rect x="310" y="518" width="180" height="32" rx="10" fill="#0B1F3A"/>
+  <text x="400" y="539" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#E0F2FE" text-anchor="middle">WI-FI RANGE EXTENDER</text>
+</svg>

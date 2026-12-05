@@ -1,11 +1,14 @@
 export type PlantCategory =
   | 'all'
   | 'router_wifi'
-  | 'switch_enterprise'
-  | 'telecom_voip'
-  | 'radio_5g'
-  | 'electronics_power'
-  | 'camera_security';
+  | 'wifi_mesh'
+  | 'router_4g'
+  | 'range_extender'
+  | 'switch_tplink'
+  | 'camera_tapo'
+  | 'door_security'
+  | 'smart_lighting'
+  | 'smart_devices';
 export type TechCategory = PlantCategory;
 
 export type PageId =
@@ -17,27 +20,41 @@ export type PageId =
   | 'vouchers'
   | 'contact'
   | 'admin'
-  | 'favorites';
+  | 'favorites'
+  | 'cart';
 
 export type CareLevel =
-  | 'Văn Phòng & Gia Đình'
-  | 'Doanh Nghiệp (SMB)'
-  | 'Data Center / Công Nghiệp';
+  | 'Gia Đình & Căn Hộ'
+  | 'Văn Phòng & Cửa Hàng'
+  | 'Doanh Nghiệp & KCN';
 
 export type LightRequirement =
-  | 'Wi-Fi 7 / 10GbE'
-  | 'Quang SFP+ / PoE+'
-  | '5G / VoIP / Nguồn Điện'
-  | 'Camera Wi-Fi / PoE';
+  | 'Wi-Fi 7 / Wi-Fi 6'
+  | 'Wi-Fi Mesh / EasyMesh'
+  | '4G+ LTE / 5G Di Động'
+  | 'Gigabit PoE+ / Omada'
+  | 'Camera AI / Starlight'
+  | 'An Ninh & Smart Home'
+  | '4G+ LTE / Di Động'
+  | 'Gigabit PoE+ / Camera AI';
 
 export type DeviceBrand =
-  | 'LIANYUE (Việt Nam)'
-  | 'Cisco'
-  | 'Ubiquiti'
-  | 'ASUS & TP-Link'
-  | 'Yealink & Poly'
-  | 'Motorola & Đa hãng'
-  | 'Synology & APC';
+  | 'Dòng Archer Wi-Fi'
+  | 'Dòng Deco Mesh'
+  | 'Dòng 4G / 5G LTE & MiFi'
+  | 'Dòng Mở Rộng Sóng RE'
+  | 'Dòng Switch & Omada'
+  | 'Dòng Camera Tapo'
+  | 'Khóa Cửa, Chuông & Cảm Biến'
+  | 'Chiếu Sáng Thông Minh'
+  | 'Ổ Cắm, Công Tắc & Robot'
+  | 'TP-Link · Archer'
+  | 'TP-Link · Deco Mesh'
+  | 'TP-Link · 4G LTE & MiFi'
+  | 'TP-Link · Range Extender'
+  | 'TP-Link · Switch'
+  | 'TP-Link · Tapo'
+  | 'TP-Link Việt Nam';
 
 export type CameraBrand = DeviceBrand;
 
@@ -46,7 +63,16 @@ export interface PlantProduct {
   name: string;
   vietnameseName: string;
   scientificName: string;
-  category: 'router_wifi' | 'switch_enterprise' | 'telecom_voip' | 'radio_5g' | 'electronics_power' | 'camera_security';
+  category:
+    | 'router_wifi'
+    | 'wifi_mesh'
+    | 'router_4g'
+    | 'range_extender'
+    | 'switch_tplink'
+    | 'camera_tapo'
+    | 'door_security'
+    | 'smart_lighting'
+    | 'smart_devices';
   categoryLabel: string;
   price: number;
   originalPrice?: number;
@@ -77,7 +103,7 @@ export interface PlantProduct {
 export type TechProduct = PlantProduct;
 
 export interface CartItem {
-  id: string; // unique item id including variant
+  id: string;
   product: PlantProduct;
   quantity: number;
   selectedPotVariant?: { id: string; name: string; extraPrice: number };
@@ -149,6 +175,7 @@ export type ReviewStatus = 'approved' | 'pending' | 'hidden';
 export interface ProductReview {
   id: string;
   productId: string;
+  userId?: string;
   customerName: string;
   customerEmail?: string;
   rating: number;
@@ -159,4 +186,19 @@ export interface ProductReview {
   verifiedPurchase?: boolean;
   adminReply?: string;
   adminReplyAt?: string;
+}
+
+export type ConsultationStatus = 'pending' | 'contacting' | 'completed';
+
+export interface ConsultationRequest {
+  id: string;
+  customerName: string;
+  phone: string;
+  email?: string;
+  topic: string;
+  message: string;
+  status: ConsultationStatus;
+  adminNote?: string;
+  createdAt: string;
+  updatedAt?: string;
 }

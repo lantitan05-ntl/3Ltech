@@ -11,6 +11,8 @@ export interface User {
   role?: UserRole;
   isAdmin?: boolean;
   status?: 'active' | 'locked';
+  isOnline?: boolean;
+  lastLoginAt?: string;
   totalOrders?: number;
   totalSpent?: number;
   registeredAt: string;
@@ -128,15 +130,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
 
       if (adminIndex === -1) {
-        users.unshift(adminUserEntry);
+        users.unshift({ ...adminUserEntry, isOnline: false });
       } else {
         users[adminIndex] = {
           ...users[adminIndex],
-          ...adminUserEntry
+          ...adminUserEntry,
+          isOnline: Boolean(users[adminIndex].isOnline),
+          lastLoginAt: users[adminIndex].lastLoginAt
         };
       }
 
-      // Seed default demo customers if empty
+      // Seed default demo customers if empty (inactive until logged in)
       if (!users.some((u) => u.id === 'u-demo')) {
         users.push({
           id: 'u-demo',
@@ -147,6 +151,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           role: 'customer',
           isAdmin: false,
           status: 'active',
+          isOnline: false,
           totalOrders: 3,
           totalSpent: 4250000,
           registeredAt: '2026-02-14T08:30:00.000Z'
@@ -163,6 +168,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           role: 'customer',
           isAdmin: false,
           status: 'active',
+          isOnline: false,
           totalOrders: 2,
           totalSpent: 2800000,
           registeredAt: '2026-03-02T14:20:00.000Z'
@@ -179,6 +185,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           role: 'customer',
           isAdmin: false,
           status: 'active',
+          isOnline: false,
           totalOrders: 1,
           totalSpent: 1850000,
           registeredAt: '2026-03-10T10:15:00.000Z'
@@ -195,6 +202,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           role: 'staff',
           isAdmin: false,
           status: 'active',
+          isOnline: false,
           totalOrders: 0,
           totalSpent: 0,
           registeredAt: '2026-02-05T09:00:00.000Z'
@@ -209,13 +217,41 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const [allUsers, setAllUsers] = useState<User[]>(() => {
-    return getUsersDatabase().map(({ password: _, ...rest }) => rest);
+    const db = getUsersDatabase();
+    return db.map(({ password: _, ...rest }) => rest);
   });
 
   const syncUsersState = useCallback(() => {
     const db = getUsersDatabase();
     setAllUsers(db.map(({ password: _, ...rest }) => rest));
   }, [getUsersDatabase]);
+
+  // Keep restored currentUser marked active on mount and sync across tabs
+  useEffect(() => {
+    if (currentUser?.id) {
+      const db = getUsersDatabase();
+      const idx = db.findIndex((u) => u.id === currentUser.id);
+      if (idx !== -1 && !db[idx].isOnline) {
+        db[idx] = {
+          ...db[idx],
+          isOnline: true,
+          lastLoginAt: db[idx].lastLoginAt || new Date().toISOString()
+        };
+        localStorage.setItem(USERS_DB_KEY, JSON.stringify(db));
+        setAllUsers(db.map(({ password: _, ...rest }) => rest));
+      }
+    }
+  }, [currentUser?.id, getUsersDatabase]);
+
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === USERS_DB_KEY) {
+        syncUsersState();
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [syncUsersState]);
 
   const login = (emailOrPhone: string, password: string) => {
     const cleanId = emailOrPhone.trim().toLowerCase();
@@ -230,6 +266,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       cleanId === ADMIN_CREDENTIALS.phone
     ) {
       if (cleanPassword === ADMIN_CREDENTIALS.password) {
+        const nowIso = new Date().toISOString();
+        const db = getUsersDatabase();
+        const adminIdx = db.findIndex((u) => u.id === 'admin-root');
+        if (adminIdx !== -1) {
+          db[adminIdx] = {
+            ...db[adminIdx],
+            status: 'active',
+            isOnline: true,
+            lastLoginAt: nowIso
+          };
+          localStorage.setItem(USERS_DB_KEY, JSON.stringify(db));
+        }
+
         const adminUser: User = {
           id: 'admin-root',
           fullName: 'Admin',
@@ -238,9 +287,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           role: 'admin',
           isAdmin: true,
           status: 'active',
+          isOnline: true,
+          lastLoginAt: nowIso,
           registeredAt: '2026-01-01T00:00:00.000Z'
         };
         setCurrentUser(adminUser);
+        syncUsersState();
         setAuthPromptMessage(null);
         setIsAuthOpen(false);
         return {
@@ -258,14 +310,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // 2. Standard User Authentication via Database
     const db = getUsersDatabase();
-    const user = db.find(
+    const userIndex = db.findIndex(
       (u) =>
         u.email.toLowerCase() === cleanId ||
         u.phone.trim() === cleanId ||
         u.fullName.toLowerCase() === cleanId
     );
 
-    if (user) {
+    if (userIndex !== -1) {
+      const user = db[userIndex];
       if (user.password !== cleanPassword) {
         return {
           success: false,
@@ -277,7 +330,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { success: false, message: 'Tài khoản này hiện đang bị tạm khóa. Vui lòng liên hệ quản trị viên.' };
       }
 
+      const nowIso = new Date().toISOString();
       const isUserAdmin = user.role === 'admin' || user.isAdmin === true || user.fullName.toLowerCase() === 'admin';
+      db[userIndex] = {
+        ...user,
+        status: 'active',
+        isOnline: true,
+        lastLoginAt: nowIso
+      };
+      localStorage.setItem(USERS_DB_KEY, JSON.stringify(db));
+
       const authUser: User = {
         id: user.id,
         fullName: user.fullName,
@@ -285,10 +347,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         phone: user.phone,
         role: user.role || (isUserAdmin ? 'admin' : 'customer'),
         isAdmin: isUserAdmin,
-        status: user.status || 'active',
+        status: 'active',
+        isOnline: true,
+        lastLoginAt: nowIso,
         registeredAt: user.registeredAt
       };
       setCurrentUser(authUser);
+      syncUsersState();
       setAuthPromptMessage(null);
       setIsAuthOpen(false);
       return {
@@ -303,6 +368,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // 3. Fallback Auto-register for customer convenience if valid email/phone
     if (cleanId.includes('@') || cleanId.length >= 9) {
       const newId = `u-${Date.now()}`;
+      const nowIso = new Date().toISOString();
       const nameFromId = cleanId.includes('@') ? cleanId.split('@')[0] : 'Thành Viên 3L';
       const autoUser = {
         id: newId,
@@ -312,7 +378,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         role: 'customer' as const,
         isAdmin: false,
         status: 'active' as const,
-        registeredAt: new Date().toISOString()
+        isOnline: true,
+        lastLoginAt: nowIso,
+        registeredAt: nowIso
       };
       db.push({ ...autoUser, password: cleanPassword || '123' });
       localStorage.setItem(USERS_DB_KEY, JSON.stringify(db));
@@ -361,6 +429,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { success: false, message: 'Email hoặc số điện thoại này đã được đăng ký trước đó.' };
     }
 
+    const nowIso = new Date().toISOString();
     const newUser = {
       id: `u-${Date.now()}`,
       fullName: fullName.trim(),
@@ -369,7 +438,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       role: 'customer' as const,
       isAdmin: false,
       status: 'active' as const,
-      registeredAt: new Date().toISOString()
+      isOnline: true,
+      lastLoginAt: nowIso,
+      registeredAt: nowIso
     };
 
     db.push({ ...newUser, password });
@@ -588,6 +659,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
+    if (currentUser?.id) {
+      const db = getUsersDatabase();
+      const idx = db.findIndex((u) => u.id === currentUser.id);
+      if (idx !== -1) {
+        db[idx] = { ...db[idx], isOnline: false };
+        localStorage.setItem(USERS_DB_KEY, JSON.stringify(db));
+        syncUsersState();
+      }
+    }
     setCurrentUser(null);
   };
 

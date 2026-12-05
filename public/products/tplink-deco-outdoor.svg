@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bgOutdoor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EBF2FA"/>
+    </linearGradient>
+    <linearGradient id="cylWhite" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="35%" stop-color="#FFFFFF"/>
+      <stop offset="75%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#0F172A" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+  <rect width="400" height="300" fill="url(#bgOutdoor)"/>
+  <ellipse cx="200" cy="252" rx="88" ry="14" fill="#CBD5E1" opacity="0.55"/>
+  <!-- Mounting pole subtle hint -->
+  <rect x="242" y="88" width="12" height="156" rx="4" fill="#94A3B8" opacity="0.38"/>
+  <!-- Main TP-Link Deco X50-Outdoor / PoE Body -->
+  <g filter="url(#softShadow)">
+    <rect x="148" y="54" width="104" height="186" rx="22" fill="url(#cylWhite)" stroke="#CBD5E1" stroke-width="1.5"/>
+    <!-- Top beveled cap -->
+    <ellipse cx="200" cy="64" rx="52" ry="14" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
+    <ellipse cx="200" cy="63" rx="38" ry="8" fill="#E2E8F0"/>
+    <!-- TP-Link style lower vent & cyan status LED -->
+    <rect x="184" y="214" width="32" height="4" rx="2" fill="#06B6D4"/>
+    <rect x="188" y="214.5" width="24" height="3" rx="1.5" fill="#67E8F9"/>
+    <!-- Weatherproof bottom seal & PoE gland -->
+    <path d="M164 238 L236 238 L230 248 L170 248 Z" fill="#CBD5E1"/>
+    <rect x="193" y="248" width="14" height="10" rx="2" fill="#64748B"/>
+  </g>
+  <!-- Small minimalist front emblem -->
+  <text x="200" y="110" text-anchor="middle" font-family="Times New Roman, serif" font-size="11" font-weight="bold" fill="#64748B" letter-spacing="1">DECO</text>
+  <circle cx="200" cy="202" r="2.5" fill="#0284C7"/>
+</svg>

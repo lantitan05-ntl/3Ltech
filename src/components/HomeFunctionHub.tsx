@@ -32,24 +32,24 @@ export const HomeFunctionHub: React.FC<HomeFunctionHubProps> = ({ onNavigate }) 
   }[] = [
     {
       page: 'products',
-      title: 'Thiết Bị Mạng, Camera & Điện Tử',
-      subtitle: 'Router Wi-Fi 7, Switch PoE+, Camera Wi-Fi/PoE & NAS',
-      badge: 'Kho Thiết Bị',
+      title: 'Thiết Bị Mạng & Nhà Thông Minh',
+      subtitle: 'Router, Mesh Deco, 4G/5G, Kích sóng, Switch, Camera, Khóa cửa & Đèn',
+      badge: '9 Danh Mục',
       icon: <Router className="w-5 h-5" />,
       colorClasses: 'bg-blue-50 text-blue-700 group-hover:bg-blue-700 group-hover:text-white'
     },
     {
       page: 'about',
       title: 'Giới Thiệu 3L Tech',
-      subtitle: 'Lựa Chọn Chuẩn · Liên Kết Đỉnh · Lưu Thông Bền Lâu',
+      subtitle: 'Showroom phân phối thiết bị mạng & Smart Home tại Hải Phòng',
       badge: 'Thương Hiệu',
       icon: <Info className="w-5 h-5" />,
       colorClasses: 'bg-blue-50 text-blue-700 group-hover:bg-blue-700 group-hover:text-white'
     },
     {
       page: 'guide',
-      title: 'Cẩm Nang Kỹ Thuật Mạng',
-      subtitle: 'Triển khai Wi-Fi 7, cấp nguồn PoE+, RAID NAS & UPS',
+      title: 'Cẩm Nang Kỹ Thuật & Lắp Đặt',
+      subtitle: 'Triển khai Wi-Fi 7, Mesh Deco, Switch PoE+, Camera & Smart Home',
       badge: 'Kỹ Thuật',
       icon: <BookOpen className="w-5 h-5" />,
       colorClasses: 'bg-blue-50 text-blue-700 group-hover:bg-blue-700 group-hover:text-white'
@@ -81,12 +81,15 @@ export const HomeFunctionHub: React.FC<HomeFunctionHubProps> = ({ onNavigate }) 
   ];
 
   const quickCategories: { id: PlantCategory; label: string; desc: string }[] = [
-    { id: 'router_wifi', label: 'Router & Wi-Fi Mesh', desc: 'Wi-Fi 7 Tri/Quad-Band' },
-    { id: 'switch_enterprise', label: 'Switch & Hạ Tầng Mạng', desc: 'PoE+ & Quang 10G SFP+' },
-    { id: 'telecom_voip', label: 'Tổng Đài VoIP & Hội Nghị', desc: 'Yealink & Poly 4K' },
-    { id: 'radio_5g', label: 'Bộ Đàm & Gateway 5G', desc: 'Motorola IP68 & Peplink' },
-    { id: 'electronics_power', label: 'NAS & Điện Tử Công Nghiệp', desc: 'Synology & APC UPS' },
-    { id: 'camera_security', label: 'Camera An Ninh (Wi-Fi & PoE)', desc: 'LIANYUE Tapo & VIGI' }
+    { id: 'router_wifi', label: 'Router Wi-Fi', desc: 'Archer Wi-Fi 7 / Wi-Fi 6' },
+    { id: 'wifi_mesh', label: 'Wi-Fi Mesh Deco', desc: 'Phủ sóng toàn nhà' },
+    { id: 'router_4g', label: 'Thiết Bị Phát 4G/5G', desc: 'Router SIM & MiFi' },
+    { id: 'range_extender', label: 'Bộ Mở Rộng Sóng', desc: 'Kích sóng EasyMesh RE' },
+    { id: 'switch_tplink', label: 'Switch Mạng & PoE+', desc: 'Desktop, Gigabit & PoE+' },
+    { id: 'camera_tapo', label: 'Camera An Ninh', desc: 'AI 2K/4K & Pin Solar' },
+    { id: 'door_security', label: 'An Ninh & Cửa', desc: 'Khóa, Chuông, Cảm biến' },
+    { id: 'smart_lighting', label: 'Đèn Thông Minh', desc: 'Bóng LED & Dây LED' },
+    { id: 'smart_devices', label: 'Smart Home Khác', desc: 'Ổ cắm, Công tắc, Robot' }
   ];
 
   return (
@@ -107,7 +110,7 @@ export const HomeFunctionHub: React.FC<HomeFunctionHubProps> = ({ onNavigate }) 
             className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#0B1F3A] hover:text-blue-700 bg-blue-50/80 hover:bg-blue-100 px-4 py-2.5 rounded-xl transition-all cursor-pointer self-start md:self-auto border border-blue-200"
           >
             <Sparkles className="w-4 h-4 text-blue-600" />
-            <span>Cần thiết kế hệ thống mạng? Chat với AI 24/7</span>
+            <span>Cần tư vấn thiết bị? Chat với AI 24/7</span>
           </button>
         </div>
 

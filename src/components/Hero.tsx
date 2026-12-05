@@ -29,15 +29,15 @@ export const Hero: React.FC<HeroProps> = ({ onExploreClick, onOpenCareGuide }) =
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-blue-500/20 backdrop-blur-md border border-sky-300/30 text-sky-200 text-[11px] sm:text-xs font-semibold tracking-wide uppercase mb-1.5 shadow-xs">
               <Wifi className="w-3.5 h-3.5 text-sky-400" />
-              <span>Hệ Thống Thiết Bị Mạng, Camera & Điện Tử 3L Tech</span>
+              <span>Thiết Bị Mạng, An Ninh & Nhà Thông Minh Chính Hãng</span>
             </div>
 
             <h1 className="text-base sm:text-xl lg:text-2xl font-serif font-bold text-white leading-snug tracking-tight mb-1 drop-shadow-sm">
-              Hạ tầng kết nối tốc độ cao và giải pháp an ninh, truyền thông ổn định 24/7
+              Hạ tầng Wi-Fi 7 / Mesh tốc độ cao, Switch ổn định & Hệ sinh thái Smart Home chuẩn hãng
             </h1>
 
             <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed line-clamp-1 sm:line-clamp-2 max-w-2xl font-light">
-              Phân phối chính hãng LIANYUE (Việt Nam), Cisco, Ubiquiti, ASUS, TP-Link, Yealink, Poly, Motorola, Synology & APC tại Lô CN7, KCN An Dương, TP Hải Phòng. Đầy đủ CO/CQ, bảo hành 24–36 tháng.
+              Showroom phân phối chính hãng tại Lô CN7, KCN An Dương, TP Hải Phòng: Router Wi-Fi, Wi-Fi Mesh Deco, 4G/5G, Kích sóng, Switch, Camera Tapo, Khóa cửa thông minh, Đèn & Thiết bị Smart Home. Đầy đủ CO/CQ, bảo hành 24–36 tháng.
             </p>
           </div>
 
@@ -47,7 +47,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreClick, onOpenCareGuide }) =
               onClick={onExploreClick}
               className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm border border-sky-300/30 transition-all active:scale-98 cursor-pointer whitespace-nowrap group"
             >
-              <span>Xem Thiết Bị Mạng & Camera</span>
+              <span>Xem Sản Phẩm</span>
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
             </button>
 
@@ -74,7 +74,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreClick, onOpenCareGuide }) =
 
           <div className="flex items-center gap-1.5 min-w-0">
             <Wifi className="w-4 h-4 text-sky-400 shrink-0" />
-            <span className="text-[11px] sm:text-xs text-blue-100 truncate">Hỗ trợ cấu hình VLAN · Camera · SIP</span>
+            <span className="text-[11px] sm:text-xs text-blue-100 truncate">Hỗ trợ cấu hình Deco Mesh · Switch · Tapo</span>
           </div>
 
           <div className="flex items-center gap-1.5 min-w-0">

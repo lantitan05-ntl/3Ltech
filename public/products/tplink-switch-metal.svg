@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F4F7FB"/>
+      <stop offset="100%" stop-color="#DCE8FA"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#0B1F3A"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <ellipse cx="400" cy="435" rx="280" ry="26" fill="#0B1F3A" opacity="0.16"/>
+  <!-- Top Perspective Chassis -->
+  <polygon points="150,245 215,175 585,175 650,245" fill="url(#metal)" stroke="#60A5FA" stroke-width="2.5"/>
+  <text x="400" y="218" font-family="system-ui, sans-serif" font-size="18" font-weight="800" fill="#BAE6FD" text-anchor="middle" letter-spacing="2">TP-LINK GIGABIT SWITCH</text>
+  <!-- Front Panel -->
+  <rect x="145" y="245" width="510" height="140" rx="10" fill="#0F172A" stroke="#334155" stroke-width="3"/>
+  <!-- Power LED -->
+  <circle cx="178" cy="285" r="6" fill="#22C55E"/>
+  <circle cx="178" cy="315" r="6" fill="#38BDF8"/>
+  <!-- 8 RJ45 Ports -->
+  <g transform="translate(215, 275)">
+    <rect x="0" y="0" width="42" height="58" rx="4" fill="#1E293B" stroke="#475569" stroke-width="2"/>
+    <rect x="7" y="16" width="28" height="32" rx="2" fill="#020617"/>
+    <circle cx="14" cy="8" r="3" fill="#22C55E"/><circle cx="28" cy="8" r="3" fill="#38BDF8"/>
+    <rect x="54" y="0" width="42" height="58" rx="4" fill="#1E293B" stroke="#475569" stroke-width="2"/>
+    <rect x="61" y="16" width="28" height="32" rx="2" fill="#020617"/>
+    <circle cx="68" cy="8" r="3" fill="#22C55E"/><circle cx="82" cy="8" r="3" fill="#38BDF8"/>
+    <rect x="108" y="0" width="42" height="58" rx="4" fill="#1E293B" stroke="#475569" stroke-width="2"/>
+    <rect x="115" y="16" width="28" height="32" rx="2" fill="#020617"/>
+    <circle cx="122" cy="8" r="3" fill="#22C55E"/><circle cx="136" cy="8" r="3" fill="#38BDF8"/>
+    <rect x="162" y="0" width="42" height="58" rx="4" fill="#1E293B" stroke="#475569" stroke-width="2"/>
+    <rect x="169" y="16" width="28" height="32" rx="2" fill="#020617"/>
+    <circle cx="176" cy="8" r="3" fill="#22C55E"/><circle cx="190" cy="8" r="3" fill="#38BDF8"/>
+    <rect x="216" y="0" width="42" height="58" rx="4" fill="#1E293B" stroke="#475569" stroke-width="2"/>
+    <rect x="223" y="16" width="28" height="32" rx="2" fill="#020617"/>
+    <circle cx="230" cy="8" r="3" fill="#22C55E"/><circle cx="244" cy="8" r="3" fill="#FACC15"/>
+    <rect x="270" y="0" width="42" height="58" rx="4" fill="#1E293B" stroke="#475569" stroke-width="2"/>
+    <rect x="277" y="16" width="28" height="32" rx="2" fill="#020617"/>
+    <circle cx="284" cy="8" r="3" fill="#22C55E"/><circle cx="298" cy="8" r="3" fill="#FACC15"/>
+    <rect x="324" y="0" width="42" height="58" rx="4" fill="#1E293B" stroke="#475569" stroke-width="2"/>
+    <rect x="331" y="16" width="28" height="32" rx="2" fill="#020617"/>
+    <circle cx="338" cy="8" r="3" fill="#22C55E"/><circle cx="352" cy="8" r="3" fill="#FACC15"/>
+    <rect x="378" y="0" width="42" height="58" rx="4" fill="#1E293B" stroke="#475569" stroke-width="2"/>
+    <rect x="385" y="16" width="28" height="32" rx="2" fill="#020617"/>
+    <circle cx="392" cy="8" r="3" fill="#22C55E"/><circle cx="406" cy="8" r="3" fill="#FACC15"/>
+  </g>
+  <rect x="285" y="475" width="230" height="32" rx="10" fill="#0B1F3A"/>
+  <text x="400" y="496" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#E0F2FE" text-anchor="middle">DESKTOP GIGABIT / POE SWITCH</text>
+</svg>

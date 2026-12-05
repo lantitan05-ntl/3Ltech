@@ -40,9 +40,9 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({ currentPage, onNavigate 
 
   const navLinks: { id: PageId; label: string; icon: React.ReactNode; desc: string }[] = [
     { id: 'home', label: 'Trang Chủ', icon: <Home className="w-4 h-4 text-blue-600" />, desc: 'Tổng quan & thiết bị nổi bật' },
-    { id: 'products', label: 'Thiết Bị Mạng & Điện Tử', icon: <Router className="w-4 h-4 text-blue-600" />, desc: 'Wi-Fi 7, Camera LIANYUE, Switch PoE+' },
-    { id: 'about', label: 'Giới Thiệu 3L Tech', icon: <Info className="w-4 h-4 text-blue-600" />, desc: 'Triết lý & Bảo hành chính hãng' },
-    { id: 'guide', label: 'Cẩm Nang Hạ Tầng', icon: <BookOpen className="w-4 h-4 text-blue-600" />, desc: 'Setup VLAN, PoE+, Camera & NAS' },
+    { id: 'products', label: 'Sản Phẩm Mạng & Smart Home', icon: <Router className="w-4 h-4 text-blue-600" />, desc: 'Router, Mesh, 4G, Switch, Camera, Khóa cửa, Đèn' },
+    { id: 'about', label: 'Giới Thiệu 3L Tech', icon: <Info className="w-4 h-4 text-blue-600" />, desc: 'Phân phối chính hãng CO/CQ tại Hải Phòng' },
+    { id: 'guide', label: 'Cẩm Nang Kỹ Thuật', icon: <BookOpen className="w-4 h-4 text-blue-600" />, desc: 'Setup Router, Mesh, Switch, Camera & Smart Home' },
     {
       id: 'tracking',
       label: isAdmin ? 'Tra Cứu Đơn Hàng' : 'Theo Dõi Đơn Hàng',

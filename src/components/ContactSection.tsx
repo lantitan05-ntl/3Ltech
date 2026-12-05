@@ -1,17 +1,40 @@
 import React, { useState } from 'react';
 import { Phone, Mail, MapPin, Clock, Send, CheckCircle2, MessageSquare } from 'lucide-react';
+import { appendConsultationRequest } from '../data/consultations';
+import { appendActivityLog } from '../data/activityLogs';
 
 export const ContactSection: React.FC = () => {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [topic, setTopic] = useState('Tư vấn hạ tầng mạng Wi-Fi 7 & Switch PoE+');
+  const [topic, setTopic] = useState('Router Wi-Fi 7 / Wi-Fi 6 Archer & Mesh Deco');
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !phone.trim()) return;
+
+    const savedRequest = appendConsultationRequest({
+      customerName: name,
+      phone,
+      email,
+      topic,
+      message
+    });
+
+    try {
+      appendActivityLog({
+        actor: `Khách hàng ${name.trim()}`,
+        actorRole: 'customer',
+        category: 'system',
+        action: 'CREATE_CONSULTATION',
+        title: `Yêu cầu tư vấn mới #${savedRequest.id}`,
+        description: `Nhu cầu: ${topic}. SĐT: ${phone.trim()}.`,
+        status: 'info',
+        targetId: savedRequest.id
+      });
+    } catch {}
 
     setSubmitted(true);
     setTimeout(() => {
@@ -33,7 +56,7 @@ export const ContactSection: React.FC = () => {
             Liên Hệ 3L Tech
           </h2>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            Bạn cần tư vấn giải pháp Wi-Fi 7 Mesh, hệ thống Camera LIANYUE, Switch PoE+ nhà xưởng, tổng đài VoIP phòng họp hoặc báo giá NAS & UPS dự án? Đội ngũ kỹ sư 3L Tech luôn sẵn sàng hỗ trợ 24/7.
+            Bạn cần tư vấn Router Wi-Fi Archer, Wi-Fi Mesh Deco, thiết bị phát 4G LTE, bộ mở rộng sóng RE, Switch PoE+ hay lắp đặt Camera Tapo chính hãng TP-Link? Đội ngũ kỹ sư 3L Tech luôn sẵn sàng hỗ trợ 24/7.
           </p>
         </div>
 
@@ -45,12 +68,12 @@ export const ContactSection: React.FC = () => {
                 <MapPin className="w-5 h-5" />
               </div>
               <div className="text-xs">
-                <h4 className="font-semibold text-sm text-[#0F172A] mb-1">Showroom & Lab Giải Pháp Mạng</h4>
+                <h4 className="font-semibold text-sm text-[#0F172A] mb-1">Showroom & Lab Giải Pháp TP-Link</h4>
                 <p className="text-slate-600 leading-relaxed font-medium">
                   Lô CN7, Khu công nghiệp An Dương, Phường An Phong, TP Hải Phòng
                 </p>
                 <span className="text-[11px] text-blue-700 font-medium block mt-1">
-                  Có khu vực demo Camera, Switch, Wi-Fi 7, Bộ đàm & bãi đỗ xe rộng rãi
+                  Có khu vực demo Router Archer, Mesh Deco, 4G, Kích sóng, Switch & Camera Tapo
                 </span>
               </div>
             </div>
@@ -184,12 +207,13 @@ export const ContactSection: React.FC = () => {
                       onChange={(e) => setTopic(e.target.value)}
                       className="w-full px-3.5 py-3 bg-[#F4F7FB] border border-slate-300 rounded-xl text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 cursor-pointer"
                     >
-                      <option value="Tư vấn hạ tầng mạng Wi-Fi 7 & Switch PoE+">Tư vấn hạ tầng mạng Wi-Fi 7 & Switch PoE+</option>
-                      <option value="Lắp đặt hệ thống Camera Wi-Fi & PoE LIANYUE">Lắp đặt hệ thống Camera Wi-Fi & PoE LIANYUE</option>
-                      <option value="Lắp đặt tổng đài VoIP & Phòng họp trực tuyến">Lắp đặt tổng đài VoIP & Phòng họp trực tuyến</option>
-                      <option value="Cấu hình Bộ đàm công nghiệp & Gateway 5G">Cấu hình Bộ đàm công nghiệp & Gateway 5G</option>
-                      <option value="Triển khai Máy chủ NAS Synology & Bộ lưu điện UPS">Triển khai Máy chủ NAS Synology & Bộ lưu điện UPS</option>
-                      <option value="Báo giá dự án VAT & CO/CQ cho nhà máy">Báo giá dự án VAT & CO/CQ cho doanh nghiệp / KCN</option>
+                      <option value="Router Wi-Fi 7 / Wi-Fi 6 Archer & Mesh Deco">Router Wi-Fi 7 / Wi-Fi 6 Archer & Mesh Deco</option>
+                      <option value="Thiết bị phát Wi-Fi 4G LTE & MiFi">Thiết bị phát Wi-Fi 4G / 5G & MiFi</option>
+                      <option value="Bộ mở rộng sóng Wi-Fi RE & Giải pháp xuyên tầng">Bộ mở rộng sóng Wi-Fi RE & Giải pháp xuyên tầng</option>
+                      <option value="Switch JetStream PoE+ & Quang 10G">Switch PoE+ & Hạ tầng mạng doanh nghiệp</option>
+                      <option value="Camera Tapo Ngoài Trời, Trong Nhà & Pin Solar">Camera Tapo Ngoài Trời, Trong Nhà & Pin Solar</option>
+                      <option value="An ninh kiểm soát cửa, Khóa thông minh & Đèn Tapo">An ninh kiểm soát cửa, Khóa thông minh & Đèn LED</option>
+                      <option value="Báo giá dự án & Hóa đơn VAT (CO/CQ)">Báo giá dự án & Hóa đơn VAT (CO/CQ)</option>
                     </select>
                   </div>
                 </div>
