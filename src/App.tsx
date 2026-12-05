@@ -36,7 +36,7 @@ import { Footer } from './components/Footer';
 import { FadeIn } from './components/FadeIn';
 import { PLANT_PRODUCTS } from './data/plants';
 import { PlantCategory, PageId, PlantProduct } from './types';
-import { Sprout, Sparkles, Quote, PhoneCall, ArrowRight, BookOpen, Compass, ShieldCheck, Heart } from 'lucide-react';
+import { Router, Sparkles, Quote, PhoneCall, ArrowRight, BookOpen, Heart } from 'lucide-react';
 
 function ShopContent() {
   const { selectedProduct, setSelectedProduct } = useCart();
@@ -71,19 +71,35 @@ function ShopContent() {
   // Persistent Custom Products state managed by Admin (CRUD)
   const [products, setProducts] = useState<PlantProduct[]>(() => {
     try {
-      const saved = localStorage.getItem('3l_garden_custom_products');
+      const saved = localStorage.getItem('3l_tech_custom_products_v1');
       if (saved) {
         const parsed: PlantProduct[] = JSON.parse(saved);
-        const existingIds = new Set(parsed.map((p) => p.id));
+        const defaultMap = new Map(PLANT_PRODUCTS.map((p) => [p.id, p]));
+        let changed = false;
+
+        const synced = parsed.map((p) => {
+          const def = defaultMap.get(p.id);
+          if (
+            def &&
+            (p.image.startsWith('/products/') || p.image.startsWith('/src/assets/images/')) &&
+            p.image !== def.image
+          ) {
+            changed = true;
+            return { ...p, image: def.image };
+          }
+          return p;
+        });
+
+        const existingIds = new Set(synced.map((p) => p.id));
         const missingDefaults = PLANT_PRODUCTS.filter((p) => !existingIds.has(p.id));
-        if (missingDefaults.length > 0) {
-          const merged = [...parsed, ...missingDefaults];
+        if (missingDefaults.length > 0 || changed) {
+          const merged = [...synced, ...missingDefaults];
           try {
-            localStorage.setItem('3l_garden_custom_products', JSON.stringify(merged));
+            localStorage.setItem('3l_tech_custom_products_v1', JSON.stringify(merged));
           } catch {}
           return merged;
         }
-        return parsed;
+        return synced;
       }
       return PLANT_PRODUCTS;
     } catch {
@@ -94,7 +110,7 @@ function ShopContent() {
   const handleUpdateProducts = (updated: PlantProduct[]) => {
     setProducts(updated);
     try {
-      localStorage.setItem('3l_garden_custom_products', JSON.stringify(updated));
+      localStorage.setItem('3l_tech_custom_products_v1', JSON.stringify(updated));
     } catch (e) {
       console.error('Failed to save products:', e);
     }
@@ -159,49 +175,50 @@ function ShopContent() {
     }, 120);
   };
 
-  // Filtered & Sorted Plants for Product Catalog
+  // Filtered & Sorted Network & Telecom Hardware for Catalog
   const filteredProducts = useMemo(() => {
-    return products.filter((product) => {
-      if (currentCategory !== 'all' && product.category !== currentCategory) {
-        return false;
-      }
-      if (selectedLight !== 'all' && product.lightRequirement !== selectedLight) {
-        return false;
-      }
-      if (
-        selectedFengShui !== 'all' &&
-        product.fengShuiElement !== 'Đa năng' &&
-        product.fengShuiElement !== selectedFengShui
-      ) {
-        return false;
-      }
-      if (searchQuery.trim() !== '') {
-        const query = searchQuery.toLowerCase();
-        const matchName = product.name.toLowerCase().includes(query);
-        const matchVietName = product.vietnameseName.toLowerCase().includes(query);
-        const matchCategory = product.categoryLabel.toLowerCase().includes(query);
-        const matchBenefit = product.benefits.some((b: string) => b.toLowerCase().includes(query));
-        if (!matchName && !matchVietName && !matchCategory && !matchBenefit) {
+    return products
+      .filter((product) => {
+        if (currentCategory !== 'all' && product.category !== currentCategory) {
           return false;
         }
-      }
-      return true;
-    }).sort((a, b) => {
-      if (sortBy === 'price-asc') return a.price - b.price;
-      if (sortBy === 'price-desc') return b.price - a.price;
-      if (sortBy === 'rating') return b.rating - a.rating;
-      return 0;
-    });
+        if (selectedLight !== 'all' && product.lightRequirement !== selectedLight) {
+          return false;
+        }
+        if (selectedFengShui !== 'all' && product.fengShuiElement !== selectedFengShui) {
+          return false;
+        }
+        if (searchQuery.trim() !== '') {
+          const query = searchQuery.toLowerCase();
+          const matchName = product.name.toLowerCase().includes(query);
+          const matchSubName = product.vietnameseName.toLowerCase().includes(query);
+          const matchSciName = product.scientificName.toLowerCase().includes(query);
+          const matchDesc = product.shortDescription.toLowerCase().includes(query);
+          const matchCategory = product.categoryLabel.toLowerCase().includes(query);
+          const matchBrand = product.fengShuiElement.toLowerCase().includes(query);
+          const matchBenefit = product.benefits.some((b: string) => b.toLowerCase().includes(query));
+          if (!matchName && !matchSubName && !matchSciName && !matchDesc && !matchCategory && !matchBrand && !matchBenefit) {
+            return false;
+          }
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === 'price-asc') return a.price - b.price;
+        if (sortBy === 'price-desc') return b.price - a.price;
+        if (sortBy === 'rating') return b.rating - a.rating;
+        return 0;
+      });
   }, [products, currentCategory, selectedLight, selectedFengShui, searchQuery, sortBy]);
 
-  // Featured 6 plants displayed on Homepage
-  const featuredHomepagePlants = useMemo(() => {
+  // Featured 6 products displayed on Homepage
+  const featuredHomepageGear = useMemo(() => {
     return products.slice(0, 6);
   }, [products]);
 
   return (
-    <div className="min-h-screen bg-[#FBFBFA] flex flex-col font-sans w-full max-w-full overflow-x-hidden">
-      {/* Top Header Navigation (Cố định ở đầu trang với các mục điều hướng chuyển trang) */}
+    <div className="min-h-screen bg-[#F4F7FB] flex flex-col font-sans w-full max-w-full overflow-x-hidden">
+      {/* Top Header Navigation */}
       <Header
         currentPage={currentPage}
         onNavigate={navigateTo}
@@ -213,7 +230,6 @@ function ShopContent() {
           ======================================================== */}
       {currentPage === 'home' && (
         <main className="flex-1">
-          {/* Grand Hero with Full-Bleed Courtyard Background Image */}
           <FadeIn direction="up">
             <Hero
               onExploreClick={() => navigateTo('products')}
@@ -221,36 +237,35 @@ function ShopContent() {
             />
           </FadeIn>
 
-          {/* Các Mục Điều Hướng Ra Trang Chính (Homepage Navigation Portal Hub) */}
           <FadeIn direction="up" delay={80}>
             <HomeFunctionHub onNavigate={navigateTo} />
           </FadeIn>
 
-          {/* Featured Plants Preview on Homepage */}
+          {/* Featured Networking & Telecom Products Preview on Homepage */}
           <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
             <FadeIn direction="up">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold tracking-wider text-[#3D6944] uppercase mb-1">
-                    <Sparkles className="w-4 h-4 text-emerald-600" />
-                    <span>Bộ Sưu Tập Tiêu Biểu</span>
+                  <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold tracking-wider text-blue-700 uppercase mb-1">
+                    <Sparkles className="w-4 h-4 text-blue-600" />
+                    <span>Hạ Tầng Mạng, Camera & Truyền Thông Tiêu Biểu</span>
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#142918]">
-                    Tác Phẩm Cây Cảnh & Bonsai Bán Chạy Nhất
+                  <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#0F172A]">
+                    Thiết Bị Mạng, Camera & Điện Tử Bán Chạy
                   </h2>
                 </div>
                 <button
                   onClick={() => navigateTo('products')}
-                  className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#1F4C27] hover:text-[#123118] bg-[#EAEFEA] hover:bg-[#DEE7DE] px-5 py-3 rounded-xl transition-all cursor-pointer self-start sm:self-auto group border border-[#2B402E]/10"
+                  className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#0F172A] hover:text-blue-700 bg-white hover:bg-blue-50 px-5 py-3 rounded-xl transition-all cursor-pointer self-start sm:self-auto group border border-slate-200 hover:border-blue-300"
                 >
-                  <span>Xem tất cả {products.length}+ tác phẩm</span>
+                  <span>Xem tất cả {products.length}+ thiết bị</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </button>
               </div>
 
-              {/* 6 Featured Plants Grid */}
+              {/* 6 Featured Hardware Cards Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                {featuredHomepagePlants.map((product) => (
+                {featuredHomepageGear.map((product) => (
                   <ProductCard
                     key={product.id}
                     product={product}
@@ -263,76 +278,76 @@ function ShopContent() {
               <div className="mt-12 text-center">
                 <button
                   onClick={() => navigateTo('products')}
-                  className="inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-[#1B3520] hover:bg-[#284E2F] text-white font-semibold text-sm sm:text-base rounded-xl shadow-md transition-all active:scale-98 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm sm:text-base rounded-xl shadow-md transition-all active:scale-98 cursor-pointer"
                 >
-                  <Sprout className="w-5 h-5 text-emerald-400" />
-                  <span>Khám Phá Toàn Bộ Cửa Hàng Cây Cảnh</span>
-                  <ArrowRight className="w-5 h-5" />
+                  <Router className="w-5 h-5 text-sky-300" />
+                  <span>Khám Phá Toàn Bộ Kho {products.length} Thiết Bị 3L Tech</span>
+                  <ArrowRight className="w-5 h-5 text-sky-300" />
                 </button>
               </div>
             </FadeIn>
           </section>
 
-          {/* Quick Care Guide Highlight */}
-          <section className="bg-white border-y border-[#2A3B2C]/10 py-16">
+          {/* Quick Technical Guide Highlight */}
+          <section className="bg-white border-y border-slate-200 py-16">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-5 space-y-4">
-                  <span className="text-xs sm:text-sm font-semibold tracking-wider text-[#3D6944] uppercase block">
-                    Cẩm Nang Dưỡng Cây
+                  <span className="text-xs sm:text-sm font-semibold tracking-wider text-blue-700 uppercase block">
+                    Cẩm Nang Kỹ Thuật 3L Tech
                   </span>
-                  <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#142817] leading-tight">
-                    Nuôi cây không khó khi bạn hiểu nhịp thở của tự nhiên
+                  <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#0F172A] leading-tight">
+                    Vận hành hệ thống mạng, camera và viễn thông thông suốt 24/7
                   </h2>
-                  <p className="text-sm sm:text-base text-[#546A57] leading-relaxed">
-                    Tại 3L Garden, chúng tôi không chỉ bán cây mà còn đồng hành chăm sóc trọn đời. Từ kỹ thuật tưới nước "bất can bất tưới" đến cách đo ánh sáng phòng máy lạnh đều được nghệ nhân ghi chú tỉ mỉ.
+                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                    Tại 3L Tech, chúng tôi đồng hành kỹ thuật trọn đời cùng doanh nghiệp và gia đình. Từ thiết kế sơ đồ Wi-Fi 7 Mesh, chia VLAN cho Switch PoE+, lắp đặt Camera an ninh đến cấu hình tổng đài VoIP và nguồn dự phòng UPS đều được hướng dẫn bài bản.
                   </p>
                   <div className="pt-2 flex flex-wrap gap-3">
                     <button
                       onClick={() => navigateTo('guide')}
-                      className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-[#265730] hover:bg-[#316E3E] text-white text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer"
+                      className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer"
                     >
-                      <BookOpen className="w-4 h-4" />
-                      <span>Xem Sổ Tay Chăm Sóc Chi Tiết</span>
+                      <BookOpen className="w-4 h-4 text-sky-300" />
+                      <span>Xem Cẩm Nang Kỹ Thuật Chi Tiết</span>
                     </button>
                     <button
                       onClick={() => openChat()}
-                      className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-[#F0F4EF] hover:bg-[#E3EBE1] text-[#1E3E24] text-xs sm:text-sm font-semibold border border-[#2B402E]/15 transition-all cursor-pointer"
+                      className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 text-xs sm:text-sm font-semibold border border-blue-200 transition-all cursor-pointer"
                     >
-                      <Sparkles className="w-4 h-4 text-emerald-600" />
-                      <span>Hỏi Bác Sĩ Cây AI</span>
+                      <Sparkles className="w-4 h-4 text-blue-600" />
+                      <span>Hỏi Kỹ Sư Mạng AI</span>
                     </button>
                   </div>
                 </div>
 
                 <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="p-5 rounded-2xl bg-[#FBFBFA] border border-[#2B402E]/10">
-                    <div className="w-8 h-8 rounded-lg bg-[#EAF0EA] text-[#295632] flex items-center justify-center font-bold text-xs mb-3">
+                  <div className="p-5 rounded-2xl bg-[#F4F7FB] border border-blue-100">
+                    <div className="w-8 h-8 rounded-lg bg-[#0B1F3A] text-sky-300 flex items-center justify-center font-bold text-xs mb-3">
                       01
                     </div>
-                    <h3 className="text-sm font-semibold text-[#182C1C] mb-1">Tưới Đúng Thời Điểm</h3>
-                    <p className="text-xs text-[#556D59] leading-relaxed">
-                      Chỉ tưới khi 2-3cm đất mặt đã khô ráo hoàn toàn. Thà để cây hơi khát còn hơn để úng nước.
+                    <h3 className="text-sm font-semibold text-[#0F172A] mb-1">Chuẩn Tủ Rack & Nguồn UPS</h3>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      Duy trì nguồn điện sạch qua bộ lưu điện Sine chuẩn và tản nhiệt tủ mạng thông thoáng 20–28°C.
                     </p>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-[#FBFBFA] border border-[#2B402E]/10">
-                    <div className="w-8 h-8 rounded-lg bg-[#EAF0EA] text-[#295632] flex items-center justify-center font-bold text-xs mb-3">
+                  <div className="p-5 rounded-2xl bg-[#F4F7FB] border border-blue-100">
+                    <div className="w-8 h-8 rounded-lg bg-[#0B1F3A] text-sky-300 flex items-center justify-center font-bold text-xs mb-3">
                       02
                     </div>
-                    <h3 className="text-sm font-semibold text-[#182C1C] mb-1">Ánh Sáng Khuếch Tán</h3>
-                    <p className="text-xs text-[#556D59] leading-relaxed">
-                      Đặt cây cách cửa sổ kính từ 1 - 2 mét, tránh nắng gắt buổi trưa làm cháy viền lá non.
+                    <h3 className="text-sm font-semibold text-[#0F172A] mb-1">Kiểm Định 25 Bước & ESD</h3>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      Mỗi camera, router, switch, NAS xuất kho đều được test tải cổng, kiểm Serial chính hãng và đóng gói chống tĩnh điện ESD.
                     </p>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-[#FBFBFA] border border-[#2B402E]/10">
-                    <div className="w-8 h-8 rounded-lg bg-[#EAF0EA] text-[#295632] flex items-center justify-center font-bold text-xs mb-3">
+                  <div className="p-5 rounded-2xl bg-[#F4F7FB] border border-blue-100">
+                    <div className="w-8 h-8 rounded-lg bg-[#0B1F3A] text-sky-300 flex items-center justify-center font-bold text-xs mb-3">
                       03
                     </div>
-                    <h3 className="text-sm font-semibold text-[#182C1C] mb-1">Giá Thể Vi Sinh</h3>
-                    <p className="text-xs text-[#556D59] leading-relaxed">
-                      Đất trộn sẵn xơ dừa lên men, đá perlite và trùn quế giúp rễ thở khỏe, không mùi khó chịu.
+                    <h3 className="text-sm font-semibold text-[#0F172A] mb-1">Hỗ Trợ VLAN · Camera · SIP</h3>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      Hỗ trợ nạp firmware, cấu hình VLAN/VPN từ xa và bảo hành trực tiếp tại Showroom Lô CN7, KCN An Dương.
                     </p>
                   </div>
                 </div>
@@ -341,54 +356,54 @@ function ShopContent() {
           </section>
 
           {/* Customer Reviews & Standards */}
-          <section className="py-16 bg-[#F8F9F7] border-b border-[#2A3B2C]/10">
+          <section className="py-16 bg-[#F4F7FB] border-b border-slate-200">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center max-w-xl mx-auto mb-10">
-                <span className="text-xs sm:text-sm font-semibold tracking-wider text-[#3D6944] uppercase block mb-1">
+                <span className="text-xs sm:text-sm font-semibold tracking-wider text-blue-700 uppercase block mb-1">
                   Đánh Giá Từ Khách Hàng
                 </span>
-                <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#162719]">
-                  Cảm Nhận Từ Những Gia Chủ Yêu Thiên Nhiên
+                <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#0F172A]">
+                  Tin Dùng Bởi Kỹ Sư Mạng & Doanh Nghiệp
                 </h2>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-white p-6 rounded-2xl border border-[#2B402E]/10 flex flex-col justify-between shadow-xs">
+                <div className="bg-white p-6 rounded-2xl border border-slate-200 flex flex-col justify-between shadow-xs">
                   <div>
-                    <Quote className="w-6 h-6 text-[#2E5E36]/30 mb-3" />
-                    <p className="text-xs sm:text-sm text-[#3E5242] leading-relaxed italic">
-                      "Mình đặt cây Bonsai Tùng La Hán về Hải Phòng. Cây đóng thùng gỗ chắc chắn, mở ra lá xanh bóng mướt không rụng 1 cành. Rất thích phong cách gốm sa sành wabi-sabi của 3L Garden."
+                    <Quote className="w-6 h-6 text-blue-600/35 mb-3" />
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed italic">
+                      "Công ty mình ngay trong KCN An Dương ghé trực tiếp Showroom 3L Tech lấy lô Cisco Catalyst 1200-24P-4G và UniFi Pro Max 24 PoE. Hàng chính hãng đầy đủ CO/CQ, kỹ thuật hỗ trợ chia sẵn VLAN rất chuyên nghiệp."
                     </p>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-xs sm:text-sm">
-                    <strong className="block text-[#182C1C]">KTS. Hoàng Minh Trí</strong>
-                    <span className="text-xs text-[#697E6E]">Kiến trúc sư nội thất Hải Phòng</span>
+                  <div className="mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm">
+                    <strong className="block text-[#0F172A]">Hoàng Minh Trí</strong>
+                    <span className="text-xs text-slate-500">Trưởng phòng IT nhà máy tại KCN An Dương</span>
                   </div>
                 </div>
 
-                <div className="bg-white p-6 rounded-2xl border border-[#2B402E]/10 flex flex-col justify-between shadow-xs">
+                <div className="bg-white p-6 rounded-2xl border border-slate-200 flex flex-col justify-between shadow-xs">
                   <div>
-                    <Quote className="w-6 h-6 text-[#2E5E36]/30 mb-3" />
-                    <p className="text-xs sm:text-sm text-[#3E5242] leading-relaxed italic">
-                      "Cây Kim Ngân củ to và dáng vững chãi. Sau 3 tuần cây ra thêm 2 đọt non mập mạp. Rất hài lòng về chất lượng đất vi sinh và tư vấn nhiệt tình của kỹ sư nông nghiệp."
+                    <Quote className="w-6 h-6 text-blue-600/35 mb-3" />
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed italic">
+                      "Đặt Router ASUS ROG Rapture GT-BE98 và hệ thống Camera LIANYUE (Việt Nam) giao hỏa tốc nội thành Hải Phòng nhận chỉ sau 2 giờ. Đóng gói chống tĩnh điện rất kỹ, tốc độ truyền nội bộ 10GbE cực kỳ ổn định."
                     </p>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-xs sm:text-sm">
-                    <strong className="block text-[#182C1C]">Chị Lê Thu Trang</strong>
-                    <span className="text-xs text-[#697E6E]">Gia chủ tại Thủy Nguyên, Hải Phòng</span>
+                  <div className="mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm">
+                    <strong className="block text-[#0F172A]">Chị Lê Thu Trang</strong>
+                    <span className="text-xs text-slate-500">Quản lý vận hành văn phòng tại Hải Phòng</span>
                   </div>
                 </div>
 
-                <div className="bg-white p-6 rounded-2xl border border-[#2B402E]/10 flex flex-col justify-between shadow-xs">
+                <div className="bg-white p-6 rounded-2xl border border-slate-200 flex flex-col justify-between shadow-xs">
                   <div>
-                    <Quote className="w-6 h-6 text-[#2E5E36]/30 mb-3" />
-                    <p className="text-xs sm:text-sm text-[#3E5242] leading-relaxed italic">
-                      "Cây Bàng Singapore thân thẳng đứng tôn hẳn không gian quán cafe lên. Chính sách bảo hành 30 ngày 1 đổi 1 làm mình cực kỳ yên tâm khi mua sắm tại 3L Garden."
+                    <Quote className="w-6 h-6 text-blue-600/35 mb-3" />
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed italic">
+                      "Triển khai Synology DS923+ kèm bộ lưu điện APC Smart-UPS 1500VA và bộ đàm Motorola R7 cho kho vận cảng Hải Phòng. Bảo hành 36 tháng chính hãng và xuất hóa đơn VAT nhanh gọn."
                     </p>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-[#2B402E]/10 text-xs sm:text-sm">
-                    <strong className="block text-[#182C1C]">Anh Đặng Quốc Cường</strong>
-                    <span className="text-xs text-[#697E6E]">Chủ quán The Coffee Corner, TP. Hải Phòng</span>
+                  <div className="mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm">
+                    <strong className="block text-[#0F172A]">Anh Đặng Quốc Cường</strong>
+                    <span className="text-xs text-slate-500">Giám đốc hạ tầng Logistics, Hải Phòng</span>
                   </div>
                 </div>
               </div>
@@ -398,34 +413,34 @@ function ShopContent() {
           {/* Hotline & Consultation CTA Banner */}
           <section className="py-12 bg-white">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="bg-[#172D1B] text-white rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-md">
+              <div className="bg-gradient-to-r from-[#07162E] via-[#0B234A] to-[#1E3A8A] text-white rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-md">
                 <div className="space-y-2 text-center lg:text-left">
                   <h3 className="text-lg sm:text-xl font-serif font-bold">
-                    Bạn chưa biết chọn loại cây nào hợp với không gian và bản mệnh?
+                    Bạn cần tư vấn thiết kế hệ thống mạng, camera, truyền thông hay điện tử doanh nghiệp?
                   </h3>
-                  <p className="text-sm sm:text-base text-[#D1E0D4] max-w-xl">
-                    Đội ngũ nghệ nhân và kỹ sư vườn 3L Garden luôn sẵn sàng hỗ trợ tư vấn cây hợp phong thủy, lượng nắng phòng khách và phòng làm việc miễn phí.
+                  <p className="text-sm sm:text-base text-blue-100 max-w-xl">
+                    Đội ngũ kỹ sư mạng 3L Tech tại Lô CN7, KCN An Dương, P. An Phong luôn sẵn sàng khảo sát mô hình và lên cấu hình tối ưu chi phí miễn phí.
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3 shrink-0">
                   <button
                     onClick={() => openChat()}
-                    className="px-5 py-3.5 bg-[#387642] hover:bg-[#458C51] text-white font-semibold text-xs sm:text-sm rounded-xl transition-all cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 shadow-sm"
+                    className="px-5 py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm rounded-xl transition-all cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 shadow-sm border border-sky-300/30"
                   >
-                    <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
+                    <Sparkles className="w-4 h-4 text-white" />
                     <span>Trò Chuyện Với AI 24/7</span>
                   </button>
                   <button
                     onClick={() => navigateTo('contact')}
-                    className="px-5 py-3.5 bg-[#EBF1EB] hover:bg-[#DEE7DF] text-[#162B1A] font-semibold text-xs sm:text-sm rounded-xl transition-all cursor-pointer whitespace-nowrap"
+                    className="px-5 py-3.5 bg-white hover:bg-blue-50 text-[#0B1F3A] font-semibold text-xs sm:text-sm rounded-xl transition-all cursor-pointer whitespace-nowrap"
                   >
-                    Đến Thăm Showroom Hải Phòng
+                    Đến Showroom KCN An Dương
                   </button>
                   <a
                     href="tel:19008829"
-                    className="px-5 py-3.5 bg-[#2D5A33] hover:bg-[#387040] text-white font-semibold text-xs sm:text-sm rounded-xl transition-all text-center cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5"
+                    className="px-5 py-3.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-xs sm:text-sm rounded-xl transition-all text-center cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5"
                   >
-                    <PhoneCall className="w-4 h-4" />
+                    <PhoneCall className="w-4 h-4 text-sky-300" />
                     <span>Hotline: 1900 8829</span>
                   </a>
                 </div>
@@ -436,36 +451,36 @@ function ShopContent() {
       )}
 
       {/* ========================================================
-          PAGE 2: TRANG SẢN PHẨM & BONSAI (CATALOG)
+          PAGE 2: TRANG SẢN PHẨM (TECH HARDWARE CATALOG)
           ======================================================== */}
       {currentPage === 'products' && (
         <main className="flex-1">
           <Breadcrumb
             items={[
-              { label: 'Sản Phẩm & Bonsai' },
-              ...(currentCategory !== 'all' ? [{ label: products.find(p => p.category === currentCategory)?.categoryLabel || currentCategory }] : [])
+              { label: 'Thiết Bị Mạng, Camera & Điện Tử' },
+              ...(currentCategory !== 'all'
+                ? [{ label: products.find((p) => p.category === currentCategory)?.categoryLabel || currentCategory }]
+                : [])
             ]}
             onNavigate={navigateTo}
           />
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <FadeIn direction="up">
-              {/* Page Title & Subtitle */}
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 pb-6 border-b border-[#2A3B2C]/10">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 pb-6 border-b border-slate-200">
                 <div>
-                  <div className="text-xs font-semibold tracking-wider text-[#3D6944] uppercase mb-1">
-                    Cửa Hàng 3L Garden · Tuyển Chọn Thuần Khí Hậu
+                  <div className="text-xs font-semibold tracking-wider text-blue-700 uppercase mb-1">
+                    Showroom 3L Tech · Chính Hãng Đầy Đủ CO/CQ
                   </div>
-                  <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">
-                    Tất Cả Tác Phẩm Cây Cảnh & Bonsai
+                  <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#0F172A]">
+                    Tất Cả Thiết Bị Mạng, Camera & Điện Tử ({products.length} mẫu)
                   </h1>
                 </div>
-                <p className="text-xs sm:text-sm text-[#546A57] max-w-md">
-                  Mỗi tác phẩm đều được nghệ nhân dưỡng rễ khỏe mạnh từ 6 đến 24 tháng trong chậu gốm sa sành thủ công, sẵn sàng sinh trưởng bền vững trong ngôi nhà bạn.
+                <p className="text-xs sm:text-sm text-slate-600 max-w-md">
+                  Mỗi thiết bị đều đi kèm tem bảo hành chính hãng 24–36 tháng, kiểm định tải cổng 25 bước và đóng gói chống tĩnh điện ESD an toàn tuyệt đối.
                 </p>
               </div>
 
-              {/* Interactive Search & Multi-criteria Filters */}
               <ProductFilter
                 currentCategory={currentCategory}
                 onSelectCategory={setCurrentCategory}
@@ -480,7 +495,6 @@ function ShopContent() {
                 totalFilteredCount={filteredProducts.length}
               />
 
-              {/* Product Grid */}
               {filteredProducts.length > 0 ? (
                 <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
                   {filteredProducts.map((product) => (
@@ -492,11 +506,11 @@ function ShopContent() {
                   ))}
                 </div>
               ) : (
-                <div className="my-16 p-12 bg-white rounded-2xl border border-[#2B402E]/10 text-center max-w-md mx-auto shadow-xs">
-                  <Sprout className="w-12 h-12 text-[#648469] mx-auto mb-3 opacity-60" />
-                  <h3 className="text-base font-semibold text-[#182C1C]">Không tìm thấy sản phẩm phù hợp</h3>
-                  <p className="text-xs text-[#586D5B] mt-1.5 leading-relaxed">
-                    Hãy thử xóa từ khóa tìm kiếm hoặc chọn danh mục "Tất Cả" để xem toàn bộ tác phẩm tại vườn ươm.
+                <div className="my-16 p-12 bg-white rounded-2xl border border-slate-200 text-center max-w-md mx-auto shadow-xs">
+                  <Router className="w-12 h-12 text-blue-600 mx-auto mb-3 opacity-60" />
+                  <h3 className="text-base font-semibold text-[#0F172A]">Không tìm thấy thiết bị phù hợp</h3>
+                  <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                    Hãy thử xóa từ khóa tìm kiếm hoặc chọn danh mục "Tất Cả" để xem toàn bộ thiết bị mạng, camera, viễn thông và điện tử tại 3L Tech.
                   </p>
                   <button
                     onClick={() => {
@@ -505,9 +519,9 @@ function ShopContent() {
                       setSelectedLight('all');
                       setSelectedFengShui('all');
                     }}
-                    className="mt-5 px-5 py-2.5 bg-[#1C3220] text-white text-xs font-semibold rounded-xl hover:bg-[#28482E] transition-colors cursor-pointer"
+                    className="mt-5 px-5 py-2.5 bg-blue-700 text-white text-xs font-semibold rounded-xl hover:bg-blue-800 transition-colors cursor-pointer"
                   >
-                    Xem tất cả {products.length}+ cây cảnh
+                    Xem tất cả {products.length}+ thiết bị
                   </button>
                 </div>
               )}
@@ -522,32 +536,31 @@ function ShopContent() {
       {currentPage === 'about' && (
         <main className="flex-1">
           <Breadcrumb
-            items={[{ label: 'Giới Thiệu 3L Garden' }]}
+            items={[{ label: 'Giới Thiệu 3L Tech' }]}
             onNavigate={navigateTo}
           />
           <FadeIn direction="up">
             <AboutSection />
           </FadeIn>
 
-          {/* Quick CTA to explore catalog or visit showroom */}
-          <section className="bg-[#F8F9F7] py-12 border-b border-[#2A3B2C]/10">
+          <section className="bg-[#F4F7FB] py-12 border-b border-slate-200">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-2xl mx-auto">
-              <h3 className="text-base sm:text-lg font-serif font-bold text-[#152B19] mb-2">
-                Bạn muốn ngắm nhìn các tác phẩm tại vườn?
+              <h3 className="text-base sm:text-lg font-serif font-bold text-[#0F172A] mb-2">
+                Bạn muốn trực tiếp trải nghiệm thiết bị mạng, camera, tổng đài VoIP & tủ NAS?
               </h3>
-              <p className="text-xs text-[#556D58] mb-6">
-                Mời bạn ghé thăm khu thưởng trà bonsai tại Lưu Kiếm, Hải Phòng hoặc khám phá trực tuyến toàn bộ bộ sưu tập được dưỡng khỏe mạnh tại vườn.
+              <p className="text-xs text-slate-600 mb-6">
+                Mời bạn ghé thăm Showroom trải nghiệm thực tế tại Lô CN7, Khu công nghiệp An Dương, Phường An Phong, TP Hải Phòng để test tốc độ 10GbE và tư vấn giải pháp miễn phí cùng kỹ sư.
               </p>
               <div className="flex items-center justify-center gap-3">
                 <button
                   onClick={() => navigateTo('products')}
-                  className="px-6 py-3 bg-[#1C3320] hover:bg-[#27482D] text-white text-xs font-semibold rounded-xl transition-all cursor-pointer shadow-sm"
+                  className="px-6 py-3 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-xl transition-all cursor-pointer shadow-sm"
                 >
-                  Xem Bộ Sưu Tập Cây
+                  Xem Danh Mục Thiết Bị
                 </button>
                 <button
                   onClick={() => navigateTo('contact')}
-                  className="px-6 py-3 bg-white hover:bg-[#EAEFE8] text-[#1B3220] text-xs font-semibold rounded-xl border border-[#2B402E]/20 transition-all cursor-pointer"
+                  className="px-6 py-3 bg-white hover:bg-blue-50 text-[#0F172A] text-xs font-semibold rounded-xl border border-slate-200 transition-all cursor-pointer"
                 >
                   Chỉ Đường Đến Showroom
                 </button>
@@ -558,35 +571,34 @@ function ShopContent() {
       )}
 
       {/* ========================================================
-          PAGE 4: TRANG SỔ TAY CHĂM CÂY (CARE GUIDE)
+          PAGE 4: TRANG CẨM NANG KỸ THUẬT (TECH GUIDE)
           ======================================================== */}
       {currentPage === 'guide' && (
         <main className="flex-1">
           <Breadcrumb
-            items={[{ label: 'Sổ Tay Chăm Sóc Cây' }]}
+            items={[{ label: 'Cẩm Nang Mạng & Thiết Bị Điện Tử' }]}
             onNavigate={navigateTo}
           />
           <FadeIn direction="up">
             <HomeCareGuideSection />
           </FadeIn>
 
-          {/* Quick Ask AI Bar */}
-          <section className="bg-[#F3F6F2] py-10 border-b border-[#2A3B2C]/10">
+          <section className="bg-[#F4F7FB] py-10 border-b border-slate-200">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div>
-                <h4 className="text-sm font-semibold text-[#182C1C]">
-                  Cây của bạn đang có biểu hiện vàng lá, rụng nụ hoặc héo mềm?
+                <h4 className="text-sm font-semibold text-[#0F172A]">
+                  Bạn phân vân giữa ASUS Wi-Fi 7 Mesh, Camera LIANYUE, Switch Cisco PoE+ hay NAS Synology cho doanh nghiệp?
                 </h4>
-                <p className="text-xs text-[#546A57]">
-                  Trò chuyện với Trợ lý AI 3L Garden để được chẩn đoán nguyên nhân và kê toa phục hồi cây trong 30 giây.
+                <p className="text-xs text-slate-600">
+                  Trò chuyện với Trợ lý AI 3L Tech để được gợi ý cấu hình hạ tầng chuẩn ngân sách trong 30 giây.
                 </p>
               </div>
               <button
                 onClick={() => openChat()}
-                className="px-5 py-2.5 bg-[#265930] hover:bg-[#326F3E] text-white text-xs font-semibold rounded-xl flex items-center gap-2 cursor-pointer shadow-xs whitespace-nowrap shrink-0"
+                className="px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-xl flex items-center gap-2 cursor-pointer shadow-xs whitespace-nowrap shrink-0"
               >
-                <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
-                <span>Bắt Đầu Chẩn Đoán AI</span>
+                <Sparkles className="w-3.5 h-3.5 text-sky-300" />
+                <span>Bắt Đầu Tư Vấn AI</span>
               </button>
             </div>
           </section>
@@ -661,22 +673,22 @@ function ShopContent() {
       {currentPage === 'favorites' && (
         <main className="flex-1">
           <Breadcrumb
-            items={[{ label: 'Cây Cảnh Yêu Thích' }]}
+            items={[{ label: 'Thiết Bị Yêu Thích' }]}
             onNavigate={navigateTo}
           />
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <FadeIn direction="up">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 pb-6 border-b border-[#2A3B2C]/10">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 pb-6 border-b border-slate-200">
                 <div>
-                  <div className="text-xs font-semibold tracking-wider text-[#3D6944] uppercase mb-1">
+                  <div className="text-xs font-semibold tracking-wider text-blue-700 uppercase mb-1">
                     Bộ Sưu Tập Của Bạn
                   </div>
-                  <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#142817]">
-                    Danh Sách Cây Cảnh Yêu Thích ({favoriteProducts.length})
+                  <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#0F172A]">
+                    Danh Sách Thiết Bị Yêu Thích ({favoriteProducts.length})
                   </h1>
                 </div>
-                <p className="text-xs sm:text-sm text-[#546A57] max-w-md">
-                  Những tác phẩm bạn đã lưu lại để tham khảo, nhận tư vấn phong thủy hoặc đặt mua sau.
+                <p className="text-xs sm:text-sm text-slate-600 max-w-md">
+                  Những mẫu camera, router Wi-Fi 7, switch PoE+, tổng đài VoIP hay tủ lưu trữ NAS bạn đã lưu lại để so sánh thông số hoặc đặt mua sau.
                 </p>
               </div>
 
@@ -691,17 +703,17 @@ function ShopContent() {
                   ))}
                 </div>
               ) : (
-                <div className="my-16 p-12 bg-white rounded-2xl border border-[#2B402E]/10 text-center max-w-md mx-auto shadow-xs">
+                <div className="my-16 p-12 bg-white rounded-2xl border border-slate-200 text-center max-w-md mx-auto shadow-xs">
                   <Heart className="w-12 h-12 text-rose-400 mx-auto mb-3 opacity-60" />
-                  <h3 className="text-base font-semibold text-[#182C1C]">Chưa có cây cảnh yêu thích</h3>
-                  <p className="text-xs text-[#586D5B] mt-1.5 leading-relaxed">
-                    Hãy bấm vào biểu tượng trái tim ở từng cây cảnh để lưu lại tác phẩm yêu thích của bạn.
+                  <h3 className="text-base font-semibold text-[#0F172A]">Chưa có thiết bị yêu thích</h3>
+                  <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                    Hãy bấm vào biểu tượng trái tim ở từng camera, router, switch hoặc thiết bị điện tử để lưu lại danh sách yêu thích của bạn.
                   </p>
                   <button
                     onClick={() => navigateTo('products')}
-                    className="mt-5 px-5 py-2.5 bg-[#1C3220] text-white text-xs font-semibold rounded-xl hover:bg-[#28482E] transition-colors cursor-pointer"
+                    className="mt-5 px-5 py-2.5 bg-blue-700 text-white text-xs font-semibold rounded-xl hover:bg-blue-800 transition-colors cursor-pointer"
                   >
-                    Khám phá bộ sưu tập cây
+                    Khám phá kho thiết bị 3L Tech
                   </button>
                 </div>
               )}
@@ -738,7 +750,7 @@ function ShopContent() {
 
       <CareGuideDrawer />
 
-      {/* AI Botanical Consultant Chat Widget */}
+      {/* AI Tech Consultant Chat Widget */}
       <AiChatWidget />
 
       {/* Mobile Bottom Thumb Navigation */}

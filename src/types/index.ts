@@ -1,16 +1,52 @@
-export type PlantCategory = 'all' | 'indoor' | 'bonsai' | 'fengshui' | 'desktop' | 'planters';
+export type PlantCategory =
+  | 'all'
+  | 'router_wifi'
+  | 'switch_enterprise'
+  | 'telecom_voip'
+  | 'radio_5g'
+  | 'electronics_power'
+  | 'camera_security';
+export type TechCategory = PlantCategory;
 
-export type PageId = 'home' | 'products' | 'about' | 'guide' | 'tracking' | 'vouchers' | 'contact' | 'admin' | 'favorites';
+export type PageId =
+  | 'home'
+  | 'products'
+  | 'about'
+  | 'guide'
+  | 'tracking'
+  | 'vouchers'
+  | 'contact'
+  | 'admin'
+  | 'favorites';
 
-export type CareLevel = 'Dễ chăm sóc' | 'Trung bình' | 'Cần kinh nghiệm';
-export type LightRequirement = 'Ưa bóng râm' | 'Ánh sáng khuếch tán' | 'Ưa nắng trực tiếp';
+export type CareLevel =
+  | 'Văn Phòng & Gia Đình'
+  | 'Doanh Nghiệp (SMB)'
+  | 'Data Center / Công Nghiệp';
+
+export type LightRequirement =
+  | 'Wi-Fi 7 / 10GbE'
+  | 'Quang SFP+ / PoE+'
+  | '5G / VoIP / Nguồn Điện'
+  | 'Camera Wi-Fi / PoE';
+
+export type DeviceBrand =
+  | 'LIANYUE (Việt Nam)'
+  | 'Cisco'
+  | 'Ubiquiti'
+  | 'ASUS & TP-Link'
+  | 'Yealink & Poly'
+  | 'Motorola & Đa hãng'
+  | 'Synology & APC';
+
+export type CameraBrand = DeviceBrand;
 
 export interface PlantProduct {
   id: string;
   name: string;
   vietnameseName: string;
   scientificName: string;
-  category: 'indoor' | 'bonsai' | 'fengshui' | 'desktop' | 'planters';
+  category: 'router_wifi' | 'switch_enterprise' | 'telecom_voip' | 'radio_5g' | 'electronics_power' | 'camera_security';
   categoryLabel: string;
   price: number;
   originalPrice?: number;
@@ -25,7 +61,7 @@ export interface PlantProduct {
   watering: string;
   height: string;
   potMaterial: string;
-  fengShuiElement: 'Kim' | 'Mộc' | 'Thủy' | 'Hỏa' | 'Thổ' | 'Đa năng';
+  fengShuiElement: DeviceBrand;
   benefits: string[];
   careGuide: {
     light: string;
@@ -37,6 +73,8 @@ export interface PlantProduct {
   inStock: boolean;
   potVariants?: { id: string; name: string; extraPrice: number }[];
 }
+
+export type TechProduct = PlantProduct;
 
 export interface CartItem {
   id: string; // unique item id including variant
@@ -122,4 +160,3 @@ export interface ProductReview {
   adminReply?: string;
   adminReplyAt?: string;
 }
-

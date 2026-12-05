@@ -30,30 +30,32 @@ export function calculateShippingEstimate(params: {
   const addressRaw = (params.address || '').trim();
   const fullText = `${cityRaw} ${districtRaw} ${addressRaw}`.toLowerCase();
 
-  const checkIsBonsaiOrLarge = (p: PlantProduct) =>
-    p.category === 'bonsai' ||
-    p.price >= 2000000 ||
-    /110cm|120cm|130cm/i.test(p.height || '');
+  const checkIsEnterpriseHardware = (p: PlantProduct) =>
+    p.category === 'switch_enterprise' ||
+    p.category === 'electronics_power' ||
+    p.price >= 22000000;
 
-  const hasBonsaiOrLarge = params.product
-    ? checkIsBonsaiOrLarge(params.product)
-    : Boolean(params.items?.some((item) => checkIsBonsaiOrLarge(item.product)));
+  const hasEnterpriseHardware = params.product
+    ? checkIsEnterpriseHardware(params.product)
+    : Boolean(params.items?.some((item) => checkIsEnterpriseHardware(item.product)));
 
   const hasProvidedDetailAddress = addressRaw.length >= 5;
 
   let zoneLabel = 'Tuyến Toàn Quốc';
-  let minDays = 3;
+  let minDays = 2;
   let maxDays = 4;
   let sameDay = false;
-  let minHours = 72;
+  let minHours = 48;
   let maxHours = 96;
-  let methodLabel = 'Xe chuyên chở bọc khung gỗ & bầu giữ ẩm';
+  let methodLabel = 'Chuyển phát nhanh bảo hiểm niêm phong chống tĩnh điện ESD & xốp EPE';
 
-  // Detect Hải Phòng inner vs outer districts
+  // Detect Hải Phòng hub (An Dương / An Phong & inner HP districts) vs outer HP
   if (
     fullText.includes('hải phòng') ||
     fullText.includes('hai phong') ||
-    fullText.includes('lưu kiếm') ||
+    fullText.includes('an dương') ||
+    fullText.includes('an phong') ||
+    fullText.includes('cn7') ||
     fullText.includes('thủy nguyên') ||
     fullText.includes('hồng bàng') ||
     fullText.includes('ngô quyền') ||
@@ -69,20 +71,19 @@ export function calculateShippingEstimate(params: {
       fullText.includes('tiên lãng') ||
       fullText.includes('an lão') ||
       fullText.includes('kiến thụy') ||
-      fullText.includes('an dương') ||
       fullText.includes('dương kinh');
 
     sameDay = true;
     if (isOuterHP) {
       zoneLabel = 'Ngoại thành TP. Hải Phòng';
-      minHours = hasBonsaiOrLarge ? 4 : 3;
-      maxHours = hasBonsaiOrLarge ? 7 : 6;
-      methodLabel = 'Xe giao cây chuyên dụng 3L Garden trong ngày';
+      minHours = hasEnterpriseHardware ? 3 : 2;
+      maxHours = hasEnterpriseHardware ? 6 : 5;
+      methodLabel = 'Kỹ thuật viên 3L Tech giao tận nơi & hỗ trợ cấu hình trong ngày';
     } else {
-      zoneLabel = 'Nội thành & Lưu Kiếm, Hải Phòng';
-      minHours = hasBonsaiOrLarge ? 3 : 2;
-      maxHours = hasBonsaiOrLarge ? 5 : 4;
-      methodLabel = 'Giao hoả tốc trực tiếp từ Vườn ươm 3L Garden';
+      zoneLabel = 'An Dương (P. An Phong) & Nội thành Hải Phòng';
+      minHours = hasEnterpriseHardware ? 2 : 1;
+      maxHours = hasEnterpriseHardware ? 4 : 3;
+      methodLabel = 'Giao hỏa tốc trực tiếp từ Showroom KCN An Dương, P. An Phong';
     }
   } else if (
     fullText.includes('quảng ninh') ||
@@ -104,11 +105,11 @@ export function calculateShippingEstimate(params: {
       fullText.includes('hà nội') || fullText.includes('ha noi')
         ? 'TP. Hà Nội & Lân Cận'
         : 'Tuyến Miền Bắc';
-    minDays = hasBonsaiOrLarge ? 2 : 1;
-    maxDays = hasBonsaiOrLarge ? 3 : 2;
+    minDays = 1;
+    maxDays = 2;
     minHours = minDays * 24;
     maxHours = maxDays * 24;
-    methodLabel = 'Xe tải bảo ôn chuyên tuyến Miền Bắc (bọc khung gỗ)';
+    methodLabel = 'Xe chuyển phát nhanh hỏa tốc Miền Bắc (hộp chống sốc ESD & bảo hiểm 100%)';
   } else if (
     fullText.includes('đà nẵng') ||
     fullText.includes('da nang') ||
@@ -127,11 +128,11 @@ export function calculateShippingEstimate(params: {
       fullText.includes('đà nẵng') || fullText.includes('da nang')
         ? 'TP. Đà Nẵng'
         : 'Tuyến Miền Trung';
-    minDays = hasBonsaiOrLarge ? 3 : 2;
-    maxDays = hasBonsaiOrLarge ? 4 : 3;
+    minDays = 2;
+    maxDays = 3;
     minHours = minDays * 24;
     maxHours = maxDays * 24;
-    methodLabel = 'Vận chuyển nhanh liên tỉnh bọc khung gỗ & gel ẩm';
+    methodLabel = 'Chuyển phát hàng không bảo hiểm thiết bị mạng & viễn thông';
   } else if (
     fullText.includes('hồ chí minh') ||
     fullText.includes('ho chi minh') ||
@@ -147,18 +148,18 @@ export function calculateShippingEstimate(params: {
       fullText.includes('hồ chí minh') || fullText.includes('sài gòn')
         ? 'TP. Hồ Chí Minh'
         : 'Tuyến Miền Nam';
-    minDays = hasBonsaiOrLarge ? 4 : 3;
-    maxDays = hasBonsaiOrLarge ? 5 : 4;
+    minDays = 2;
+    maxDays = hasEnterpriseHardware ? 4 : 3;
     minHours = minDays * 24;
     maxHours = maxDays * 24;
-    methodLabel = 'Vận tải hoả tốc Nam – Bắc có điều hoà & bầu dưỡng ẩm';
+    methodLabel = 'Vận tải hàng không hỏa tốc Hải Phòng – TP.HCM có bảo hiểm giá trị cao';
   } else {
     zoneLabel = cityRaw && cityRaw !== 'Tỉnh khác' ? cityRaw : 'Các tỉnh / thành khác';
-    minDays = hasBonsaiOrLarge ? 4 : 3;
-    maxDays = hasBonsaiOrLarge ? 5 : 4;
+    minDays = hasEnterpriseHardware ? 3 : 2;
+    maxDays = 4;
     minHours = minDays * 24;
     maxHours = maxDays * 24;
-    methodLabel = 'Vận chuyển chuyên biệt toàn quốc bọc khung gỗ';
+    methodLabel = 'Vận chuyển nhanh toàn quốc niêm phong seal & chống tĩnh điện ESD';
   }
 
   let durationLabel = '';
@@ -185,12 +186,12 @@ export function calculateShippingEstimate(params: {
   }
 
   const packagingNote = sameDay
-    ? hasBonsaiOrLarge
-      ? 'Đội ngũ vườn chằng dây cố định chậu gốm & bọc lưới bảo vệ tán bonsai (đã gồm thời gian chuẩn bị).'
-      : 'Giao nguyên chậu kèm túi dưỡng ẩm bầu đất, kiểm tra cây tươi khỏe trước khi nhận.'
-    : hasBonsaiOrLarge
-    ? 'Bao gồm +1 ngày nghệ nhân đóng khung gỗ thông cố định thân/tán Bonsai & bổ sung gel dưỡng ẩm rễ 5 ngày.'
-    : 'Bọc xốp hơi đa lớp + khung nẹp chống gãy lá và túi cấp ẩm tự động suốt hành trình.';
+    ? hasEnterpriseHardware
+      ? 'Kỹ thuật viên showroom KCN An Dương kiểm định 25 bước, niêm phong seal và hỗ trợ test cổng PoE/tốc độ mạng trực tiếp khi giao (đã gồm thời gian chuẩn bị).'
+      : 'Giao nguyên hộp chính hãng bọc chống tĩnh điện ESD, kiểm tra số serial & tem bảo hành trước khi nhận.'
+    : hasEnterpriseHardware
+    ? 'Bao gồm thùng chống sốc xốp EPE 3 lớp + túi chống tĩnh điện ESD, niêm phong chống va đập & bảo hiểm 100% giá trị thiết bị.'
+    : 'Bọc xốp chống sốc đa lớp, túi chống tĩnh điện ESD và tem niêm phong kiểm định suốt hành trình.';
 
   return {
     zoneLabel,
@@ -198,7 +199,7 @@ export function calculateShippingEstimate(params: {
     estimatedDateRange,
     methodLabel,
     packagingNote,
-    hasBonsaiOrLarge,
+    hasBonsaiOrLarge: hasEnterpriseHardware,
     hasProvidedDetailAddress,
     minHours,
     maxHours

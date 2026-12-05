@@ -32,8 +32,8 @@ interface HeaderProps {
 type CustomerNotifFilter = 'all' | 'order' | 'promo' | 'holiday';
 
 const DELIVERY_STATUS_TEXT: Record<Order['deliveryStatus'], string> = {
-  confirmed: 'Chờ duyệt & chuẩn bị cây',
-  packing: 'Đã duyệt · Đang đóng khung',
+  confirmed: 'Chờ duyệt & kiểm định thiết bị',
+  packing: 'Đã duyệt · Đang đóng chống sốc ESD',
   shipping: 'Đang giao đến bạn',
   delivered: 'Giao thành công'
 };
@@ -56,7 +56,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
       return;
     }
     try {
-      const saved = localStorage.getItem(`3l_garden_read_notifs_${currentUser.id}`);
+      const saved = localStorage.getItem(`3l_tech_read_notifs_${currentUser.id}`);
       setReadNotifIds(saved ? JSON.parse(saved) : []);
     } catch {
       setReadNotifIds([]);
@@ -67,7 +67,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
     setReadNotifIds(ids);
     if (!currentUser?.id) return;
     try {
-      localStorage.setItem(`3l_garden_read_notifs_${currentUser.id}`, JSON.stringify(ids));
+      localStorage.setItem(`3l_tech_read_notifs_${currentUser.id}`, JSON.stringify(ids));
     } catch {}
   };
 
@@ -167,7 +167,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
     { id: 'home', label: 'Trang Chủ' },
     { id: 'products', label: 'Sản Phẩm' },
     { id: 'about', label: 'Giới Thiệu' },
-    { id: 'guide', label: 'Sổ Tay Chăm Sóc' },
+    { id: 'guide', label: 'Cẩm Nang Kỹ Thuật' },
     { id: 'tracking', label: isStaffOrAdmin ? 'Tra Cứu Đơn' : 'Theo Dõi Đơn' },
     { id: 'vouchers', label: 'Ưu Đãi' },
     { id: 'contact', label: 'Liên Hệ' }
@@ -175,29 +175,29 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-[#FBFBFA]/95 backdrop-blur-md border-b border-[#2A3B2C]/10 transition-colors w-full max-w-full overflow-x-clip">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-blue-900/10 transition-colors w-full max-w-full overflow-x-clip shadow-2xs">
         {/* Slim Promotional Trust Bar */}
-        <div className="bg-[#1A2E1D] text-[#DCE6DD] text-xs sm:text-sm py-2 px-3 sm:px-4 text-center font-medium tracking-wide">
-          <div className="flex items-center justify-center flex-wrap gap-x-2 gap-y-0.5 max-w-7xl mx-auto">
+        <div className="bg-[#0B1F3A] text-blue-100 text-xs sm:text-sm py-2 px-3 sm:px-4 text-center font-medium tracking-wide">
+          <div className="flex items-center justify-center flex-wrap gap-x-2.5 gap-y-0.5 max-w-7xl mx-auto">
             <button
               onClick={() => onNavigate('about')}
-              className="hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+              className="hover:text-sky-300 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <span>Bảo hành 1 đổi 1 (30 ngày)</span>
+              <span>Bảo hành chính hãng 24–36 tháng</span>
             </button>
-            <span className="text-[#567E5B]">·</span>
+            <span className="text-blue-400/50">·</span>
             <button
               onClick={() => onNavigate('vouchers')}
-              className="hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+              className="hover:text-sky-300 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <span>Freeship đơn từ 1.000.000₫</span>
+              <span>Freeship bảo hiểm đơn từ 2.000.000₫</span>
             </button>
-            <span className="hidden md:inline text-[#567E5B]">·</span>
+            <span className="hidden md:inline text-blue-400/50">·</span>
             <button
               onClick={() => onNavigate('contact')}
-              className="hidden md:inline hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+              className="hidden md:inline hover:text-sky-300 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <span>Showroom Hải Phòng: Số 11 đường số 10, Phường Lưu Kiếm</span>
+              <span>Showroom: Lô CN7, KCN An Dương, P. An Phong, TP Hải Phòng</span>
             </button>
           </div>
         </div>
@@ -209,32 +209,32 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
             type="button"
             onClick={() => onNavigate('home')}
             className="group flex items-center gap-2 sm:gap-2.5 min-w-0 transition-opacity hover:opacity-95 text-left cursor-pointer shrink-0"
-            aria-label="3L Garden Trang chủ"
+            aria-label="3L Tech Trang chủ"
           >
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#172D1B] flex items-center justify-center text-[#EAF3EC] shadow-sm border border-[#2D5A34]/30 group-hover:bg-[#203D25] group-hover:border-[#4B8355]/50 transition-all duration-300 shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-700 flex items-center justify-center text-white shadow-sm border border-blue-500/40 group-hover:bg-blue-600 transition-all duration-300 shrink-0">
               <svg
                 viewBox="0 0 24 24"
-                className="w-4 h-4 sm:w-5 sm:h-5 text-[#73CE87] transition-transform duration-300 group-hover:scale-110"
+                className="w-4 h-4 sm:w-5 sm:h-5 text-sky-200 transition-transform duration-300 group-hover:scale-110"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                <path d="M12 21V11" />
-                <path d="M12 11C8.5 11 6 8.5 6 5c3.5 0 6 2.5 6 6z" />
-                <path d="M12 15c3 0 6-2 6-5-3 0-6 1.5-6 5z" />
+                <rect x="2" y="14" width="20" height="6" rx="2" />
+                <path d="M6 14v-2m12 2v-2M5 8a10 10 0 0 1 14 0M8.5 11a5 5 0 0 1 7 0" />
+                <circle cx="12" cy="17" r="1" />
               </svg>
             </div>
-            <span className="text-lg sm:text-2xl font-serif font-bold tracking-tight text-[#142617] group-hover:text-[#234A29] transition-colors flex items-baseline">
+            <span className="text-lg sm:text-2xl font-serif font-bold tracking-tight text-[#0B1F3A] group-hover:text-blue-800 transition-colors flex items-baseline">
               <span className="font-extrabold tracking-tight">3L</span>
-              <span className="font-serif italic font-normal text-[#2B5C33] ml-1 sm:ml-1.5">Garden</span>
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#3A7545] ml-0.5 sm:ml-1 mb-0.5 sm:mb-1" />
+              <span className="font-serif italic font-normal text-blue-600 ml-1 sm:ml-1.5">Tech</span>
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-600 ml-0.5 sm:ml-1 mb-0.5 sm:mb-1" />
             </span>
           </button>
 
           {/* Zone 2: Multi-Page Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-5 xl:gap-6 text-[15px] font-medium text-[#465A49]">
+          <nav className="hidden lg:flex items-center gap-5 xl:gap-6 text-[15px] font-medium text-slate-600">
             {navItems.map((item) => {
               const isActive = currentPage === item.id;
               return (
@@ -243,8 +243,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                   onClick={() => onNavigate(item.id)}
                   className={`relative py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? 'text-[#142B18] font-bold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2.5px] after:bg-[#2E683E] after:rounded-full'
-                      : 'text-[#465A49] hover:text-[#162719]'
+                      ? 'text-blue-700 font-bold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2.5px] after:bg-blue-600 after:rounded-full'
+                      : 'text-slate-600 hover:text-blue-700'
                   }`}
                 >
                   {item.label}
@@ -255,19 +255,18 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
 
           {/* Zone 3: Actions (Quản trị Admin, Tìm kiếm, Giỏ hàng icon, Thông báo, Menu) */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Admin Management Button (only shown when logged in as Admin) */}
             {isAdmin && (
               <button
                 onClick={() => onNavigate('admin')}
                 aria-label="Mở bảng quản lý Admin"
                 className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-xs shrink-0 ${
                   currentPage === 'admin'
-                    ? 'bg-[#18361E] text-white border border-[#2B402E]'
-                    : 'bg-emerald-100/90 hover:bg-emerald-200 text-emerald-950 border border-emerald-500/40'
+                    ? 'bg-[#0B1F3A] text-white border border-blue-900'
+                    : 'bg-blue-100 hover:bg-blue-200 text-blue-900 border border-blue-400/50'
                 }`}
-                title="Mở Bảng Quản Trị Website 3L Garden"
+                title="Mở Bảng Quản Trị Website 3L Tech"
               >
-                <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0" />
                 <span className="hidden sm:inline">Quản Trị</span>
               </button>
             )}
@@ -275,9 +274,9 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
             {/* Search Trigger */}
             <button
               onClick={onOpenSearch}
-              aria-label="Tìm kiếm sản phẩm cây cảnh"
-              className="p-2 text-[#384A3B] hover:text-[#162719] hover:bg-[#EEF1EB] rounded-xl transition-colors cursor-pointer shrink-0"
-              title="Tìm kiếm cây cảnh"
+              aria-label="Tìm kiếm thiết bị mạng và truyền thông"
+              className="p-2 text-slate-600 hover:text-blue-700 hover:bg-blue-50 rounded-xl transition-colors cursor-pointer shrink-0"
+              title="Tìm kiếm camera, router, switch, VoIP, NAS"
             >
               <Search className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
@@ -291,23 +290,23 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                   ? `Giỏ hàng (${totalItems} sản phẩm)`
                   : 'Đăng nhập để sử dụng giỏ hàng'
               }
-              className={`relative p-2.5 bg-[#1C3320] hover:bg-[#27452D] text-white rounded-xl shadow-sm transition-all active:scale-95 cursor-pointer shrink-0 ${
-                isCartShaking ? 'ring-2 ring-[#4CAF50]/60 ring-offset-2' : ''
+              className={`relative p-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl shadow-sm transition-all active:scale-95 cursor-pointer shrink-0 ${
+                isCartShaking ? 'ring-2 ring-blue-500/60 ring-offset-2' : ''
               }`}
             >
               <ShoppingBag
                 className={`w-4 h-4 sm:w-5 sm:h-5 transition-transform ${
-                  isCartShaking ? 'animate-cart-shake text-[#88EB9E]' : ''
+                  isCartShaking ? 'animate-cart-shake text-sky-200' : ''
                 }`}
               />
               <span
                 key={totalItems}
                 className={`absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-mono font-bold flex items-center justify-center border border-white shadow-xs transition-all ${
                   isCartShaking
-                    ? 'animate-badge-pop bg-[#43A047] text-white scale-115'
+                    ? 'animate-badge-pop bg-sky-500 text-white scale-115'
                     : totalItems > 0
-                    ? 'bg-[#3D8B49] text-white'
-                    : 'bg-[#4D6351] text-[#EAF2EC]'
+                    ? 'bg-sky-500 text-white'
+                    : 'bg-slate-500 text-white'
                 }`}
               >
                 {totalItems}
@@ -326,8 +325,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
               }
               className={`relative p-2.5 rounded-xl border transition-all active:scale-95 cursor-pointer shrink-0 ${
                 isNotifOpen
-                  ? 'bg-[#1C3320] text-white border-[#1C3320]'
-                  : 'bg-[#EEF2EC] hover:bg-[#E0E7DC] text-[#1A3420] border-[#2B402E]/15'
+                  ? 'bg-[#0B1F3A] text-white border-[#0B1F3A]'
+                  : 'bg-blue-50/70 hover:bg-blue-100 text-[#0B1F3A] border-blue-200/80'
               }`}
             >
               <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -344,21 +343,21 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
               aria-label="Mở menu tài khoản & điều hướng"
               className={`flex items-center gap-1.5 sm:gap-2 p-2 sm:px-3.5 sm:py-2 rounded-xl border transition-all cursor-pointer shrink-0 ${
                 isAdmin
-                  ? 'bg-[#EAF3EC] border-emerald-600/40 text-[#14321A]'
-                  : 'bg-[#EEF2EC] hover:bg-[#E0E7DC] text-[#1A3420] border-[#2B402E]/15'
+                  ? 'bg-blue-50 border-blue-400/50 text-[#0B1F3A]'
+                  : 'bg-blue-50/70 hover:bg-blue-100 text-[#0B1F3A] border-blue-200/80'
               }`}
               title="Menu tài khoản & các trang"
             >
               {currentUser ? (
                 <div
                   className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full text-white text-[11px] font-bold flex items-center justify-center uppercase shrink-0 ${
-                    isAdmin ? 'bg-emerald-800' : isStaff ? 'bg-sky-700' : 'bg-[#1C3220]'
+                    isAdmin ? 'bg-blue-700' : isStaff ? 'bg-sky-600' : 'bg-[#0B1F3A]'
                   }`}
                 >
                   {isAdmin ? 'A' : currentUser.fullName.charAt(0)}
                 </div>
               ) : (
-                <Menu className="w-4 h-4 sm:w-5 sm:h-5 text-[#1C3220]" />
+                <Menu className="w-4 h-4 sm:w-5 sm:h-5 text-[#0B1F3A]" />
               )}
               <span className="hidden md:inline text-xs sm:text-sm font-semibold">
                 {currentUser ? (isAdmin ? 'Admin' : currentUser.fullName.split(' ').slice(-1)[0]) : 'Menu'}
@@ -372,19 +371,19 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
       {isNotifOpen && (
         <>
           <div
-            className="fixed inset-0 z-40 bg-black/20 backdrop-blur-[1px]"
+            className="fixed inset-0 z-40 bg-slate-900/30 backdrop-blur-[1px]"
             onClick={() => setIsNotifOpen(false)}
           />
           <div
-            className="fixed top-[102px] sm:top-[110px] right-3 sm:right-6 z-50 w-[min(94vw,400px)] max-h-[calc(100vh-120px)] flex flex-col bg-white rounded-2xl shadow-2xl border border-[#2B402E]/15 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200"
+            className="fixed top-[102px] sm:top-[110px] right-3 sm:right-6 z-50 w-[min(94vw,400px)] max-h-[calc(100vh-120px)] flex flex-col bg-white rounded-2xl shadow-2xl border border-blue-200 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Popover Header */}
-            <div className="px-5 py-3.5 bg-[#FBFBFA] border-b border-[#2B402E]/10 flex items-center justify-between gap-2">
+            <div className="px-5 py-3.5 bg-blue-50/70 border-b border-blue-100 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <Bell className="w-5 h-5 text-[#2C5E35] shrink-0" />
+                <Bell className="w-5 h-5 text-blue-600 shrink-0" />
                 <div className="min-w-0">
-                  <h3 className="text-base font-serif font-bold text-[#182C1C] truncate">
+                  <h3 className="text-base font-serif font-bold text-[#0F172A] truncate">
                     {!currentUser
                       ? 'Trung Tâm Thông Báo'
                       : isStaffOrAdmin
@@ -398,7 +397,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                   <button
                     type="button"
                     onClick={markAllCustomerRead}
-                    className="text-xs font-semibold text-[#2A5E33] hover:underline cursor-pointer px-1.5 py-0.5"
+                    className="text-xs font-semibold text-blue-700 hover:underline cursor-pointer px-1.5 py-0.5"
                   >
                     Đọc tất cả
                   </button>
@@ -407,7 +406,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                   type="button"
                   onClick={() => setIsNotifOpen(false)}
                   aria-label="Đóng thông báo"
-                  className="p-1.5 rounded-lg text-[#556958] hover:text-[#182C1C] hover:bg-[#EEF1EB] cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-500 hover:text-[#0F172A] hover:bg-blue-100/70 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -417,12 +416,12 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
             {/* Case 1: Unauthenticated Guest */}
             {!currentUser && (
               <div className="p-5 text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-[#EEF2EB] text-[#2C5E35] flex items-center justify-center mx-auto">
+                <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
                   <Bell className="w-6 h-6" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#182C1C]">Đăng nhập để nhận thông báo</h4>
-                  <p className="text-xs text-[#556D58] mt-1 leading-relaxed">
+                  <h4 className="text-sm font-bold text-[#0F172A]">Đăng nhập để nhận thông báo</h4>
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
                     Khách hàng nhận thông báo đơn hàng, mã khuyến mại & phiếu giảm giá ngày lễ. Nhân viên và Admin nhận thông báo duyệt đơn hàng mới.
                   </p>
                 </div>
@@ -433,7 +432,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                       setIsNotifOpen(false);
                       openAuth('login');
                     }}
-                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-[#1C3220] hover:bg-[#28482E] text-white text-xs font-semibold rounded-xl cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-xl cursor-pointer"
                   >
                     <LogIn className="w-3.5 h-3.5" />
                     <span>Đăng nhập</span>
@@ -444,31 +443,31 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                       setIsNotifOpen(false);
                       openAuth('register');
                     }}
-                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-[#EEF2EC] hover:bg-[#DFE7DC] text-[#182C1C] text-xs font-semibold rounded-xl cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-blue-50 hover:bg-blue-100 text-[#0B1F3A] text-xs font-semibold rounded-xl cursor-pointer"
                   >
-                    <UserPlus className="w-3.5 h-3.5 text-[#2C5E35]" />
+                    <UserPlus className="w-3.5 h-3.5 text-blue-600" />
                     <span>Đăng ký</span>
                   </button>
                 </div>
               </div>
             )}
 
-            {/* Case 2: Admin or Staff — Order Approval Notifications */}
+            {/* Case 2: Admin or Staff — Order Approval Notifications (Tall vertical layout preserved) */}
             {currentUser && isStaffOrAdmin && (
               <div className="flex flex-col flex-1 min-h-0">
-                <div className="px-4 py-2.5 bg-emerald-50/80 border-b border-emerald-200/70 flex items-center justify-between text-xs shrink-0">
-                  <span className="font-semibold text-emerald-900">
+                <div className="px-4 py-2.5 bg-[#0B1F3A] text-white border-b border-blue-900 flex items-center justify-between text-xs shrink-0">
+                  <span className="font-semibold text-blue-100">
                     Quyền: {isAdmin ? 'Quản Trị Viên (Admin)' : 'Nhân Viên (Staff)'}
                   </span>
-                  <span className="font-mono font-bold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-md">
+                  <span className="font-mono font-bold text-blue-950 bg-sky-300 px-2.5 py-0.5 rounded-md">
                     {pendingApprovalCount} đơn chờ duyệt
                   </span>
                 </div>
 
-                <div className="min-h-[360px] sm:min-h-[440px] max-h-[calc(100vh-260px)] overflow-y-auto divide-y divide-[#2B402E]/10 flex-1">
+                <div className="min-h-[360px] sm:min-h-[440px] max-h-[calc(100vh-260px)] overflow-y-auto divide-y divide-slate-200 flex-1">
                   {sortedApprovalOrders.length === 0 ? (
-                    <div className="h-full min-h-[320px] p-8 flex flex-col items-center justify-center text-center text-sm text-[#5E7261]">
-                      <PackageCheck className="w-10 h-10 mb-2.5 text-[#4B7351] opacity-60" />
+                    <div className="h-full min-h-[320px] p-8 flex flex-col items-center justify-center text-center text-sm text-slate-500">
+                      <PackageCheck className="w-10 h-10 mb-2.5 text-slate-400" />
                       <span>Chưa có đơn hàng nào cần duyệt trên hệ thống.</span>
                     </div>
                   ) : (
@@ -479,19 +478,19 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                         <div
                           key={order.id}
                           className={`p-4 sm:px-5 transition-colors ${
-                            isPending ? 'bg-amber-50/45' : 'bg-white'
+                            isPending ? 'bg-blue-50/60' : 'bg-white'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0 flex-1 space-y-1">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-mono font-bold text-sm text-[#182C1C]">
+                                <span className="font-mono font-bold text-sm text-[#0F172A]">
                                   #{order.id}
                                 </span>
                                 <span
                                   className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${
                                     isPending
-                                      ? 'bg-amber-100 text-amber-800'
+                                      ? 'bg-blue-100 text-blue-800'
                                       : isPacking
                                       ? 'bg-sky-100 text-sky-800'
                                       : order.deliveryStatus === 'shipping'
@@ -502,25 +501,25 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                                   {isPending
                                     ? 'Chờ duyệt'
                                     : isPacking
-                                    ? 'Đang đóng gói'
+                                    ? 'Đang đóng chống sốc'
                                     : order.deliveryStatus === 'shipping'
                                     ? 'Đang giao'
                                     : 'Hoàn tất'}
                                 </span>
                               </div>
-                              <div className="text-xs sm:text-sm text-[#243B27] font-semibold truncate">
+                              <div className="text-xs sm:text-sm text-slate-800 font-semibold truncate">
                                 {order.customer.fullName} · {order.customer.phone}
                               </div>
-                              <div className="text-xs text-[#4F6653] truncate">
+                              <div className="text-xs text-slate-600 truncate">
                                 {order.items.map((i) => `${i.product.name} (x${i.quantity})`).join(', ')}
                               </div>
-                              <div className="text-xs text-[#5C7260] flex items-center gap-1.5 flex-wrap pt-0.5">
+                              <div className="text-xs text-slate-500 flex items-center gap-1.5 flex-wrap pt-0.5">
                                 <span className="inline-flex items-center gap-1">
                                   <Clock className="w-3.5 h-3.5 shrink-0" />
                                   <span>{formatDate(order.createdAt)}</span>
                                 </span>
                                 <span>·</span>
-                                <span className="font-mono font-bold text-sm text-[#25592E]">
+                                <span className="font-mono font-bold text-sm text-blue-700">
                                   {formatVND(order.total)}
                                 </span>
                               </div>
@@ -530,7 +529,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                               <button
                                 type="button"
                                 onClick={() => updateOrderStatus(order.id, 'packing')}
-                                className="px-3.5 py-2 bg-[#1C3320] hover:bg-[#28482E] text-white text-xs font-semibold rounded-xl shrink-0 cursor-pointer shadow-xs transition-all active:scale-95"
+                                className="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-xl shrink-0 cursor-pointer shadow-xs transition-all active:scale-95"
                               >
                                 Duyệt đơn
                               </button>
@@ -538,7 +537,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                               <button
                                 type="button"
                                 onClick={() => updateOrderStatus(order.id, 'shipping')}
-                                className="px-3.5 py-2 bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold rounded-xl shrink-0 cursor-pointer shadow-xs transition-all active:scale-95"
+                                className="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold rounded-xl shrink-0 cursor-pointer shadow-xs transition-all active:scale-95"
                               >
                                 Xuất giao
                               </button>
@@ -552,14 +551,14 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                   )}
                 </div>
 
-                <div className="p-4 bg-[#FBFBFA] border-t border-[#2B402E]/10 flex items-center justify-between gap-2">
+                <div className="p-4 bg-blue-50/50 border-t border-slate-200 flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => {
                       setIsNotifOpen(false);
                       onNavigate(isAdmin ? 'admin' : 'tracking');
                     }}
-                    className="w-full py-2.5 px-4 bg-[#EEF2EC] hover:bg-[#DEE6DC] text-[#18361E] text-xs sm:text-sm font-bold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                    className="w-full py-2.5 px-4 bg-blue-100/80 hover:bg-blue-200/80 text-[#0B1F3A] text-xs sm:text-sm font-bold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <span>{isAdmin ? 'Mở Bảng Quản Lý Đơn Hàng' : 'Xem & Tra Cứu Tất Cả Đơn Hàng'}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -571,8 +570,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
             {/* Case 3: Customer — Orders + Promo Codes + Holiday Vouchers */}
             {currentUser && !isStaffOrAdmin && (
               <div>
-                {/* Filter Tabs */}
-                <div className="px-3 py-2 bg-[#F8F9F7] border-b border-[#2B402E]/10 flex items-center gap-1 overflow-x-auto">
+                <div className="px-3 py-2 bg-blue-50/60 border-b border-slate-200 flex items-center gap-1 overflow-x-auto">
                   {[
                     { id: 'all' as const, label: 'Tất cả' },
                     { id: 'order' as const, label: `Đơn hàng (${myOrders.length})` },
@@ -585,8 +583,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                       onClick={() => setCustomerFilter(tab.id)}
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                         customerFilter === tab.id
-                          ? 'bg-[#1C3320] text-white'
-                          : 'bg-white text-[#4A614E] border border-[#2B402E]/10 hover:bg-[#EEF2EC]'
+                          ? 'bg-blue-700 text-white'
+                          : 'bg-white text-slate-600 border border-slate-200 hover:bg-blue-50'
                       }`}
                     >
                       {tab.label}
@@ -600,11 +598,11 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                   </div>
                 )}
 
-                <div className="max-h-[340px] overflow-y-auto divide-y divide-[#2B402E]/10">
+                <div className="max-h-[340px] overflow-y-auto divide-y divide-slate-200">
                   {customerFilter === 'order' && myOrders.length === 0 ? (
-                    <div className="p-6 text-center text-xs text-[#5E7261]">
-                      <PackageCheck className="w-8 h-8 mx-auto mb-2 text-[#4B7351] opacity-60" />
-                      Bạn chưa có đơn hàng nào. Khi đặt mua cây, cập nhật giao hàng sẽ hiển thị tại đây.
+                    <div className="p-6 text-center text-xs text-slate-500">
+                      <PackageCheck className="w-8 h-8 mx-auto mb-2 text-slate-400" />
+                      Bạn chưa có đơn hàng nào. Khi đặt mua camera, thiết bị mạng & điện tử, tiến độ vận chuyển sẽ hiển thị tại đây.
                     </div>
                   ) : (
                     filteredCustomerNotifications.map((item) => {
@@ -617,7 +615,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                           key={item.id}
                           onClick={() => markOneRead(item.id)}
                           className={`p-3.5 transition-colors ${
-                            isUnread ? 'bg-[#F3F8F4]' : 'bg-white'
+                            isUnread ? 'bg-blue-50/40' : 'bg-white'
                           }`}
                         >
                           <div className="flex items-start gap-2.5">
@@ -627,7 +625,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                                   ? 'bg-emerald-100 text-emerald-800'
                                   : isHoliday
                                   ? 'bg-rose-100 text-rose-700'
-                                  : 'bg-amber-100 text-amber-800'
+                                  : 'bg-blue-100 text-blue-800'
                               }`}
                             >
                               {isOrder ? (
@@ -641,18 +639,18 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
 
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-1.5">
-                                <span className="text-xs font-bold text-[#182C1C] truncate">
+                                <span className="text-xs font-bold text-[#0F172A] truncate">
                                   {item.title}
                                 </span>
                                 {isUnread && (
                                   <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
                                 )}
                               </div>
-                              <p className="text-[11px] text-[#455C49] mt-0.5 leading-snug">
+                              <p className="text-[11px] text-slate-600 mt-0.5 leading-snug">
                                 {item.subtitle}
                               </p>
                               <div className="mt-1.5 flex items-center justify-between gap-2 flex-wrap">
-                                <span className="text-[10px] text-[#667D6A]">{item.meta}</span>
+                                <span className="text-[10px] text-slate-500">{item.meta}</span>
 
                                 {isOrder ? (
                                   <button
@@ -662,7 +660,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                                       setIsNotifOpen(false);
                                       onNavigate('tracking');
                                     }}
-                                    className="text-[11px] font-semibold text-[#23592C] hover:underline flex items-center gap-0.5 cursor-pointer"
+                                    className="text-[11px] font-semibold text-blue-700 hover:underline flex items-center gap-0.5 cursor-pointer"
                                   >
                                     <span>Theo dõi</span>
                                     <ArrowRight className="w-3 h-3" />
@@ -673,7 +671,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                                       <button
                                         type="button"
                                         onClick={() => handleCopyCoupon(item.code, item.id)}
-                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-[#2B402E]/15 text-[10px] font-mono font-bold text-[#182C1C] hover:bg-[#EEF2EC] cursor-pointer"
+                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-mono font-bold text-[#0F172A] hover:bg-blue-50 cursor-pointer"
                                       >
                                         {copiedCode === item.code ? (
                                           <>
@@ -690,7 +688,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                                       <button
                                         type="button"
                                         onClick={() => handleApplyCouponFromNotif(item.code, item.id)}
-                                        className="px-2 py-0.5 rounded-md bg-[#1C3320] hover:bg-[#28482E] text-white text-[10px] font-semibold cursor-pointer"
+                                        className="px-2 py-0.5 rounded-md bg-blue-700 hover:bg-blue-800 text-white text-[10px] font-semibold cursor-pointer"
                                       >
                                         Áp dụng
                                       </button>
@@ -706,14 +704,14 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                   )}
                 </div>
 
-                <div className="p-3 bg-[#FBFBFA] border-t border-[#2B402E]/10 grid grid-cols-2 gap-2">
+                <div className="p-3 bg-blue-50/50 border-t border-slate-200 grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => {
                       setIsNotifOpen(false);
                       onNavigate('tracking');
                     }}
-                    className="py-2 px-3 bg-[#EEF2EC] hover:bg-[#DEE6DC] text-[#18361E] text-xs font-semibold rounded-xl cursor-pointer transition-colors"
+                    className="py-2 px-3 bg-blue-100/80 hover:bg-blue-200/80 text-[#0B1F3A] text-xs font-semibold rounded-xl cursor-pointer transition-colors"
                   >
                     Đơn hàng của tôi
                   </button>
@@ -723,7 +721,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                       setIsNotifOpen(false);
                       onNavigate('vouchers');
                     }}
-                    className="py-2 px-3 bg-[#1C3320] hover:bg-[#28482E] text-white text-xs font-semibold rounded-xl cursor-pointer transition-colors"
+                    className="py-2 px-3 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-xl cursor-pointer transition-colors"
                   >
                     Kho Voucher Lễ
                   </button>

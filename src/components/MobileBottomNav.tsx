@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Sprout, ShoppingBag, BookOpen, Sparkles } from 'lucide-react';
+import { Home, Router, ShoppingBag, BookOpen, Sparkles } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAiChat } from '../context/AiChatContext';
 import { PageId } from '../types';
@@ -14,75 +14,72 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentPage, o
   const { openChat } = useAiChat();
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#2B402E]/10 md:hidden h-16 flex items-center justify-around px-1 shadow-lg">
+    <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 md:hidden h-16 flex items-center justify-around px-1 shadow-lg">
       {/* Trang Chủ */}
       <button
         onClick={() => onNavigate('home')}
         className={`flex flex-col items-center justify-center text-[11px] transition-colors py-1.5 px-2 cursor-pointer ${
-          currentPage === 'home' ? 'text-[#1D4A27] font-bold' : 'text-[#48604C] hover:text-[#182C1C]'
+          currentPage === 'home' ? 'text-blue-700 font-bold' : 'text-slate-500 hover:text-blue-700'
         }`}
       >
-        <Home className={`w-5 h-5 mb-0.5 ${currentPage === 'home' ? 'text-[#246132]' : ''}`} />
+        <Home className={`w-5 h-5 mb-0.5 ${currentPage === 'home' ? 'text-blue-600' : ''}`} />
         <span>Trang chủ</span>
       </button>
 
-      {/* Cây Cảnh (Sản Phẩm) */}
+      {/* Thiết Bị (Sản Phẩm) */}
       <button
         onClick={() => onNavigate('products')}
         className={`flex flex-col items-center justify-center text-[11px] transition-colors py-1.5 px-2 cursor-pointer ${
-          currentPage === 'products' ? 'text-[#1D4A27] font-bold' : 'text-[#48604C] hover:text-[#182C1C]'
+          currentPage === 'products' ? 'text-blue-700 font-bold' : 'text-slate-500 hover:text-blue-700'
         }`}
       >
-        <Sprout className={`w-5 h-5 mb-0.5 ${currentPage === 'products' ? 'text-[#246132]' : ''}`} />
-        <span>Cây cảnh</span>
+        <Router className={`w-5 h-5 mb-0.5 ${currentPage === 'products' ? 'text-blue-600' : ''}`} />
+        <span>Thiết bị</span>
       </button>
 
       {/* AI Chat Consultation */}
       <button
         onClick={() => openChat()}
-        className="flex flex-col items-center justify-center text-[11px] text-[#24592F] font-semibold transition-colors py-1.5 px-2 cursor-pointer"
+        className="flex flex-col items-center justify-center text-[11px] text-blue-700 font-semibold transition-colors py-1.5 px-2 cursor-pointer"
       >
-        <div className="relative">
-          <Sparkles className="w-5 h-5 mb-0.5 text-[#2B6635] animate-pulse" />
-          <span className="absolute -top-0.5 -right-1 w-1.5 h-1.5 rounded-full bg-[#4ADE80]" />
-        </div>
+        <Sparkles className="w-5 h-5 mb-0.5 text-blue-600" />
         <span>AI Tư vấn</span>
       </button>
 
-      {/* Sổ Tay Chăm Cây */}
+      {/* Cẩm Nang */}
       <button
         onClick={() => onNavigate('guide')}
         className={`flex flex-col items-center justify-center text-[11px] transition-colors py-1.5 px-2 cursor-pointer ${
-          currentPage === 'guide' ? 'text-[#1D4A27] font-bold' : 'text-[#48604C] hover:text-[#182C1C]'
+          currentPage === 'guide' ? 'text-blue-700 font-bold' : 'text-slate-500 hover:text-blue-700'
         }`}
       >
-        <BookOpen className={`w-5 h-5 mb-0.5 ${currentPage === 'guide' ? 'text-[#246132]' : ''}`} />
-        <span>Sổ tay</span>
+        <BookOpen className={`w-5 h-5 mb-0.5 ${currentPage === 'guide' ? 'text-blue-600' : ''}`} />
+        <span>Cẩm nang</span>
       </button>
 
-      {/* Cart button with prominent badge & gentle shake */}
+      {/* Cart button */}
       <button
         onClick={openCart}
-        className="relative flex flex-col items-center justify-center text-[11px] text-[#1A3420] font-semibold py-1.5 px-2 cursor-pointer"
+        className="relative flex flex-col items-center justify-center text-[11px] text-[#0F172A] font-semibold py-1.5 px-2 cursor-pointer"
       >
         <div className="relative">
           <ShoppingBag
             className={`w-5 h-5 mb-0.5 transition-transform ${
-              isCartShaking ? 'animate-cart-shake text-[#2D7A3A]' : 'text-[#1A3420]'
+              isCartShaking ? 'animate-cart-shake text-blue-600' : 'text-[#0F172A]'
             }`}
           />
           {totalItems > 0 && (
             <span
               key={totalItems}
-              className={`absolute -top-1.5 -right-2 bg-[#2B6635] text-white text-[10px] font-mono font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-sm transition-transform ${
-                isCartShaking ? 'animate-badge-pop bg-[#43A047] scale-125' : ''
+              className={`absolute -top-1.5 -right-2 bg-blue-600 text-white text-[10px] font-mono font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-sm transition-transform ${
+                isCartShaking ? 'animate-badge-pop scale-125' : ''
               }`}
             >
               {totalItems}
             </span>
           )}
         </div>
-        <span className={isCartShaking ? 'text-[#2D7A3A] font-bold' : ''}>Giỏ hàng</span>
+        <span className={isCartShaking ? 'text-blue-700 font-bold' : ''}>Giỏ hàng</span>
       </button>
     </div>
   );

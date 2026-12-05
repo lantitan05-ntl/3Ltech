@@ -166,7 +166,7 @@ export const AuthModal: React.FC = () => {
 
     setForgotOtpPreview(res.otpCode || null);
     setForgotAccountInfo({
-      label: res.accountLabel || 'Khách hàng 3L Garden',
+      label: res.accountLabel || 'Khách hàng 3L Tech',
       hint: res.channelHint || forgotIdentifier.trim()
     });
     setForgotOtpInput('');
@@ -227,7 +227,7 @@ export const AuthModal: React.FC = () => {
   const forgotCriteriaItems = buildCriteriaItems(forgotPasswordCheck);
 
   const barColors = [
-    'bg-stone-200',
+    'bg-slate-200',
     'bg-red-500',
     'bg-orange-500',
     'bg-amber-500',
@@ -245,26 +245,26 @@ export const AuthModal: React.FC = () => {
   return (
     <div className="fixed inset-0 z-[60] overflow-y-auto bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
       <div
-        className="relative bg-white rounded-2xl max-w-md w-full shadow-2xl border border-[#2B402E]/15 overflow-hidden my-auto"
+        className="relative bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#2B402E]/10 bg-[#FBFBFA] flex items-center justify-between">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 bg-[#F4F7FB] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            {authMode === 'forgot' && <KeyRound className="w-4 h-4 text-[#2A5E33]" />}
-            <span className="text-base font-serif font-bold text-[#182C1C]">{headerTitle}</span>
+            {authMode === 'forgot' && <KeyRound className="w-4 h-4 text-blue-700" />}
+            <span className="text-base font-serif font-bold text-[#0F172A]">{headerTitle}</span>
           </div>
           <button
             onClick={closeAuth}
             aria-label="Đóng"
-            className="p-1.5 rounded-lg text-[#526855] hover:text-[#182C1C] hover:bg-[#EEF1EB] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-[#0F172A] hover:bg-slate-200/70 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab switch */}
-        <div className="grid grid-cols-2 border-b border-[#2B402E]/10 text-xs sm:text-sm font-semibold bg-[#F8F9F7]">
+        <div className="grid grid-cols-2 border-b border-slate-200 text-xs sm:text-sm font-semibold bg-[#F4F7FB]">
           <button
             type="button"
             onClick={() => {
@@ -274,8 +274,8 @@ export const AuthModal: React.FC = () => {
             }}
             className={`py-3.5 text-center transition-colors cursor-pointer ${
               authMode === 'login' || authMode === 'forgot'
-                ? 'bg-white text-[#182C1C] border-b-2 border-[#1E3823]'
-                : 'text-[#627765] hover:text-[#182C1C]'
+                ? 'bg-white text-blue-700 border-b-2 border-blue-700'
+                : 'text-slate-500 hover:text-[#0F172A]'
             }`}
           >
             Đăng Nhập
@@ -289,8 +289,8 @@ export const AuthModal: React.FC = () => {
             }}
             className={`py-3.5 text-center transition-colors cursor-pointer ${
               authMode === 'register'
-                ? 'bg-white text-[#182C1C] border-b-2 border-[#1E3823]'
-                : 'text-[#627765] hover:text-[#182C1C]'
+                ? 'bg-white text-blue-700 border-b-2 border-blue-700'
+                : 'text-slate-500 hover:text-[#0F172A]'
             }`}
           >
             Đăng Ký Mới
@@ -300,8 +300,8 @@ export const AuthModal: React.FC = () => {
         {/* Form Body */}
         <div className="p-4 sm:p-6">
           {authPromptMessage && authMode !== 'forgot' && (
-            <div className="mb-4 p-3 bg-amber-50 text-amber-900 text-xs sm:text-sm rounded-xl flex items-start gap-2 border border-amber-200">
-              <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+            <div className="mb-4 p-3 bg-blue-50 text-blue-900 text-xs sm:text-sm rounded-xl flex items-start gap-2 border border-blue-200">
+              <ShieldAlert className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
               <span>{authPromptMessage}</span>
             </div>
           )}
@@ -314,8 +314,8 @@ export const AuthModal: React.FC = () => {
           )}
 
           {successMsg && (
-            <div className="mb-4 p-3 bg-[#EAF2EB] text-[#24522B] text-xs sm:text-sm rounded-xl flex items-center gap-2 border border-[#2B402E]/20">
-              <CheckCircle2 className="w-4 h-4 text-[#2E6B36] shrink-0" />
+            <div className="mb-4 p-3 bg-emerald-50 text-emerald-800 text-xs sm:text-sm rounded-xl flex items-center gap-2 border border-emerald-200">
+              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
               <span>{successMsg}</span>
             </div>
           )}
@@ -323,48 +323,48 @@ export const AuthModal: React.FC = () => {
           {authMode === 'login' ? (
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
+                <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
                   Tài khoản (Tên, Email hoặc Số điện thoại)
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-[#6A816F] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={loginInput}
                     onChange={(e) => setLoginInput(e.target.value)}
                     placeholder="Nhập email hoặc số điện thoại"
-                    className="w-full pl-9 pr-3 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                    className="w-full pl-9 pr-3 py-3 bg-[#F4F7FB] border border-slate-200 rounded-xl text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
                   />
                 </div>
               </div>
 
               <div>
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <label className="block text-xs sm:text-sm font-semibold text-[#293F2D]">
+                  <label className="block text-xs sm:text-sm font-semibold text-slate-700">
                     Mật khẩu
                   </label>
                   <button
                     type="button"
                     onClick={handleOpenForgotMode}
-                    className="text-xs font-semibold text-[#2A5E33] hover:text-[#173D1E] hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-blue-700 hover:text-blue-900 hover:underline cursor-pointer"
                   >
                     Quên mật khẩu?
                   </button>
                 </div>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-[#6A816F] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type={showLoginPassword ? 'text' : 'password'}
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
                     placeholder="Nhập mật khẩu"
-                    className="w-full pl-9 pr-10 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                    className="w-full pl-9 pr-10 py-3 bg-[#F4F7FB] border border-slate-200 rounded-xl text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
                   />
                   <button
                     type="button"
                     onClick={() => setShowLoginPassword((prev) => !prev)}
                     aria-label={showLoginPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6A816F] hover:text-[#182C1C] cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0F172A] cursor-pointer"
                   >
                     {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -374,14 +374,14 @@ export const AuthModal: React.FC = () => {
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full py-3.5 bg-[#1C3220] hover:bg-[#28482E] text-white text-sm font-semibold rounded-xl shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
+                  className="w-full py-3.5 bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold rounded-xl shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
                 >
                   <span>Đăng Nhập Ngay</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 text-sky-200" />
                 </button>
               </div>
 
-              <div className="pt-2 text-center text-xs sm:text-sm text-[#5C7260]">
+              <div className="pt-2 text-center text-xs sm:text-sm text-slate-600">
                 <span>Chưa có tài khoản? </span>
                 <button
                   type="button"
@@ -390,7 +390,7 @@ export const AuthModal: React.FC = () => {
                     setSuccessMsg(null);
                     openAuth('register', authPromptMessage || undefined);
                   }}
-                  className="font-bold text-[#2A5E33] hover:underline cursor-pointer"
+                  className="font-bold text-blue-700 hover:underline cursor-pointer"
                 >
                   Đăng ký miễn phí
                 </button>
@@ -399,22 +399,22 @@ export const AuthModal: React.FC = () => {
           ) : authMode === 'forgot' ? (
             forgotStep === 'identify' ? (
               <form onSubmit={handleRequestResetOtp} className="space-y-4">
-                <div className="p-3.5 rounded-xl bg-[#F4F7F4] border border-[#2B402E]/10 text-xs sm:text-sm text-[#39503D] leading-relaxed">
-                  Nhập <strong>Email</strong> hoặc <strong>Số điện thoại</strong> đã đăng ký tại 3L Garden để nhận mã xác nhận 6 chữ số và đặt lại mật khẩu mới.
+                <div className="p-3.5 rounded-xl bg-[#F4F7FB] border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  Nhập <strong>Email</strong> hoặc <strong>Số điện thoại</strong> đã đăng ký tại 3L Tech để nhận mã xác nhận 6 chữ số và đặt lại mật khẩu mới.
                 </div>
 
                 <div>
-                  <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
+                  <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
                     Email hoặc Số điện thoại <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-[#6A816F] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={forgotIdentifier}
                       onChange={(e) => setForgotIdentifier(e.target.value)}
                       placeholder="Ví dụ: nam.nguyen@gmail.com hoặc 0912345678"
-                      className="w-full pl-9 pr-3 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                      className="w-full pl-9 pr-3 py-3 bg-[#F4F7FB] border border-slate-200 rounded-xl text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
                     />
                   </div>
                 </div>
@@ -422,10 +422,10 @@ export const AuthModal: React.FC = () => {
                 <div className="pt-1">
                   <button
                     type="submit"
-                    className="w-full py-3.5 bg-[#1C3220] hover:bg-[#28482E] text-white text-sm font-semibold rounded-xl shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
+                    className="w-full py-3.5 bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold rounded-xl shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
                   >
                     <span>Gửi Mã Xác Nhận</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4 text-sky-200" />
                   </button>
                 </div>
 
@@ -437,7 +437,7 @@ export const AuthModal: React.FC = () => {
                       setSuccessMsg(null);
                       openAuth('login', authPromptMessage || undefined);
                     }}
-                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#2A5E33] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-blue-700 hover:underline cursor-pointer"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>Quay lại Đăng Nhập</span>
@@ -447,8 +447,8 @@ export const AuthModal: React.FC = () => {
             ) : (
               <form onSubmit={handleForgotResetSubmit} className="space-y-3.5">
                 {forgotAccountInfo && (
-                  <div className="p-3 rounded-xl bg-[#F2F7F3] border border-emerald-700/15 space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-xs text-[#24462A]">
+                  <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 text-xs text-[#0F172A]">
                       <span>
                         Tài khoản: <strong>{forgotAccountInfo.label}</strong>
                       </span>
@@ -459,24 +459,24 @@ export const AuthModal: React.FC = () => {
                           setErrorMsg(null);
                           setSuccessMsg(null);
                         }}
-                        className="text-[11px] font-semibold text-[#2A5E33] hover:underline cursor-pointer"
+                        className="text-[11px] font-semibold text-blue-700 hover:underline cursor-pointer"
                       >
                         Đổi tài khoản
                       </button>
                     </div>
-                    <p className="text-[11px] text-[#4C6550]">Liên hệ: {forgotAccountInfo.hint}</p>
+                    <p className="text-[11px] text-slate-600">Liên hệ: {forgotAccountInfo.hint}</p>
                     {forgotOtpPreview && (
-                      <div className="mt-1.5 flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border border-emerald-700/20">
-                        <div className="text-xs text-[#293F2D]">
+                      <div className="mt-1.5 flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border border-blue-200">
+                        <div className="text-xs text-slate-700">
                           Mã xác nhận của bạn:{' '}
-                          <code className="font-mono font-bold text-sm text-[#182C1C] tracking-widest select-all">
+                          <code className="font-mono font-bold text-sm text-[#0F172A] tracking-widest select-all">
                             {forgotOtpPreview}
                           </code>
                         </div>
                         <button
                           type="button"
                           onClick={handleResendOtp}
-                          className="text-[11px] font-semibold text-[#2A5E33] hover:underline cursor-pointer shrink-0"
+                          className="text-[11px] font-semibold text-blue-700 hover:underline cursor-pointer shrink-0"
                         >
                           Gửi lại mã
                         </button>
@@ -486,26 +486,26 @@ export const AuthModal: React.FC = () => {
                 )}
 
                 <div>
-                  <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
+                  <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
                     Mã xác nhận (6 chữ số) <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <KeyRound className="w-4 h-4 text-[#6A816F] absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
+                    <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
                       type="text"
                       inputMode="numeric"
                       maxLength={6}
                       value={forgotOtpInput}
                       onChange={(e) => setForgotOtpInput(e.target.value.replace(/[^0-9]/g, ''))}
                       placeholder="Nhập 6 số xác nhận"
-                      className="w-full pl-9 pr-3 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm font-mono tracking-widest text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                      className="w-full pl-9 pr-3 py-3 bg-[#F4F7FB] border border-slate-200 rounded-xl text-sm font-mono tracking-widest text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
                     />
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <label className="block text-xs sm:text-sm font-semibold text-[#293F2D]">
+                    <label className="block text-xs sm:text-sm font-semibold text-slate-700">
                       Mật khẩu mới <span className="text-red-500">*</span>
                     </label>
                     <span
@@ -513,8 +513,8 @@ export const AuthModal: React.FC = () => {
                         forgotPasswordCheck.isValid
                           ? 'text-emerald-700'
                           : forgotNewPassword.length > 0
-                          ? 'text-amber-700'
-                          : 'text-[#6A816F]'
+                          ? 'text-blue-700'
+                          : 'text-slate-400'
                       }`}
                     >
                       {forgotNewPassword.length > 0
@@ -524,19 +524,19 @@ export const AuthModal: React.FC = () => {
                   </div>
 
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-[#6A816F] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type={showForgotNewPassword ? 'text' : 'password'}
                       value={forgotNewPassword}
                       onChange={(e) => setForgotNewPassword(e.target.value)}
                       placeholder="Tối thiểu 6 ký tự (Hoa, thường, số, đặc biệt)"
-                      className="w-full pl-9 pr-10 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                      className="w-full pl-9 pr-10 py-3 bg-[#F4F7FB] border border-slate-200 rounded-xl text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
                     />
                     <button
                       type="button"
                       onClick={() => setShowForgotNewPassword((prev) => !prev)}
                       aria-label={showForgotNewPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6A816F] hover:text-[#182C1C] cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0F172A] cursor-pointer"
                     >
                       {showForgotNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -547,7 +547,7 @@ export const AuthModal: React.FC = () => {
                       <div
                         key={step}
                         className={`h-1.5 rounded-full transition-colors ${
-                          forgotPasswordCheck.score >= step ? barColors[forgotPasswordCheck.score] : 'bg-[#E5EAE3]'
+                          forgotPasswordCheck.score >= step ? barColors[forgotPasswordCheck.score] : 'bg-slate-200'
                         }`}
                       />
                     ))}
@@ -558,12 +558,12 @@ export const AuthModal: React.FC = () => {
                       <div
                         key={c.key}
                         className={`flex items-center gap-1.5 ${
-                          c.met ? 'text-emerald-700 font-semibold' : 'text-[#627765]'
+                          c.met ? 'text-emerald-700 font-semibold' : 'text-slate-500'
                         }`}
                       >
                         <span
                           className={`w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 ${
-                            c.met ? 'bg-emerald-600 text-white' : 'bg-[#E3E9E1] text-transparent'
+                            c.met ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-transparent'
                           }`}
                         >
                           <Check className="w-2.5 h-2.5" />
@@ -574,29 +574,29 @@ export const AuthModal: React.FC = () => {
                   </div>
 
                   {/* Strong Password Suggestion Box */}
-                  <div className="mt-2.5 p-2.5 rounded-xl bg-[#F2F7F3] border border-emerald-700/15 space-y-1.5">
+                  <div className="mt-2.5 p-2.5 rounded-xl bg-[#F4F7FB] border border-slate-200 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-[#1E4725] flex items-center gap-1">
-                        <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
+                      <span className="text-[11px] font-semibold text-[#0F172A] flex items-center gap-1">
+                        <Sparkles className="w-3.5 h-3.5 text-blue-600" />
                         Gợi ý mật khẩu mạnh:
                       </span>
                       <button
                         type="button"
                         onClick={handleRefreshSuggestion}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2A5E33] hover:text-[#173D1E] cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 hover:text-blue-900 cursor-pointer"
                       >
                         <RefreshCw className="w-3 h-3" />
                         <span>Đổi gợi ý</span>
                       </button>
                     </div>
-                    <div className="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-[#2B402E]/15">
-                      <code className="text-xs font-mono font-bold text-[#182C1C] tracking-wide select-all truncate">
+                    <div className="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                      <code className="text-xs font-mono font-bold text-[#0F172A] tracking-wide select-all truncate">
                         {suggestedPassword}
                       </code>
                       <button
                         type="button"
                         onClick={handleApplySuggestedForgotPassword}
-                        className="px-2.5 py-1 bg-[#1C3220] hover:bg-[#28482E] text-white text-[11px] font-semibold rounded-md transition-colors cursor-pointer shrink-0"
+                        className="px-2.5 py-1 bg-blue-700 hover:bg-blue-800 text-white text-[11px] font-semibold rounded-md transition-colors cursor-pointer shrink-0"
                       >
                         Dùng mật khẩu này
                       </button>
@@ -605,17 +605,17 @@ export const AuthModal: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
+                  <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
                     Xác nhận mật khẩu mới <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-[#6A816F] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type={showForgotNewPassword ? 'text' : 'password'}
                       value={forgotConfirmPassword}
                       onChange={(e) => setForgotConfirmPassword(e.target.value)}
                       placeholder="Nhập lại mật khẩu mới"
-                      className="w-full pl-9 pr-3 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                      className="w-full pl-9 pr-3 py-3 bg-[#F4F7FB] border border-slate-200 rounded-xl text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
                     />
                   </div>
                 </div>
@@ -623,10 +623,10 @@ export const AuthModal: React.FC = () => {
                 <div className="pt-1">
                   <button
                     type="submit"
-                    className="w-full py-3.5 bg-[#1C3220] hover:bg-[#28482E] text-white text-sm font-semibold rounded-xl shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
+                    className="w-full py-3.5 bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold rounded-xl shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
                   >
                     <span>Xác Nhận Đổi Mật Khẩu</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4 text-sky-200" />
                   </button>
                 </div>
 
@@ -638,7 +638,7 @@ export const AuthModal: React.FC = () => {
                       setSuccessMsg(null);
                       openAuth('login', authPromptMessage || undefined);
                     }}
-                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#2A5E33] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-blue-700 hover:underline cursor-pointer"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>Quay lại Đăng Nhập</span>
@@ -649,56 +649,56 @@ export const AuthModal: React.FC = () => {
           ) : (
             <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
               <div>
-                <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
+                <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
                   Họ và tên <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-[#6A816F] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={regName}
                     onChange={(e) => setRegName(e.target.value)}
                     placeholder="Ví dụ: Lê Minh Trí"
-                    className="w-full pl-9 pr-3 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                    className="w-full pl-9 pr-3 py-3 bg-[#F4F7FB] border border-slate-200 rounded-xl text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
+                <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
                   Số điện thoại <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-[#6A816F] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="tel"
                     value={regPhone}
                     onChange={(e) => setRegPhone(e.target.value)}
                     placeholder="0988 776 554"
-                    className="w-full pl-9 pr-3 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                    className="w-full pl-9 pr-3 py-3 bg-[#F4F7FB] border border-slate-200 rounded-xl text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
+                <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
                   Địa chỉ Email <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-[#6A816F] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="email"
                     value={regEmail}
                     onChange={(e) => setRegEmail(e.target.value)}
                     placeholder="ban@gmail.com"
-                    className="w-full pl-9 pr-3 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                    className="w-full pl-9 pr-3 py-3 bg-[#F4F7FB] border border-slate-200 rounded-xl text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
                   />
                 </div>
               </div>
 
               <div>
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <label className="block text-xs sm:text-sm font-semibold text-[#293F2D]">
+                  <label className="block text-xs sm:text-sm font-semibold text-slate-700">
                     Mật khẩu bảo mật <span className="text-red-500">*</span>
                   </label>
                   <span
@@ -706,8 +706,8 @@ export const AuthModal: React.FC = () => {
                       passwordCheck.isValid
                         ? 'text-emerald-700'
                         : regPassword.length > 0
-                        ? 'text-amber-700'
-                        : 'text-[#6A816F]'
+                        ? 'text-blue-700'
+                        : 'text-slate-400'
                     }`}
                   >
                     {regPassword.length > 0 ? `Độ mạnh: ${passwordCheck.strengthLabel}` : 'Tối thiểu 6 ký tự'}
@@ -715,19 +715,19 @@ export const AuthModal: React.FC = () => {
                 </div>
 
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-[#6A816F] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type={showRegPassword ? 'text' : 'password'}
                     value={regPassword}
                     onChange={(e) => setRegPassword(e.target.value)}
                     placeholder="Tối thiểu 6 ký tự (Hoa, thường, số, đặc biệt)"
-                    className="w-full pl-9 pr-10 py-3 bg-[#F8F9F7] border border-[#2B402E]/20 rounded-xl text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                    className="w-full pl-9 pr-10 py-3 bg-[#F4F7FB] border border-slate-200 rounded-xl text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
                   />
                   <button
                     type="button"
                     onClick={() => setShowRegPassword((prev) => !prev)}
                     aria-label={showRegPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6A816F] hover:text-[#182C1C] cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0F172A] cursor-pointer"
                   >
                     {showRegPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -739,7 +739,7 @@ export const AuthModal: React.FC = () => {
                     <div
                       key={step}
                       className={`h-1.5 rounded-full transition-colors ${
-                        passwordCheck.score >= step ? barColors[passwordCheck.score] : 'bg-[#E5EAE3]'
+                        passwordCheck.score >= step ? barColors[passwordCheck.score] : 'bg-slate-200'
                       }`}
                     />
                   ))}
@@ -751,12 +751,12 @@ export const AuthModal: React.FC = () => {
                     <div
                       key={c.key}
                       className={`flex items-center gap-1.5 ${
-                        c.met ? 'text-emerald-700 font-semibold' : 'text-[#627765]'
+                        c.met ? 'text-emerald-700 font-semibold' : 'text-slate-500'
                       }`}
                     >
                       <span
                         className={`w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 ${
-                          c.met ? 'bg-emerald-600 text-white' : 'bg-[#E3E9E1] text-transparent'
+                          c.met ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-transparent'
                         }`}
                       >
                         <Check className="w-2.5 h-2.5" />
@@ -767,29 +767,29 @@ export const AuthModal: React.FC = () => {
                 </div>
 
                 {/* Strong Password Suggestion Box */}
-                <div className="mt-3 p-3 rounded-xl bg-[#F2F7F3] border border-emerald-700/15 space-y-2">
+                <div className="mt-3 p-3 rounded-xl bg-[#F4F7FB] border border-slate-200 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-[#1E4725] flex items-center gap-1">
-                      <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
+                    <span className="text-[11px] font-semibold text-[#0F172A] flex items-center gap-1">
+                      <Sparkles className="w-3.5 h-3.5 text-blue-600" />
                       Gợi ý mật khẩu mạnh:
                     </span>
                     <button
                       type="button"
                       onClick={handleRefreshSuggestion}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2A5E33] hover:text-[#173D1E] cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 hover:text-blue-900 cursor-pointer"
                     >
                       <RefreshCw className="w-3 h-3" />
                       <span>Đổi gợi ý</span>
                     </button>
                   </div>
-                  <div className="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-[#2B402E]/15">
-                    <code className="text-xs font-mono font-bold text-[#182C1C] tracking-wide select-all truncate">
+                  <div className="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                    <code className="text-xs font-mono font-bold text-[#0F172A] tracking-wide select-all truncate">
                       {suggestedPassword}
                     </code>
                     <button
                       type="button"
                       onClick={handleApplySuggestedPassword}
-                      className="px-2.5 py-1 bg-[#1C3220] hover:bg-[#28482E] text-white text-[11px] font-semibold rounded-md transition-colors cursor-pointer shrink-0"
+                      className="px-2.5 py-1 bg-blue-700 hover:bg-blue-800 text-white text-[11px] font-semibold rounded-md transition-colors cursor-pointer shrink-0"
                     >
                       Dùng mật khẩu này
                     </button>
@@ -800,14 +800,14 @@ export const AuthModal: React.FC = () => {
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full py-3.5 bg-[#1C3220] hover:bg-[#28482E] text-white text-sm font-semibold rounded-xl shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full py-3.5 bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold rounded-xl shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
                   <span>Hoàn Tất Đăng Ký</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 text-sky-200" />
                 </button>
               </div>
 
-              <div className="pt-2 text-center text-xs sm:text-sm text-[#5C7260]">
+              <div className="pt-2 text-center text-xs sm:text-sm text-slate-600">
                 <span>Đã có tài khoản? </span>
                 <button
                   type="button"
@@ -816,7 +816,7 @@ export const AuthModal: React.FC = () => {
                     setSuccessMsg(null);
                     openAuth('login', authPromptMessage || undefined);
                   }}
-                  className="font-bold text-[#2A5E33] hover:underline cursor-pointer"
+                  className="font-bold text-blue-700 hover:underline cursor-pointer"
                 >
                   Đăng nhập ngay
                 </button>
@@ -828,4 +828,3 @@ export const AuthModal: React.FC = () => {
     </div>
   );
 };
-

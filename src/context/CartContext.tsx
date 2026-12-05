@@ -64,8 +64,8 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const CART_STORAGE_PREFIX = 'moc_nhien_cart_v1_';
-const ORDERS_STORAGE_KEY = 'moc_nhien_orders_v1';
+const CART_STORAGE_PREFIX = '3l_tech_cart_v1_';
+const ORDERS_STORAGE_KEY = '3l_tech_orders_v1';
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { currentUser, openAuth } = useAuth();
@@ -99,7 +99,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [currentOrder, setCurrentOrder] = useState<Order | null>(null);
   const [deliveryPreviewAddress, setDeliveryPreviewAddress] = useState({
     city: 'Hải Phòng',
-    district: 'Thủy Nguyên (Lưu Kiếm)',
+    district: 'An Dương (P. An Phong)',
     address: ''
   });
 
@@ -236,7 +236,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return sum + itemPrice * item.quantity;
   }, 0);
 
-  const freeShippingThreshold = 1000000; // Miễn phí vận chuyển từ 1 triệu đồng
+  const freeShippingThreshold = 2000000; // Miễn phí vận chuyển cho đơn hàng từ 2.000.000₫
 
   let discount = 0;
   if (coupon) {
@@ -247,8 +247,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }
 
-  // Base shipping fee: 40.000đ, miễn phí nếu subtotal >= 1.000.000đ hoặc mã FREESHIP
-  let shippingFee = subtotal >= freeShippingThreshold || subtotal === 0 ? 0 : 40000;
+  // Base shipping fee: 60.000đ (bảo hiểm thiết bị mạng & điện tử), miễn phí nếu subtotal >= 2.000.000đ hoặc mã FREESHIP
+  let shippingFee = subtotal >= freeShippingThreshold || subtotal === 0 ? 0 : 60000;
   if (coupon?.code === 'FREESHIP' && subtotal >= (coupon.minOrder || 0)) {
     shippingFee = 0;
     discount = 0; // The discount is the free shipping itself
@@ -327,7 +327,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         category: 'order',
         action: 'CREATE_ORDER',
         title: `Đơn hàng mới tiếp nhận #${orderId}`,
-        description: `Khách hàng đặt mua ${items.length} tác phẩm, tổng tiền ${total.toLocaleString('vi-VN')}₫ qua hình thức ${paymentMethod.toUpperCase()}.`,
+        description: `Khách hàng đặt mua ${items.length} thiết bị, tổng tiền ${total.toLocaleString('vi-VN')}₫ qua hình thức ${paymentMethod.toUpperCase()}.`,
         status: 'success',
         targetId: orderId,
         device: 'Trình duyệt Web Khách Hàng'

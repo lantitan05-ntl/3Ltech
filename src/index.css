@@ -60,14 +60,14 @@ svg {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f0ea;
+  background: #eff4fb;
 }
 ::-webkit-scrollbar-thumb {
-  background: #c7c6ba;
+  background: #93c5fd;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9b9a8e;
+  background: #3b82f6;
 }
 
 /* Cart Icon Gentle Shake Micro-interaction */

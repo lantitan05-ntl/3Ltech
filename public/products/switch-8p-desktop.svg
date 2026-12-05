@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F4F7FB"/>
+      <stop offset="100%" stop-color="#DCE8FA"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E3A5F"/>
+      <stop offset="100%" stop-color="#0B1F3A"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#0B1F3A" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <ellipse cx="400" cy="465" rx="260" ry="28" fill="#93C5FD" opacity="0.28"/>
+  
+    <g filter="url(#shadow)">
+      <rect x="165" y="230" width="470" height="125" rx="14" fill="url(#metal)" stroke="#38BDF8" stroke-width="2"/>
+      <circle cx="205" cy="270" r="7" fill="#38BDF8"/>
+      <circle cx="205" cy="300" r="7" fill="#22C55E"/>
+      <rect x="245" y="265" width="28" height="26" rx="4" fill="#020617" stroke="#60A5FA" stroke-width="2"/><circle cx="259" cy="253" r="3.5" fill="#38BDF8"/><rect x="283" y="265" width="28" height="26" rx="4" fill="#020617" stroke="#60A5FA" stroke-width="2"/><circle cx="297" cy="253" r="3.5" fill="#38BDF8"/><rect x="321" y="265" width="28" height="26" rx="4" fill="#020617" stroke="#60A5FA" stroke-width="2"/><circle cx="335" cy="253" r="3.5" fill="#38BDF8"/><rect x="359" y="265" width="28" height="26" rx="4" fill="#020617" stroke="#60A5FA" stroke-width="2"/><circle cx="373" cy="253" r="3.5" fill="#38BDF8"/><rect x="397" y="265" width="28" height="26" rx="4" fill="#020617" stroke="#60A5FA" stroke-width="2"/><circle cx="411" cy="253" r="3.5" fill="#38BDF8"/><rect x="435" y="265" width="28" height="26" rx="4" fill="#020617" stroke="#60A5FA" stroke-width="2"/><circle cx="449" cy="253" r="3.5" fill="#38BDF8"/><rect x="473" y="265" width="28" height="26" rx="4" fill="#020617" stroke="#60A5FA" stroke-width="2"/><circle cx="487" cy="253" r="3.5" fill="#38BDF8"/><rect x="511" y="265" width="28" height="26" rx="4" fill="#020617" stroke="#60A5FA" stroke-width="2"/><circle cx="525" cy="253" r="3.5" fill="#38BDF8"/>
+      <rect x="558" y="265" width="28" height="26" rx="4" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>
+      <rect x="592" y="265" width="28" height="26" rx="4" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>
+    </g>
+  <text x="400" y="535" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="20" font-weight="700" fill="#0B1F3A">Switch & Load Balance Router 8 Port Gigabit</text>
+  <text x="400" y="564" text-anchor="middle" font-family="monospace" font-size="14" fill="#2563EB">Vỏ Thép Công Nghiệp · PoE+ / Multi-WAN</text>
+</svg>

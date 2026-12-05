@@ -13,7 +13,7 @@ interface FavoritesContextType {
   clearNotice: () => void;
 }
 
-const STORAGE_KEY = '3l_garden_favorites_v1';
+const STORAGE_KEY = '3l_tech_favorites_v1';
 
 const FavoritesContext = createContext<FavoritesContextType | undefined>(undefined);
 
@@ -28,8 +28,7 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     } catch (e) {
       console.warn('Failed to parse favorites from localStorage', e);
     }
-    // Seed with 2 attractive defaults so first-time visitors immediately see the feature in action
-    return ['bonsai-tung-la-han', 'kim-ngan-cu-dai'];
+    return ['net-asus-be96u', 'sw-cisco-c1200'];
   });
 
   const [recentNotice, setRecentNotice] = useState<{
@@ -38,7 +37,6 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     productName?: string;
   } | null>(null);
 
-  // Sync to localStorage
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
@@ -57,7 +55,7 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const toggleFavorite = useCallback((productOrId: PlantProduct | string) => {
     const id = typeof productOrId === 'string' ? productOrId : productOrId.id;
     const product = typeof productOrId === 'string' ? PLANT_PRODUCTS.find((p) => p.id === id) : productOrId;
-    const productName = product?.name || 'Tác phẩm';
+    const productName = product?.name || 'Thiết bị';
 
     setFavorites((prev) => {
       const exists = prev.includes(id);
@@ -83,7 +81,6 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setRecentNotice(null);
   }, []);
 
-  // Auto clear notice after 3 seconds
   useEffect(() => {
     if (!recentNotice) return;
     const timer = setTimeout(() => {
@@ -95,12 +92,11 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const clearFavorites = useCallback(() => {
     setFavorites([]);
     setRecentNotice({
-      message: 'Đã xóa tất cả cây khỏi danh sách yêu thích',
+      message: 'Đã xóa tất cả thiết bị khỏi danh sách yêu thích',
       type: 'removed'
     });
   }, []);
 
-  // Compute favorite products in the order they were favorited
   const favoriteProducts = React.useMemo(() => {
     return favorites
       .map((id) => PLANT_PRODUCTS.find((p) => p.id === id))

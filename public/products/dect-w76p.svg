@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F4F7FB"/>
+      <stop offset="100%" stop-color="#DCE8FA"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E3A5F"/>
+      <stop offset="100%" stop-color="#0B1F3A"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#0B1F3A" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <ellipse cx="400" cy="465" rx="260" ry="28" fill="#93C5FD" opacity="0.28"/>
+  
+    <g filter="url(#shadow)">
+      <rect x="225" y="195" width="145" height="190" rx="16" fill="url(#metal)" stroke="#3B82F6" stroke-width="2"/>
+      <circle cx="298" cy="270" r="28" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+      <path d="M285 270 A13 13 0 0 1 311 270" fill="none" stroke="#38BDF8" stroke-width="3"/>
+      <rect x="425" y="135" width="110" height="255" rx="22" fill="#1E293B" stroke="#475569" stroke-width="3"/>
+      <rect x="442" y="160" width="76" height="92" rx="8" fill="#0EA5E9"/>
+      <rect x="448" y="268" width="64" height="22" rx="10" fill="#2563EB"/>
+      <rect x="448" y="304" width="64" height="64" rx="8" fill="#334155"/>
+    </g>
+  <text x="400" y="535" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="20" font-weight="700" fill="#0B1F3A">Bộ Điện Thoại IP Không Dây DECT W76P</text>
+  <text x="400" y="564" text-anchor="middle" font-family="monospace" font-size="14" fill="#2563EB">Trạm Phát Base + Tay Cầm Di Động 50m</text>
+</svg>

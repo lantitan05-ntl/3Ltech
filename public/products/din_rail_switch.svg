@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EFF6FF"/>
+      <stop offset="100%" stop-color="#DBEAFE"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <ellipse cx="320" cy="395" rx="165" ry="20" fill="#0F172A" fill-opacity="0.15"/>
+  <!-- Industrial Rugged DIN-Rail Switch -->
+  <rect x="195" y="100" width="250" height="270" rx="16" fill="#0F172A" stroke="#3B82F6" stroke-width="2.5"/>
+  <rect x="215" y="122" width="210" height="48" rx="8" fill="#1E3A8A"/>
+  <text x="320" y="152" text-anchor="middle" font-family="monospace" font-size="15" font-weight="bold" fill="#FFFFFF">INDUSTRIAL SWITCH</text>
+  <!-- Rugged Port Matrix -->
+  <g fill="#1E293B" stroke="#60A5FA" stroke-width="2">
+    <rect x="225" y="190" width="38" height="34" rx="4"/><rect x="275" y="190" width="38" height="34" rx="4"/>
+    <rect x="325" y="190" width="38" height="34" rx="4"/><rect x="375" y="190" width="38" height="34" rx="4"/>
+    <rect x="225" y="238" width="38" height="34" rx="4"/><rect x="275" y="238" width="38" height="34" rx="4"/>
+    <rect x="325" y="238" width="38" height="34" rx="4"/><rect x="375" y="238" width="38" height="34" rx="4"/>
+  </g>
+  <rect x="235" y="295" width="75" height="42" rx="6" fill="#1E40AF" stroke="#93C5FD" stroke-width="1.5"/>
+  <rect x="330" y="295" width="75" height="42" rx="6" fill="#1E40AF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="272" y="320" text-anchor="middle" font-family="monospace" font-size="11" fill="#FFFFFF">SFP 1</text>
+  <text x="367" y="320" text-anchor="middle" font-family="monospace" font-size="11" fill="#FFFFFF">SFP 2</text>
+</svg>

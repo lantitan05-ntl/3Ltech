@@ -19,10 +19,12 @@ interface AiChatContextType {
   clearMessages: () => void;
 }
 
+const AI_CHAT_STORAGE_KEY = '3l_tech_ai_chat_v1';
+
 const INITIAL_GREETING: ChatMessage = {
   id: 'greeting',
   role: 'model',
-  text: `Xin chào! Mình là **Trợ lý AI & Chuyên gia Cây cảnh 3L Garden** tại TP. Hải Phòng. 🌿\n\nMình có thể hỗ trợ bạn:\n- 🎋 **Chọn cây phong thủy**: Cây hợp mệnh Kim, Mộc, Thủy, Hỏa, Thổ & hướng nhà.\n- 💧 **Kỹ thuật chăm sóc**: Tần suất tưới nước, ánh sáng, phòng ngừa vàng lá, úng rễ.\n- 🎁 **Khuyến mãi hôm nay**: Mã giảm giá **3LGARDEN** (-10%), **FREESHIP** (đơn từ 500k).\n- 📦 **Đặt mua & Vận chuyển**: Giao hỏa tốc 2-4h tại Hải Phòng, bảo hành 30 ngày.\n\nBạn đang quan tâm đến không gian nào (bàn làm việc, phòng khách, ban công) hay loại cây nào ạ?`,
+  text: `Xin chào! Mình là **Trợ lý AI & Kỹ Sư Giải Pháp Mạng 3L Tech** tại TP Hải Phòng. 📡\n\nMình có thể hỗ trợ bạn:\n- 🌐 **Hạ tầng Mạng & Wi-Fi 7**: Tư vấn Router ASUS/TP-Link Deco Wi-Fi 7, Switch PoE+ Cisco Catalyst & UniFi chuẩn Rack 10G SFP+.\n- 📞 **Truyền thông & Bộ đàm 5G**: Tổng đài VoIP Yealink, Hội nghị truyền hình Poly 4K, Gateway 5G Peplink & Bộ đàm Motorola IP68.\n- 🔋 **Lưu trữ & Điện tử công nghiệp**: Máy chủ NAS Synology DS923+ & Bộ lưu điện sóng sin thuần APC Smart-UPS.\n- 🎁 **Khuyến mãi hôm nay**: Mã giảm giá **3LTECH10** (-10%), **SWITCHVIP10** (-10%) & **FREESHIP**.\n\nBạn đang tìm thiết bị mạng, truyền thông hay giải pháp lưu trữ cho gia đình, văn phòng hay nhà xưởng ạ?`,
   timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
   source: 'gemini',
 };
@@ -33,7 +35,7 @@ export const AiChatProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     try {
-      const saved = localStorage.getItem('3l_garden_ai_chat');
+      const saved = localStorage.getItem(AI_CHAT_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -47,7 +49,7 @@ export const AiChatProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   useEffect(() => {
     try {
-      localStorage.setItem('3l_garden_ai_chat', JSON.stringify(messages));
+      localStorage.setItem(AI_CHAT_STORAGE_KEY, JSON.stringify(messages));
     } catch {
       // ignore storage quota errors
     }
@@ -68,7 +70,7 @@ export const AiChatProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const clearMessages = () => {
     setMessages([INITIAL_GREETING]);
     try {
-      localStorage.removeItem('3l_garden_ai_chat');
+      localStorage.removeItem(AI_CHAT_STORAGE_KEY);
     } catch {
       // ignore
     }
@@ -90,7 +92,6 @@ export const AiChatProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setIsLoading(true);
 
     try {
-      // Prepare history payload for server-side Gemini
       const historyPayload = newHistory.slice(-8).map((m) => ({
         role: m.role,
         text: m.text,
@@ -113,7 +114,7 @@ export const AiChatProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const botMsg: ChatMessage = {
         id: `bot-${Date.now()}`,
         role: 'model',
-        text: data.reply || 'Dạ 3L Garden đã ghi nhận câu hỏi. Kỹ sư vườn sẽ liên hệ lại qua hotline 1900 8829.',
+        text: data.reply || 'Dạ 3L Tech đã ghi nhận câu hỏi. Kỹ sư mạng sẽ liên hệ lại qua hotline 1900 8829.',
         timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
         source: data.source,
       };
@@ -121,11 +122,10 @@ export const AiChatProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setMessages((prev) => [...prev, botMsg]);
     } catch (err) {
       console.error('AI chat failed:', err);
-      // Friendly in-chat fallback
       const errorMsg: ChatMessage = {
         id: `bot-err-${Date.now()}`,
         role: 'model',
-        text: `Dạ 3L Garden rất tiếc vì đường truyền tư vấn đang gián đoạn tạm thời. Bạn có thể gọi trực tiếp Hotline **1900 8829** (miễn cước) hoặc ghé showroom tại **Số 11 đường số 10, Phường Lưu Kiếm, TP. Hải Phòng** để được kỹ sư hỗ trợ tức thì nhé! 🌿`,
+        text: `Dạ 3L Tech rất tiếc vì đường truyền tư vấn đang gián đoạn tạm thời. Bạn có thể gọi trực tiếp Hotline **1900 8829** (miễn cước) hoặc ghé showroom tại **Lô CN7, Khu công nghiệp An Dương, Phường An Phong, TP Hải Phòng** để được kỹ sư hỗ trợ tức thì nhé! 📡`,
         timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
         source: 'fallback',
       };

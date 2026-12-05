@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Droplets, Sun, Wind, Sprout, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { X, Wifi, Network, Server, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 
 export const CareGuideDrawer: React.FC = () => {
@@ -10,94 +10,94 @@ export const CareGuideDrawer: React.FC = () => {
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="absolute inset-y-0 right-0 max-w-full flex pl-4 sm:pl-10">
-        <div className="w-full max-w-lg bg-white shadow-2xl flex flex-col border-l border-[#2B402E]/15">
+        <div className="w-full max-w-lg bg-white shadow-2xl flex flex-col border-l border-slate-200">
           {/* Header */}
-          <div className="p-4 sm:p-5 border-b border-[#2B402E]/10 flex items-center justify-between bg-[#FBFBFA]">
+          <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-[#F4F7FB]">
             <div>
-              <h2 className="text-base sm:text-lg font-serif font-bold text-[#182C1C]">
-                Sổ Tay Chăm Sóc Cây Cảnh
+              <h2 className="text-base sm:text-lg font-serif font-bold text-[#0F172A]">
+                Cẩm Nang Hạ Tầng Mạng & Điện Tử
               </h2>
-              <p className="text-xs text-[#567059]">Bí quyết từ nghệ nhân vườn 3L Garden</p>
+              <p className="text-xs text-slate-500">Kinh nghiệm triển khai thực tế từ kỹ sư 3L Tech</p>
             </div>
             <button
               onClick={closeCareGuide}
-              aria-label="Đóng sổ tay"
-              className="p-1.5 rounded-lg text-[#556958] hover:text-[#182C1C] hover:bg-[#EEF1EB] transition-colors"
+              aria-label="Đóng cẩm nang"
+              className="p-1.5 rounded-lg text-slate-500 hover:text-[#0F172A] hover:bg-slate-200/70 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Guide Content */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 text-xs text-[#314633] leading-relaxed">
-            {/* Rule 1: Watering */}
-            <div className="p-4 bg-[#F7F9F6] rounded-xl border border-[#2B402E]/10 space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-sm text-[#182C1C]">
-                <Droplets className="w-4 h-4 text-[#35653C]" />
-                <span>1. Nguyên Tắc Tưới Nước "Bất Can Bất Tưới"</span>
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 text-xs text-slate-700 leading-relaxed">
+            {/* Rule 1: Wi-Fi 7 & Mesh */}
+            <div className="p-4 bg-[#F4F7FB] rounded-xl border border-slate-200 space-y-2">
+              <div className="flex items-center gap-2 font-semibold text-sm text-[#0F172A]">
+                <Wifi className="w-4 h-4 text-blue-600" />
+                <span>1. Tối Ưu Sóng Wi-Fi 7 & Hệ Thống Mesh</span>
               </div>
               <p>
-                Đa số cây cảnh chết vì <strong>thừa nước thối rễ</strong> hơn là thiếu nước. Hãy cắm ngón tay trỏ sâu 2-3cm vào đất: nếu đất còn ẩm dính tay, tuyệt đối chưa tưới. Chỉ tưới khi lớp đất mặt đã se khô hoàn toàn.
+                Nối dây LAN Cat6A (Ethernet Backhaul) giữa Router chính và các node vệ tinh giúp tận dụng trọn vẹn băng thông <strong>320MHz trên băng tần 6GHz</strong>, giảm thiểu rớt gói khi di chuyển giữa các tầng.
               </p>
-              <div className="bg-white p-2.5 rounded-lg border border-[#2B402E]/10 text-[11px] text-[#294B2E]">
-                <strong>Cách tưới đúng:</strong> Tưới từ từ quanh miệng chậu cho đến khi nước bắt đầu rỉ nhẹ ra đáy đĩa lót. Sau 15 phút, nhớ đổ bỏ phần nước đọng ở đĩa để rễ không bị ngộp khí.
+              <div className="bg-white p-2.5 rounded-lg border border-slate-200 text-[11px] text-[#0F172A]">
+                <strong>Mẹo đặt thiết bị:</strong> Đặt Router cách mặt sàn 1.2–1.8m ở khu vực thông thoáng, tránh giấu trong tủ sắt hoặc sát nguồn nhiễu điện từ.
               </div>
             </div>
 
-            {/* Rule 2: Lighting */}
-            <div className="p-4 bg-[#F7F9F6] rounded-xl border border-[#2B402E]/10 space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-sm text-[#182C1C]">
-                <Sun className="w-4 h-4 text-[#35653C]" />
-                <span>2. Ánh Sáng Lý Tưởng Trong Phòng Máy Lạnh</span>
+            {/* Rule 2: Switch PoE+ & VLAN */}
+            <div className="p-4 bg-[#F4F7FB] rounded-xl border border-slate-200 space-y-2">
+              <div className="flex items-center gap-2 font-semibold text-sm text-[#0F172A]">
+                <Network className="w-4 h-4 text-blue-600" />
+                <span>2. Phân Bổ Switch PoE+ & Cô Lập VLAN</span>
               </div>
               <p>
-                Cây cảnh nội thất thích <strong>ánh sáng khuếch tán</strong> (ánh sáng gián tiếp gần cửa sổ, rèm mỏng). Tránh để ánh nắng trưa gắt rọi trực tiếp qua kính vì hiệu ứng nhà kính sẽ làm bỏng cháy mép lá.
+                Luôn giữ mức tiêu thụ PoE dưới <strong>80% công suất nguồn Switch</strong> và tách riêng VLAN cho hệ thống tổng đài VoIP, mạng nội bộ doanh nghiệp và Wi-Fi khách nhằm đảm bảo băng thông và bảo mật.
               </p>
-              <p className="text-[11px] text-[#556F58]">
-                <strong>Mẹo:</strong> Xoay mặt chậu 90 độ mỗi 2 tuần để các nhánh cây nhận đều ánh sáng và không bị xiêu vẹo về một phía.
+              <p className="text-[11px] text-slate-500">
+                <strong>Lưu ý QoS:</strong> Bật ưu tiên gói thoại SIP/RTP (DSCP EF) để cuộc gọi hội nghị luôn rõ nét ngay cả khi mạng đang tải dữ liệu lớn.
               </p>
             </div>
 
-            {/* Rule 3: Common problems */}
-            <div className="p-4 bg-[#FBF7F6] rounded-xl border border-[#9A4C3E]/20 space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-sm text-[#943B2E]">
+            {/* Rule 3: Surge & ESD Protection */}
+            <div className="p-4 bg-rose-50/60 rounded-xl border border-rose-200 space-y-2">
+              <div className="flex items-center gap-2 font-semibold text-sm text-rose-700">
                 <AlertTriangle className="w-4 h-4" />
-                <span>3. Cấp Cứu Khi Lá Vàng & Khô Chóp</span>
+                <span>3. Chống Sét Đường Truyền & Bảo Vệ Tĩnh Điện</span>
               </div>
-              <ul className="space-y-1.5 list-disc pl-4 text-[11px] text-[#5C3B34]">
+              <ul className="space-y-1.5 list-disc pl-4 text-[11px] text-slate-700">
                 <li>
-                  <strong>Lá vàng mềm, rũ xuống:</strong> Biểu hiện cây bị úng nước. Hãy ngưng tưới ngay, xới nhẹ mặt đất và mang cây ra nơi thoáng gió.
+                  <strong>Tiếp địa tủ Rack đúng chuẩn:</strong> Tránh hiện tượng rò điện vỏ Switch và hỏng cổng RJ45/SFP+ khi thời tiết ẩm hoặc giông sét.
                 </li>
                 <li>
-                  <strong>Chóp lá khô giòn, co quắp:</strong> Không khí phòng điều hòa quá khô hoặc thiếu nước. Hãy phun sương ẩm quanh tán cây.
+                  <strong>Dùng mô-đun quang khi kéo xa:</strong> Kết nối liên tòa nhà hoặc nhà xưởng dài trên 90m bằng cáp quang thay cho cáp đồng.
                 </li>
                 <li>
-                  <strong>Lá non nhạt màu, nhánh vươn dài khẳng khiu:</strong> Cây đang thiếu ánh sáng, cần dời ra gần cửa sổ hoặc ban công râm mát.
+                  <strong>Cập nhật Firmware định kỳ:</strong> Vá lỗi bảo mật và cải thiện độ ổn định định tuyến trên Router & NAS.
                 </li>
               </ul>
             </div>
 
-            {/* Rule 4: Soil & Nutrition */}
-            <div className="p-4 bg-[#F7F9F6] rounded-xl border border-[#2B402E]/10 space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-sm text-[#182C1C]">
-                <Sprout className="w-4 h-4 text-[#35653C]" />
-                <span>4. Đất Trồng & Phân Bón Khoa Học</span>
+            {/* Rule 4: NAS & UPS */}
+            <div className="p-4 bg-[#F4F7FB] rounded-xl border border-slate-200 space-y-2">
+              <div className="flex items-center gap-2 font-semibold text-sm text-[#0F172A]">
+                <Server className="w-4 h-4 text-blue-600" />
+                <span>4. Lưu Trữ RAID NAS & Bộ Lưu Điện UPS</span>
               </div>
               <p>
-                Tất cả cây cảnh tại 3L Garden đều dùng giá thể phối trộn chuyên sâu gồm mùn dừa đã xả chát, trấu hun ủ trichoderma, đá perlite và phân trùn quế hữu cơ.
+                Cắm nguồn Router, Switch lõi và NAS Synology qua <strong>UPS Sóng Sine Chuẩn</strong> kèm cáp USB điều khiển để tự động đóng mảng đĩa RAID an toàn trước khi hết ắc-quy.
               </p>
               <p className="text-[11px]">
-                Nên bổ sung phân bón hữu cơ tan chậm 2-3 tháng/lần vào mùa sinh trưởng (mùa xuân - hè).
+                Duy trì thay ắc-quy UPS định kỳ 24–36 tháng và kiểm tra tình trạng S.M.A.R.T của ổ cứng mỗi tháng một lần.
               </p>
             </div>
 
-            {/* Life Guarantee Note */}
-            <div className="p-3.5 bg-[#EAF1EB] rounded-xl text-xs text-[#254B2A] flex items-start gap-2.5">
-              <ShieldCheck className="w-5 h-5 text-[#2C6236] shrink-0 mt-0.5" />
+            {/* Technical Support Note */}
+            <div className="p-3.5 bg-blue-50 border border-blue-200 rounded-xl text-xs text-[#0F172A] flex items-start gap-2.5">
+              <ShieldCheck className="w-5 h-5 text-blue-700 shrink-0 mt-0.5" />
               <div>
-                <strong className="block font-semibold">Cần trợ giúp từ chuyên gia?</strong>
+                <strong className="block font-semibold">Hỗ trợ cấu hình & bảo trì miễn phí</strong>
                 <span>
-                  Chụp ảnh tình trạng cây và gửi cho 3L Garden qua Zalo/Hotline 1900 8829 để được kỹ sư chẩn đoán và hướng dẫn phục hồi miễn phí trọn đời.
+                  Liên hệ Showroom 3L Tech tại Lô CN7, KCN An Dương, P. An Phong, TP Hải Phòng hoặc Hotline 1900 8829 để được kỹ sư hỗ trợ VLAN, Mesh, VoIP & cập nhật Firmware miễn phí.
                 </span>
               </div>
             </div>

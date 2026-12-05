@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F4F7FB"/>
+      <stop offset="100%" stop-color="#DCE8FA"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E3A5F"/>
+      <stop offset="100%" stop-color="#0B1F3A"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#0B1F3A" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <ellipse cx="400" cy="465" rx="260" ry="28" fill="#93C5FD" opacity="0.28"/>
+  
+    <g filter="url(#shadow)">
+      <rect x="145" y="215" width="510" height="135" rx="26" fill="url(#silver)" stroke="#94A3B8" stroke-width="3"/>
+      <circle cx="215" cy="282" r="34" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/><circle cx="203" cy="282" r="6" fill="#0B1F3A"/><circle cx="227" cy="282" r="6" fill="#0B1F3A"/><circle cx="215" cy="234" r="4" fill="#2563EB"/><circle cx="315" cy="282" r="34" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/><circle cx="303" cy="282" r="6" fill="#0B1F3A"/><circle cx="327" cy="282" r="6" fill="#0B1F3A"/><circle cx="315" cy="234" r="4" fill="#2563EB"/><circle cx="415" cy="282" r="34" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/><circle cx="403" cy="282" r="6" fill="#0B1F3A"/><circle cx="427" cy="282" r="6" fill="#0B1F3A"/><circle cx="415" cy="234" r="4" fill="#2563EB"/>
+      <rect x="490" y="255" width="42" height="16" rx="4" fill="#0B1F3A"/>
+      <rect x="490" y="282" width="42" height="16" rx="4" fill="#0B1F3A"/>
+      <rect x="555" y="255" width="56" height="52" rx="10" fill="#2563EB"/>
+    </g>
+  <text x="400" y="535" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="20" font-weight="700" fill="#0B1F3A">Ổ Cắm Kéo Dài Thông Minh 3 Ổ + 3 USB PD</text>
+  <text x="400" y="564" text-anchor="middle" font-family="monospace" font-size="14" fill="#2563EB">Điều Khiển Độc Lập Từng Ổ · Chống Sét</text>
+</svg>

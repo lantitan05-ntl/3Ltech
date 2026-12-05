@@ -20,6 +20,7 @@ import { useAuth } from '../context/AuthContext';
 import { CustomerInfo, PaymentMethod } from '../types';
 import { formatVND } from '../utils/format';
 import { calculateShippingEstimate } from '../utils/shippingEstimate';
+import { getSafeImageUrl, handleImageError } from '../utils/imageFallback';
 
 export const CheckoutModal: React.FC = () => {
   const {
@@ -46,12 +47,12 @@ export const CheckoutModal: React.FC = () => {
     phone: '',
     email: '',
     city: 'Hải Phòng',
-    district: 'Thủy Nguyên (Lưu Kiếm)',
+    district: 'An Dương (P. An Phong)',
     address: '',
     note: ''
   });
 
-  // Card payment mock fields
+  // Card payment fields
   const [cardData, setCardData] = useState({
     number: '',
     holder: '',
@@ -126,7 +127,6 @@ export const CheckoutModal: React.FC = () => {
     }
 
     setIsSubmitting(true);
-    // Simulate real online payment gateway handshake
     setTimeout(async () => {
       try {
         await submitOrder(customer, paymentMethod);
@@ -136,18 +136,17 @@ export const CheckoutModal: React.FC = () => {
     }, 1200);
   };
 
-  // Mock VietQR Data
-  const orderTransferCode = `3L${Math.floor(10000 + Math.random() * 90000)}`;
+  const orderTransferCode = `3LTECH${Math.floor(10000 + Math.random() * 90000)}`;
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=vietqr%3A%2F%2Fpay%3Fbank%3DVCB%26acc%3D1029384756%26amount%3D${total}%26memo%3D${orderTransferCode}`;
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
       <div
-        className="relative bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-[#2B402E]/15 overflow-hidden my-auto max-h-[94vh] flex flex-col"
+        className="relative bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[94vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Checkout Header */}
-        <div className="px-3.5 sm:px-6 py-3.5 sm:py-4 border-b border-[#2B402E]/10 bg-[#FBFBFA] flex items-center justify-between gap-2">
+        <div className="px-3.5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 bg-[#F4F7FB] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
@@ -155,17 +154,17 @@ export const CheckoutModal: React.FC = () => {
                 closeCheckout();
                 openCart();
               }}
-              className="p-1.5 rounded-lg text-[#526855] hover:text-[#182C1C] hover:bg-[#EEF1EB] transition-colors cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg text-slate-600 hover:text-[#0F172A] hover:bg-slate-200/70 transition-colors cursor-pointer shrink-0"
             >
               <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-lg font-serif font-bold text-[#182C1C] truncate">
-                Thanh Toán Đơn Hàng Cây Cảnh
+              <h2 className="text-sm sm:text-lg font-serif font-bold text-[#0F172A] truncate">
+                Thanh Toán Đơn Hàng Thiết Bị Mạng & Viễn Thông
               </h2>
-              <div className="text-[11px] sm:text-xs text-[#526855] flex items-center gap-1.5 truncate">
-                <Lock className="w-3 h-3 text-[#33633A] shrink-0" />
-                <span className="truncate">Cổng thanh toán bảo mật 256-bit SSL</span>
+              <div className="text-[11px] sm:text-xs text-slate-500 flex items-center gap-1.5 truncate">
+                <Lock className="w-3 h-3 text-blue-600 shrink-0" />
+                <span className="truncate">Cổng thanh toán bảo mật 256-bit SSL · Bảo hiểm hàng hóa 100%</span>
               </div>
             </div>
           </div>
@@ -173,7 +172,7 @@ export const CheckoutModal: React.FC = () => {
           <button
             onClick={closeCheckout}
             aria-label="Đóng thanh toán"
-            className="p-1.5 rounded-lg text-[#526855] hover:text-[#182C1C] hover:bg-[#EEF1EB] transition-colors"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-[#0F172A] hover:bg-slate-200/70 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -186,16 +185,16 @@ export const CheckoutModal: React.FC = () => {
             <div className="lg:col-span-7 space-y-6">
               {/* Step 1: Customer Information */}
               <div>
-                <h3 className="text-sm sm:text-base font-semibold text-[#182C1C] uppercase tracking-wider mb-3 flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-[#1C3220] text-white text-xs font-bold flex items-center justify-center font-mono">
+                <h3 className="text-sm sm:text-base font-semibold text-[#0F172A] uppercase tracking-wider mb-3 flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-blue-700 text-white text-xs font-bold flex items-center justify-center font-mono">
                     1
                   </span>
-                  <span>Thông Tin Giao Cây Cảnh</span>
+                  <span>Thông Tin Giao Thiết Bị Mạng & Điện Tử</span>
                 </h3>
 
                 <div className="space-y-3.5">
                   <div>
-                    <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
+                    <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
                       Họ và tên người nhận <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -203,10 +202,10 @@ export const CheckoutModal: React.FC = () => {
                       value={customer.fullName}
                       onChange={(e) => setCustomer({ ...customer, fullName: e.target.value })}
                       placeholder="Ví dụ: Nguyễn Văn An"
-                      className={`w-full px-3.5 py-3 bg-white border rounded-lg text-sm text-[#182C1C] focus:outline-none focus:ring-1 ${
+                      className={`w-full px-3.5 py-3 bg-white border rounded-lg text-sm text-[#0F172A] focus:outline-none focus:ring-1 ${
                         formErrors.fullName
                           ? 'border-red-500 focus:ring-red-500'
-                          : 'border-[#2B402E]/20 focus:ring-[#2C5732]'
+                          : 'border-slate-200 focus:ring-blue-600'
                       }`}
                     />
                     {formErrors.fullName && (
@@ -218,7 +217,7 @@ export const CheckoutModal: React.FC = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
+                      <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
                         Số điện thoại <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -226,10 +225,10 @@ export const CheckoutModal: React.FC = () => {
                         value={customer.phone}
                         onChange={(e) => setCustomer({ ...customer, phone: e.target.value })}
                         placeholder="0912 345 678"
-                        className={`w-full px-3.5 py-3 bg-white border rounded-lg text-sm text-[#182C1C] focus:outline-none focus:ring-1 ${
+                        className={`w-full px-3.5 py-3 bg-white border rounded-lg text-sm text-[#0F172A] focus:outline-none focus:ring-1 ${
                           formErrors.phone
                             ? 'border-red-500 focus:ring-red-500'
-                            : 'border-[#2B402E]/20 focus:ring-[#2C5732]'
+                            : 'border-slate-200 focus:ring-blue-600'
                         }`}
                       />
                       {formErrors.phone && (
@@ -238,66 +237,66 @@ export const CheckoutModal: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
-                        Email nhận cẩm nang & hóa đơn
+                      <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+                        Email nhận phiếu bảo hành & hóa đơn VAT
                       </label>
                       <input
                         type="email"
                         value={customer.email}
                         onChange={(e) => setCustomer({ ...customer, email: e.target.value })}
                         placeholder="tenban@gmail.com"
-                        className="w-full px-3.5 py-3 bg-white border border-[#2B402E]/20 rounded-lg text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                        className="w-full px-3.5 py-3 bg-white border border-slate-200 rounded-lg text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
+                      <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
                         Tỉnh / Thành phố
                       </label>
                       <select
                         value={customer.city}
                         onChange={(e) => setCustomer({ ...customer, city: e.target.value })}
-                        className="w-full px-3.5 py-3 bg-white border border-[#2B402E]/20 rounded-lg text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732] cursor-pointer"
+                        className="w-full px-3.5 py-3 bg-white border border-slate-200 rounded-lg text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600 cursor-pointer"
                       >
-                        <option value="Hải Phòng">TP. Hải Phòng (Giao hoả tốc)</option>
-                        <option value="Hà Nội">Hà Nội (Bọc khung gỗ)</option>
-                        <option value="Hồ Chí Minh">TP. Hồ Chí Minh (Giao hoả tốc)</option>
-                        <option value="Đà Nẵng">Đà Nẵng (Bọc khung gỗ)</option>
+                        <option value="Hải Phòng">TP. Hải Phòng (Giao hỏa tốc từ KCN An Dương)</option>
+                        <option value="Hà Nội">Hà Nội (Giao nhanh chống sốc)</option>
+                        <option value="Hồ Chí Minh">TP. Hồ Chí Minh (Chuyển phát hàng không)</option>
+                        <option value="Đà Nẵng">Đà Nẵng (Chuyển phát hàng không)</option>
                         <option value="Quảng Ninh">Quảng Ninh (Giao nhanh)</option>
-                        <option value="Hải Dương">Hải Dương</option>
+                        <option value="Hải Dương">Hải Dương (Giao nhanh)</option>
                         <option value="Tỉnh khác">Tỉnh / Thành khác</option>
                       </select>
                     </div>
 
                     <div>
-                      <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
-                        Quận / Huyện
+                      <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+                        Quận / Huyện / Phường
                       </label>
                       <input
                         type="text"
                         value={customer.district}
                         onChange={(e) => setCustomer({ ...customer, district: e.target.value })}
-                        placeholder="Ví dụ: Quận Thủ Đức / Cầu Giấy"
-                        className="w-full px-3.5 py-3 bg-white border border-[#2B402E]/20 rounded-lg text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                        placeholder="Ví dụ: An Dương (P. An Phong) / Ngô Quyền"
+                        className="w-full px-3.5 py-3 bg-white border border-slate-200 rounded-lg text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
+                    <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
                       Địa chỉ chi tiết (Số nhà, tên đường, tòa nhà) <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="text"
                       value={customer.address}
                       onChange={(e) => setCustomer({ ...customer, address: e.target.value })}
-                      placeholder="Số 120 Hoàng Hoa Thám, Phường 13..."
-                      className={`w-full px-3.5 py-3 bg-white border rounded-lg text-sm text-[#182C1C] focus:outline-none focus:ring-1 ${
+                      placeholder="Ví dụ: Lô CN7, KCN An Dương, P. An Phong..."
+                      className={`w-full px-3.5 py-3 bg-white border rounded-lg text-sm text-[#0F172A] focus:outline-none focus:ring-1 ${
                         formErrors.address
                           ? 'border-red-500 focus:ring-red-500'
-                          : 'border-[#2B402E]/20 focus:ring-[#2C5732]'
+                          : 'border-slate-200 focus:ring-blue-600'
                       }`}
                     />
                     {formErrors.address && (
@@ -306,62 +305,62 @@ export const CheckoutModal: React.FC = () => {
                   </div>
 
                   {/* Live Pre-Order Shipping Duration Estimate Box */}
-                  <div className="p-3.5 sm:p-4 rounded-xl bg-[#EFF5F0] border border-[#2C5E35]/20 space-y-2">
+                  <div className="p-3.5 sm:p-4 rounded-xl bg-[#F4F7FB] border border-slate-200 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#17331C]">
-                        <Clock className="w-4 h-4 text-[#2C5E35] shrink-0" />
+                      <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#0F172A]">
+                        <Clock className="w-4 h-4 text-blue-600 shrink-0" />
                         <span>Thời Gian Vận Chuyển Dự Kiến</span>
                       </div>
-                      <span className="px-2.5 py-1 rounded-lg bg-[#1C3220] text-white text-xs font-mono font-bold">
+                      <span className="px-2.5 py-1 rounded-lg bg-[#0B1F3A] text-sky-200 text-xs font-mono font-bold">
                         {shippingEstimate.durationLabel}
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-[#314A35]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-slate-600">
                       <div className="flex items-start gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-[#2C5E35] shrink-0 mt-0.5" />
+                        <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
                         <span>
-                          Tuyến giao: <strong>{shippingEstimate.zoneLabel}</strong>
+                          Tuyến giao: <strong className="text-[#0F172A]">{shippingEstimate.zoneLabel}</strong>
                           {customer.district ? ` (${customer.district})` : ''}
                         </span>
                       </div>
                       <div className="flex items-start gap-1.5 sm:justify-end">
-                        <Truck className="w-3.5 h-3.5 text-[#2C5E35] shrink-0 mt-0.5" />
-                        <span className="font-semibold text-[#1B4923]">
+                        <Truck className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
+                        <span className="font-semibold text-[#0F172A]">
                           {shippingEstimate.estimatedDateRange}
                         </span>
                       </div>
                     </div>
 
-                    <p className="text-[11px] text-[#49634D] leading-relaxed border-t border-[#2C5E35]/15 pt-2">
+                    <p className="text-[11px] text-slate-600 leading-relaxed border-t border-slate-200 pt-2">
                       <strong>{shippingEstimate.methodLabel}:</strong> {shippingEstimate.packagingNote}
                       {!shippingEstimate.hasProvidedDetailAddress && (
-                        <span className="block mt-0.5 text-amber-800 font-medium">
-                          * Nhập địa chỉ chi tiết phía trên để xác nhận chính xác lộ trình giao cây trước khi đặt hàng.
+                        <span className="block mt-0.5 text-blue-700 font-medium">
+                          * Nhập địa chỉ chi tiết phía trên để xác nhận chính xác lộ trình giao thiết bị trước khi đặt hàng.
                         </span>
                       )}
                     </p>
                   </div>
 
                   <div>
-                    <label className="block text-xs sm:text-sm font-semibold text-[#293F2D] mb-1">
-                      Ghi chú vận chuyển cây cảnh
+                    <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+                      Ghi chú giao hàng & yêu cầu cấu hình
                     </label>
                     <textarea
                       rows={2}
                       value={customer.note}
                       onChange={(e) => setCustomer({ ...customer, note: e.target.value })}
-                      placeholder="Ví dụ: Giao giờ hành chính, chung cư có thang máy, gọi trước 15 phút..."
-                      className="w-full px-3.5 py-2.5 bg-white border border-[#2B402E]/20 rounded-lg text-sm text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                      placeholder="Ví dụ: Giao giờ hành chính, xuất hóa đơn VAT, cấu hình sẵn VLAN / tần số bộ đàm trước khi giao..."
+                      className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Step 2: Payment Method */}
-              <div className="pt-4 border-t border-[#2B402E]/10">
-                <h3 className="text-sm font-semibold text-[#182C1C] uppercase tracking-wider mb-3 flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-[#1C3220] text-white text-[11px] font-bold flex items-center justify-center font-mono">
+              <div className="pt-4 border-t border-slate-200">
+                <h3 className="text-sm font-semibold text-[#0F172A] uppercase tracking-wider mb-3 flex items-center gap-2">
+                  <span className="w-5 h-5 rounded-full bg-blue-700 text-white text-[11px] font-bold flex items-center justify-center font-mono">
                     2
                   </span>
                   <span>Phương Thức Thanh Toán Trực Tuyến</span>
@@ -374,14 +373,14 @@ export const CheckoutModal: React.FC = () => {
                     onClick={() => setPaymentMethod('vietqr')}
                     className={`p-3 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
                       paymentMethod === 'vietqr'
-                        ? 'bg-[#EAF1EB] border-[#2B5A33] text-[#182C1C] shadow-sm ring-1 ring-[#2B5A33]'
-                        : 'bg-white border-[#2B402E]/15 text-[#425745] hover:bg-[#F9FAF8]'
+                        ? 'bg-blue-50/80 border-blue-600 text-[#0F172A] shadow-sm ring-1 ring-blue-600'
+                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
-                    <QrCode className="w-5 h-5 text-[#2C5E35] mb-2" />
+                    <QrCode className="w-5 h-5 text-blue-700 mb-2" />
                     <div>
                       <div className="text-xs font-semibold">VietQR 24/7</div>
-                      <div className="text-[10px] text-[#5A715E]">Quét mã ngân hàng</div>
+                      <div className="text-[10px] text-slate-500">Quét mã ngân hàng</div>
                     </div>
                   </button>
 
@@ -390,14 +389,14 @@ export const CheckoutModal: React.FC = () => {
                     onClick={() => setPaymentMethod('momo')}
                     className={`p-3 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
                       paymentMethod === 'momo'
-                        ? 'bg-[#EAF1EB] border-[#2B5A33] text-[#182C1C] shadow-sm ring-1 ring-[#2B5A33]'
-                        : 'bg-white border-[#2B402E]/15 text-[#425745] hover:bg-[#F9FAF8]'
+                        ? 'bg-blue-50/80 border-blue-600 text-[#0F172A] shadow-sm ring-1 ring-blue-600'
+                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
                     <Smartphone className="w-5 h-5 text-[#A50064] mb-2" />
                     <div>
                       <div className="text-xs font-semibold">Ví MoMo</div>
-                      <div className="text-[10px] text-[#5A715E]">Thanh toán 1 chạm</div>
+                      <div className="text-[10px] text-slate-500">Thanh toán 1 chạm</div>
                     </div>
                   </button>
 
@@ -406,14 +405,14 @@ export const CheckoutModal: React.FC = () => {
                     onClick={() => setPaymentMethod('card')}
                     className={`p-3 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
                       paymentMethod === 'card'
-                        ? 'bg-[#EAF1EB] border-[#2B5A33] text-[#182C1C] shadow-sm ring-1 ring-[#2B5A33]'
-                        : 'bg-white border-[#2B402E]/15 text-[#425745] hover:bg-[#F9FAF8]'
+                        ? 'bg-blue-50/80 border-blue-600 text-[#0F172A] shadow-sm ring-1 ring-blue-600'
+                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
-                    <CreditCard className="w-5 h-5 text-[#255280] mb-2" />
+                    <CreditCard className="w-5 h-5 text-sky-700 mb-2" />
                     <div>
                       <div className="text-xs font-semibold">Thẻ Quốc Tế</div>
-                      <div className="text-[10px] text-[#5A715E]">Visa / MasterCard</div>
+                      <div className="text-[10px] text-slate-500">Visa / MasterCard</div>
                     </div>
                   </button>
 
@@ -422,65 +421,65 @@ export const CheckoutModal: React.FC = () => {
                     onClick={() => setPaymentMethod('cod')}
                     className={`p-3 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
                       paymentMethod === 'cod'
-                        ? 'bg-[#EAF1EB] border-[#2B5A33] text-[#182C1C] shadow-sm ring-1 ring-[#2B5A33]'
-                        : 'bg-white border-[#2B402E]/15 text-[#425745] hover:bg-[#F9FAF8]'
+                        ? 'bg-blue-50/80 border-blue-600 text-[#0F172A] shadow-sm ring-1 ring-blue-600'
+                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
-                    <Truck className="w-5 h-5 text-[#6D5A2B] mb-2" />
+                    <Truck className="w-5 h-5 text-blue-700 mb-2" />
                     <div>
-                      <div className="text-xs font-semibold">COD Nhận Cây</div>
-                      <div className="text-[10px] text-[#5A715E]">Kiểm tra rồi trả</div>
+                      <div className="text-xs font-semibold">COD Nhận Hàng</div>
+                      <div className="text-[10px] text-slate-500">Kiểm tra rồi trả</div>
                     </div>
                   </button>
                 </div>
 
                 {/* Sub-view for Payment Details */}
-                <div className="mt-4 p-4 bg-[#F8F9F7] rounded-xl border border-[#2B402E]/10">
+                <div className="mt-4 p-4 bg-[#F4F7FB] rounded-xl border border-slate-200">
                   {/* VietQR View */}
                   {paymentMethod === 'vietqr' && (
                     <div className="flex flex-col sm:flex-row gap-5 items-center">
-                      <div className="bg-white p-3 rounded-xl border border-[#2B402E]/15 shadow-sm text-center shrink-0">
+                      <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm text-center shrink-0">
                         <img
                           src={qrUrl}
                           alt="Mã VietQR thanh toán tự động"
                           className="w-36 h-36 object-contain mx-auto"
                         />
-                        <span className="text-[10px] text-[#567059] block mt-1">Quét bằng ứng dụng ngân hàng</span>
+                        <span className="text-[10px] text-slate-500 block mt-1">Quét bằng ứng dụng ngân hàng</span>
                       </div>
 
                       <div className="flex-1 space-y-2 text-xs w-full">
-                        <div className="flex justify-between items-center py-1 border-b border-[#2B402E]/10">
-                          <span className="text-[#567059]">Ngân hàng:</span>
-                          <span className="font-semibold text-[#182C1C]">Vietcombank (VCB)</span>
+                        <div className="flex justify-between items-center py-1 border-b border-slate-200">
+                          <span className="text-slate-500">Ngân hàng:</span>
+                          <span className="font-semibold text-[#0F172A]">Vietcombank (VCB)</span>
                         </div>
 
-                        <div className="flex justify-between items-center py-1 border-b border-[#2B402E]/10">
-                          <span className="text-[#567059]">Số tài khoản:</span>
-                          <div className="flex items-center gap-1.5 font-mono font-bold text-[#182C1C]">
+                        <div className="flex justify-between items-center py-1 border-b border-slate-200">
+                          <span className="text-slate-500">Số tài khoản:</span>
+                          <div className="flex items-center gap-1.5 font-mono font-bold text-[#0F172A]">
                             <span>1029384756</span>
                             <button
                               type="button"
                               onClick={() => handleCopy('1029384756', 'stk')}
-                              className="text-[#2C6236] hover:opacity-80 p-0.5"
+                              className="text-blue-700 hover:opacity-80 p-0.5 cursor-pointer"
                             >
                               {copiedField === 'stk' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                             </button>
                           </div>
                         </div>
 
-                        <div className="flex justify-between items-center py-1 border-b border-[#2B402E]/10">
-                          <span className="text-[#567059]">Chủ tài khoản:</span>
-                          <span className="font-semibold text-[#182C1C]">CONG TY TNHH 3L GARDEN</span>
+                        <div className="flex justify-between items-center py-1 border-b border-slate-200">
+                          <span className="text-slate-500">Chủ tài khoản:</span>
+                          <span className="font-semibold text-[#0F172A]">CONG TY TNHH 3L TECH</span>
                         </div>
 
-                        <div className="flex justify-between items-center py-1 border-b border-[#2B402E]/10">
-                          <span className="text-[#567059]">Số tiền:</span>
-                          <div className="flex items-center gap-1.5 font-mono font-bold text-[#2C6236] text-sm tabular-nums">
+                        <div className="flex justify-between items-center py-1 border-b border-slate-200">
+                          <span className="text-slate-500">Số tiền:</span>
+                          <div className="flex items-center gap-1.5 font-mono font-bold text-blue-700 text-sm tabular-nums">
                             <span>{formatVND(total)}</span>
                             <button
                               type="button"
                               onClick={() => handleCopy(total.toString(), 'amount')}
-                              className="text-[#2C6236] hover:opacity-80 p-0.5"
+                              className="text-blue-700 hover:opacity-80 p-0.5 cursor-pointer"
                             >
                               {copiedField === 'amount' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                             </button>
@@ -488,13 +487,13 @@ export const CheckoutModal: React.FC = () => {
                         </div>
 
                         <div className="flex justify-between items-center py-1">
-                          <span className="text-[#567059]">Nội dung CK:</span>
-                          <div className="flex items-center gap-1.5 font-mono font-bold text-[#182C1C]">
+                          <span className="text-slate-500">Nội dung CK:</span>
+                          <div className="flex items-center gap-1.5 font-mono font-bold text-[#0F172A]">
                             <span>{orderTransferCode}</span>
                             <button
                               type="button"
                               onClick={() => handleCopy(orderTransferCode, 'memo')}
-                              className="text-[#2C6236] hover:opacity-80 p-0.5"
+                              className="text-blue-700 hover:opacity-80 p-0.5 cursor-pointer"
                             >
                               {copiedField === 'memo' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                             </button>
@@ -515,12 +514,12 @@ export const CheckoutModal: React.FC = () => {
                         />
                         <span className="text-[10px] text-[#A50064] font-medium block mt-1">Mã QR Ví MoMo Merchant</span>
                       </div>
-                      <div className="text-xs text-[#445847] space-y-2">
-                        <p className="font-semibold text-[#182C1C]">
+                      <div className="text-xs text-slate-600 space-y-2">
+                        <p className="font-semibold text-[#0F172A]">
                           Mở ứng dụng MoMo trên điện thoại và quét mã QR để thanh toán.
                         </p>
                         <p>
-                          Hệ thống sẽ tự động duyệt đơn ngay sau khi hoàn tất giao dịch. Hoàn tiền 100% nếu bạn không hài lòng về chất lượng cây khi giao đến.
+                          Hệ thống tự động xác nhận giao dịch tức thì. Hoàn tiền 100% nếu sản phẩm không đúng nguyên seal chính hãng hoặc phát hiện lỗi kỹ thuật khi đồng kiểm.
                         </p>
                       </div>
                     </div>
@@ -530,7 +529,7 @@ export const CheckoutModal: React.FC = () => {
                   {paymentMethod === 'card' && (
                     <div className="space-y-3">
                       <div>
-                        <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
                           Số thẻ tín dụng / ghi nợ (Visa, Mastercard, Napas)
                         </label>
                         <input
@@ -543,7 +542,7 @@ export const CheckoutModal: React.FC = () => {
                             })
                           }
                           placeholder="4111 2222 3333 4444"
-                          className="w-full px-3 py-2 bg-white border border-[#2B402E]/20 rounded-lg text-xs font-mono text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
                         />
                         {formErrors.cardNumber && (
                           <p className="text-[11px] text-red-500 mt-0.5">{formErrors.cardNumber}</p>
@@ -552,7 +551,7 @@ export const CheckoutModal: React.FC = () => {
 
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-xs font-semibold text-[#293F2D] mb-1">
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
                             Tên in trên thẻ (không dấu)
                           </label>
                           <input
@@ -560,30 +559,30 @@ export const CheckoutModal: React.FC = () => {
                             value={cardData.holder}
                             onChange={(e) => setCardData({ ...cardData, holder: e.target.value.toUpperCase() })}
                             placeholder="NGUYEN VAN AN"
-                            className="w-full px-3 py-2 bg-white border border-[#2B402E]/20 rounded-lg text-xs font-mono uppercase text-[#182C1C] focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono uppercase text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
                           />
                         </div>
 
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="block text-xs font-semibold text-[#293F2D] mb-1">Hạn thẻ</label>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">Hạn thẻ</label>
                             <input
                               type="text"
                               value={cardData.expiry}
                               onChange={(e) => setCardData({ ...cardData, expiry: e.target.value.slice(0, 5) })}
                               placeholder="12/28"
-                              className="w-full px-3 py-2 bg-white border border-[#2B402E]/20 rounded-lg text-xs font-mono text-[#182C1C] text-center focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                              className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono text-[#0F172A] text-center focus:outline-none focus:ring-1 focus:ring-blue-600"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-xs font-semibold text-[#293F2D] mb-1">CVV</label>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">CVV</label>
                             <input
                               type="password"
                               value={cardData.cvv}
                               onChange={(e) => setCardData({ ...cardData, cvv: e.target.value.slice(0, 4) })}
                               placeholder="•••"
-                              className="w-full px-3 py-2 bg-white border border-[#2B402E]/20 rounded-lg text-xs font-mono text-[#182C1C] text-center focus:outline-none focus:ring-1 focus:ring-[#2C5732]"
+                              className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono text-[#0F172A] text-center focus:outline-none focus:ring-1 focus:ring-blue-600"
                             />
                           </div>
                         </div>
@@ -593,13 +592,13 @@ export const CheckoutModal: React.FC = () => {
 
                   {/* COD View */}
                   {paymentMethod === 'cod' && (
-                    <div className="text-xs text-[#3E5241] space-y-1.5">
-                      <div className="font-semibold text-[#182C1C] flex items-center gap-1.5">
-                        <Truck className="w-4 h-4 text-[#306037]" />
-                        <span>Thanh toán tiền mặt cho nhân viên giao hàng sau khi mở thùng kiểm tra cây</span>
+                    <div className="text-xs text-slate-600 space-y-1.5">
+                      <div className="font-semibold text-[#0F172A] flex items-center gap-1.5">
+                        <Truck className="w-4 h-4 text-blue-600" />
+                        <span>Thanh toán tiền mặt cho nhân viên giao hàng sau khi mở hộp đồng kiểm</span>
                       </div>
                       <p>
-                        Quý khách có quyền kiểm tra bầu đất, độ tươi của lá và chậu gốm nguyên vẹn trước khi thanh toán. Nếu cây không ưng ý, quý khách có thể từ chối nhận mà không mất bất kỳ chi phí nào.
+                        Quý khách được kiểm tra nguyên seal hộp, đối chiếu số Serial thiết bị mạng/điện tử và kiểm tra nguồn cơ bản trước khi thanh toán. Nếu không đúng cam kết chính hãng, quý khách có quyền từ chối nhận mà không mất phí.
                       </p>
                     </div>
                   )}
@@ -609,30 +608,31 @@ export const CheckoutModal: React.FC = () => {
 
             {/* Right Column: Order Summary Sidebar (5 cols) */}
             <div className="lg:col-span-5 flex flex-col justify-between">
-              <div className="bg-[#F8F9F7] rounded-xl p-4 sm:p-5 border border-[#2B402E]/10 space-y-4">
-                <h3 className="text-sm font-semibold text-[#182C1C] uppercase tracking-wider">
-                  Đơn Hàng ({items.length} tác phẩm)
+              <div className="bg-[#F4F7FB] rounded-xl p-4 sm:p-5 border border-slate-200 space-y-4">
+                <h3 className="text-sm font-semibold text-[#0F172A] uppercase tracking-wider">
+                  Đơn Hàng ({items.length} thiết bị)
                 </h3>
 
                 {/* Items Preview List */}
-                <div className="max-h-56 overflow-y-auto space-y-2.5 pr-1 divide-y divide-[#2B402E]/5">
+                <div className="max-h-56 overflow-y-auto space-y-2.5 pr-1 divide-y divide-slate-200/70">
                   {items.map((item) => (
                     <div key={item.id} className="pt-2 first:pt-0 flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-lg bg-white border border-[#2B402E]/10 overflow-hidden shrink-0">
+                      <div className="w-12 h-12 rounded-lg bg-white border border-slate-200 overflow-hidden shrink-0">
                         <img
-                          src={item.product.image}
+                          src={getSafeImageUrl(item.product.image)}
                           alt={item.product.name}
                           className="w-full h-full object-cover"
                           referrerPolicy="no-referrer"
+                          onError={handleImageError}
                         />
                       </div>
                       <div className="flex-1 min-w-0 text-xs">
-                        <div className="font-semibold text-[#182C1C] truncate">{item.product.name}</div>
-                        <div className="text-[11px] text-[#556D58]">
+                        <div className="font-semibold text-[#0F172A] truncate">{item.product.name}</div>
+                        <div className="text-[11px] text-slate-500">
                           SL: {item.quantity} {item.selectedPotVariant && `· ${item.selectedPotVariant.name}`}
                         </div>
                       </div>
-                      <div className="text-xs font-mono font-bold text-[#182C1C] tabular-nums">
+                      <div className="text-xs font-mono font-bold text-[#0F172A] tabular-nums">
                         {formatVND(
                           (item.product.price + (item.selectedPotVariant?.extraPrice || 0)) * item.quantity
                         )}
@@ -642,64 +642,64 @@ export const CheckoutModal: React.FC = () => {
                 </div>
 
                 {/* Calculation Summary */}
-                <div className="pt-3 border-t border-[#2B402E]/10 space-y-1.5 text-xs">
-                  <div className="flex justify-between text-[#536856]">
+                <div className="pt-3 border-t border-slate-200 space-y-1.5 text-xs">
+                  <div className="flex justify-between text-slate-600">
                     <span>Tạm tính</span>
-                    <span className="font-mono text-[#182C1C] tabular-nums">{formatVND(subtotal)}</span>
+                    <span className="font-mono text-[#0F172A] tabular-nums">{formatVND(subtotal)}</span>
                   </div>
 
                   {discount > 0 && (
-                    <div className="flex justify-between text-[#2D6636]">
+                    <div className="flex justify-between text-emerald-700">
                       <span>Ưu đãi voucher</span>
                       <span className="font-mono tabular-nums">-{formatVND(discount)}</span>
                     </div>
                   )}
 
-                  <div className="flex justify-between text-[#536856]">
-                    <span>Vận chuyển bọc gỗ</span>
+                  <div className="flex justify-between text-slate-600">
+                    <span>Đóng gói chống sốc & ESD</span>
                     <span className="font-mono tabular-nums">
                       {shippingFee === 0 ? (
-                        <span className="text-[#2D6636] font-semibold">Miễn phí</span>
+                        <span className="text-emerald-700 font-semibold">Miễn phí</span>
                       ) : (
                         formatVND(shippingFee)
                       )}
                     </span>
                   </div>
 
-                  <div className="flex justify-between text-base font-bold text-[#182C1C] pt-2 border-t border-[#2B402E]/10">
+                  <div className="flex justify-between text-base font-bold text-[#0F172A] pt-2 border-t border-slate-200">
                     <span>Tổng cộng</span>
-                    <span className="font-mono text-[#193720] text-lg tabular-nums">
+                    <span className="font-mono text-[#0F172A] text-lg tabular-nums">
                       {formatVND(total)}
                     </span>
                   </div>
                 </div>
 
                 {/* Pre-Order Delivery Time Summary Card */}
-                <div className="p-3 rounded-xl bg-white border border-[#2C5E35]/20 space-y-1 text-xs">
-                  <div className="flex items-center justify-between gap-2 font-semibold text-[#182C1C]">
+                <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-1 text-xs">
+                  <div className="flex items-center justify-between gap-2 font-semibold text-[#0F172A]">
                     <span className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-[#2C5E35]" />
+                      <Clock className="w-3.5 h-3.5 text-blue-600" />
                       Thời gian vận chuyển
                     </span>
-                    <span className="font-mono font-bold text-[#25592E]">
+                    <span className="font-mono font-bold text-blue-700">
                       {shippingEstimate.durationLabel}
                     </span>
                   </div>
-                  <div className="text-[11px] text-[#4E6652] flex items-center justify-between gap-2">
+                  <div className="text-[11px] text-slate-600 flex items-center justify-between gap-2">
                     <span>{shippingEstimate.zoneLabel}</span>
-                    <span className="font-medium text-[#1E4725]">{shippingEstimate.estimatedDateRange}</span>
+                    <span className="font-medium text-[#0F172A]">{shippingEstimate.estimatedDateRange}</span>
                   </div>
                 </div>
 
                 {/* Trust guarantee bullets */}
-                <div className="pt-2 text-[11px] text-[#4A614E] space-y-1 border-t border-[#2B402E]/10">
+                <div className="pt-2 text-[11px] text-slate-600 space-y-1 border-t border-slate-200">
                   <div className="flex items-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#306037] shrink-0" />
-                    <span>Cam kết bảo hành sống khỏe 30 ngày 1-đổi-1</span>
+                    <ShieldCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                    <span>Bảo hành chính hãng 24–36 tháng · Đổi mới 15 ngày</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Truck className="w-3.5 h-3.5 text-[#306037] shrink-0" />
-                    <span>Bọc khung gỗ và bầu dưỡng ẩm chuyên biệt</span>
+                    <Truck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                    <span>Bọc túi chống tĩnh điện ESD + xốp EPE & bảo hiểm 100%</span>
                   </div>
                 </div>
               </div>
@@ -709,17 +709,17 @@ export const CheckoutModal: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full flex items-center justify-center gap-2 py-4 px-5 bg-[#1C3220] hover:bg-[#28482E] disabled:bg-[#728574] text-white font-semibold text-sm sm:text-base rounded-xl shadow-md transition-all active:scale-98 cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 py-4 px-5 bg-blue-700 hover:bg-blue-800 disabled:bg-slate-400 text-white font-semibold text-sm sm:text-base rounded-xl shadow-md transition-all active:scale-98 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <span className="flex items-center gap-2">
-                      <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <span className="w-4 h-4 border-2 border-white/30 border-t-sky-300 rounded-full animate-spin" />
                       <span>Đang Xử Lý Đơn Hàng...</span>
                     </span>
                   ) : (
                     <span className="flex items-center gap-1.5">
                       <span>Xác Nhận Đặt Hàng ({formatVND(total)})</span>
-                      <ChevronRight className="w-5 h-5" />
+                      <ChevronRight className="w-5 h-5 text-sky-200" />
                     </span>
                   )}
                 </button>

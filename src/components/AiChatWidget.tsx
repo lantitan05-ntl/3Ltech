@@ -62,10 +62,10 @@ export const AiChatWidget: React.FC = () => {
           type="button"
           onClick={toggleChat}
           aria-label={isOpen ? 'Đóng khung tư vấn AI' : 'Mở khung tư vấn AI'}
-          title="Tư vấn cây cảnh AI"
-          className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#1C3220] hover:bg-[#28482E] text-white flex items-center justify-center shadow-lg transition-colors cursor-pointer"
+          title="Tư vấn thiết bị mạng & camera AI"
+          className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-blue-700 hover:bg-blue-800 text-white flex items-center justify-center shadow-lg border border-blue-400/30 transition-colors cursor-pointer"
         >
-          {isOpen ? <X className="w-5 h-5" /> : <MessageCircle className="w-5 h-5" />}
+          {isOpen ? <X className="w-5 h-5" /> : <MessageCircle className="w-5 h-5 text-sky-200" />}
         </button>
       </div>
 
@@ -74,14 +74,14 @@ export const AiChatWidget: React.FC = () => {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Khung chat trợ lý AI 3L Garden"
-          className="fixed bottom-16 sm:bottom-20 right-2 sm:right-5 z-50 w-[calc(100vw-1rem)] sm:w-[340px] h-[420px] max-h-[calc(100vh-5.5rem)] bg-white rounded-xl shadow-xl border border-[#2B402E]/20 flex flex-col overflow-hidden"
+          aria-label="Khung chat trợ lý AI 3L Tech"
+          className="fixed bottom-16 sm:bottom-20 right-2 sm:right-5 z-50 w-[calc(100vw-1rem)] sm:w-[340px] h-[420px] max-h-[calc(100vh-5.5rem)] bg-white rounded-xl shadow-xl border border-slate-200 flex flex-col overflow-hidden"
         >
           {/* Basic Header with Exit Consultation icon beside X */}
-          <div className="bg-[#1C3220] text-white px-3.5 py-2.5 flex items-center justify-between shrink-0">
+          <div className="bg-[#0B1F3A] text-white px-3.5 py-2.5 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2 min-w-0">
-              <MessageCircle className="w-4 h-4 text-[#8CE29E] shrink-0" />
-              <h3 className="text-sm font-semibold truncate">Trợ Lý Tư Vấn AI</h3>
+              <MessageCircle className="w-4 h-4 text-sky-300 shrink-0" />
+              <h3 className="text-sm font-semibold truncate">Trợ Lý Tư Vấn 3L Tech</h3>
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
@@ -107,7 +107,7 @@ export const AiChatWidget: React.FC = () => {
           </div>
 
           {/* Messages Area */}
-          <div className="flex-1 overflow-y-auto p-3 space-y-2.5 bg-[#F8F9F7]">
+          <div className="flex-1 overflow-y-auto p-3 space-y-2.5 bg-[#F4F7FB]">
             {messages.map((msg) => {
               const isUser = msg.role === 'user';
               return (
@@ -118,8 +118,8 @@ export const AiChatWidget: React.FC = () => {
                   <div
                     className={`max-w-[85%] rounded-xl px-3 py-2 ${
                       isUser
-                        ? 'bg-[#1C3220] text-white'
-                        : 'bg-white border border-[#2B402E]/15 text-[#182C1C]'
+                        ? 'bg-blue-700 text-white'
+                        : 'bg-white border border-slate-200 text-[#0F172A]'
                     }`}
                   >
                     {isUser ? (
@@ -128,14 +128,14 @@ export const AiChatWidget: React.FC = () => {
                       <div className="space-y-0.5">{renderBasicText(msg.text)}</div>
                     )}
                   </div>
-                  <span className="text-[10px] text-[#7B917F] mt-0.5 px-1">{msg.timestamp}</span>
+                  <span className="text-[10px] text-slate-400 mt-0.5 px-1">{msg.timestamp}</span>
                 </div>
               );
             })}
 
             {isLoading && (
               <div className="flex items-start">
-                <div className="bg-white border border-[#2B402E]/15 rounded-xl px-3 py-2 text-xs text-[#405C45]">
+                <div className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-600">
                   Đang trả lời...
                 </div>
               </div>
@@ -147,24 +147,24 @@ export const AiChatWidget: React.FC = () => {
           {/* Basic Input Bar */}
           <form
             onSubmit={handleSend}
-            className="p-2.5 bg-white border-t border-[#2B402E]/15 flex items-center gap-2 shrink-0"
+            className="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0"
           >
             <input
               ref={inputRef}
               type="text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              placeholder="Nhập câu hỏi tư vấn..."
+              placeholder="Hỏi về Camera LIANYUE, Router Wi-Fi 7, Switch PoE+..."
               disabled={isLoading}
-              className="flex-1 px-3 py-2 bg-[#F7F9F7] border border-[#2B402E]/15 rounded-lg text-xs text-[#142617] placeholder-[#798F7C] focus:outline-none focus:border-[#2D5A34]"
+              className="flex-1 px-3 py-2 bg-[#F4F7FB] border border-slate-200 rounded-lg text-xs text-[#0F172A] placeholder-slate-400 focus:outline-none focus:border-blue-600"
             />
             <button
               type="submit"
               disabled={!inputText.trim() || isLoading}
               aria-label="Gửi"
-              className="p-2 bg-[#1C3220] hover:bg-[#2A4C2F] disabled:bg-[#D5DDD6] text-white rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed shrink-0"
+              className="p-2 bg-blue-700 hover:bg-blue-800 disabled:bg-slate-300 text-white rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed shrink-0"
             >
-              <Send className="w-4 h-4" />
+              <Send className="w-4 h-4 text-sky-200" />
             </button>
           </form>
         </div>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F4F7FB"/>
+      <stop offset="100%" stop-color="#DCE8FA"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E3A5F"/>
+      <stop offset="100%" stop-color="#0B1F3A"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#0B1F3A" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <ellipse cx="400" cy="465" rx="260" ry="28" fill="#93C5FD" opacity="0.28"/>
+  
+    <g filter="url(#shadow)">
+      <rect x="290" y="145" width="220" height="255" rx="42" fill="url(#silver)" stroke="#94A3B8" stroke-width="3"/>
+      <circle cx="400" cy="265" r="68" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="3"/>
+      <circle cx="372" cy="265" r="12" fill="#0B1F3A"/>
+      <circle cx="428" cy="265" r="12" fill="#0B1F3A"/>
+      <circle cx="400" cy="362" r="9" fill="#2563EB"/>
+      <path d="M460 220 V290" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
+    </g>
+  <text x="400" y="535" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="20" font-weight="700" fill="#0B1F3A">Ổ Cắm Thông Minh Đo Điện Năng Matter</text>
+  <text x="400" y="564" text-anchor="middle" font-family="monospace" font-size="14" fill="#2563EB">Wi-Fi · Giám Sát kWh · Chống Quá Tải 16A</text>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F4F7FB"/>
+      <stop offset="100%" stop-color="#DCE8FA"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E3A5F"/>
+      <stop offset="100%" stop-color="#0B1F3A"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#0B1F3A" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <ellipse cx="400" cy="465" rx="260" ry="28" fill="#93C5FD" opacity="0.28"/>
+  
+    <g filter="url(#shadow)">
+      <path d="M240 160 H365 V210 H280 V270 H240 Z" fill="url(#silver)" stroke="#94A3B8" stroke-width="3"/>
+      <rect x="215" y="130" width="35" height="165" rx="8" fill="#0B1F3A"/>
+      <rect x="330" y="155" width="140" height="75" rx="18" fill="url(#silver)" stroke="#94A3B8" stroke-width="3"/>
+      <circle cx="400" cy="295" r="88" fill="url(#silver)" stroke="#94A3B8" stroke-width="3"/>
+      <path d="M322 295 A78 78 0 0 0 478 295 Z" fill="#0B1F3A"/>
+      <circle cx="400" cy="322" r="34" fill="#1E293B" stroke="#38BDF8" stroke-width="3"/>
+      <circle cx="400" cy="322" r="16" fill="#020617"/>
+      <circle cx="394" cy="316" r="4" fill="#60A5FA"/>
+      <path d="M240 270 Q210 350 280 390" fill="none" stroke="#2563EB" stroke-width="8" stroke-linecap="round"/>
+    </g>
+  <text x="400" y="535" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="20" font-weight="700" fill="#0B1F3A">Camera PTZ Ngoài Trời Có Dây PoE 360°</text>
+  <text x="400" y="564" text-anchor="middle" font-family="monospace" font-size="14" fill="#2563EB">Zoom Quang · Full-Color IP66 · RJ45 PoE</text>
+</svg>

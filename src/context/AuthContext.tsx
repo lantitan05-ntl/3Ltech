@@ -49,13 +49,13 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const AUTH_USER_KEY = '3l_garden_user_v1';
-const USERS_DB_KEY = '3l_garden_users_db_v1';
+const AUTH_USER_KEY = '3l_camera_user_v1';
+const USERS_DB_KEY = '3l_camera_users_db_v1';
 
 export const ADMIN_CREDENTIALS = {
   username: 'Admin',
   password: 'admin1235',
-  email: 'admin@3lgarden.vn',
+  email: 'admin@3ltech.vn',
   phone: '0988888888'
 };
 
@@ -190,7 +190,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           id: 'u-staff-1',
           fullName: 'Phạm Minh Khuê',
           phone: '0911223344',
-          email: 'khue.pham@3lgarden.vn',
+          email: 'khue.pham@3ltech.vn',
           password: '123',
           role: 'staff',
           isAdmin: false,
@@ -225,6 +225,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (
       cleanId === 'admin' ||
       cleanId === ADMIN_CREDENTIALS.email.toLowerCase() ||
+      cleanId === 'admin@3lcamera.vn' ||
+      cleanId === 'admin@3lgarden.vn' ||
       cleanId === ADMIN_CREDENTIALS.phone
     ) {
       if (cleanPassword === ADMIN_CREDENTIALS.password) {
@@ -305,7 +307,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const autoUser = {
         id: newId,
         fullName: nameFromId.charAt(0).toUpperCase() + nameFromId.slice(1),
-        email: cleanId.includes('@') ? cleanId : `${cleanId}@3lgarden.vn`,
+        email: cleanId.includes('@') ? cleanId : `${cleanId}@3ltech.vn`,
         phone: cleanId.includes('@') ? '0988776655' : cleanId,
         role: 'customer' as const,
         isAdmin: false,
@@ -326,7 +328,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const register = (fullName: string, phone: string, email: string, password: string) => {
     // Prevent registering with reserved 'admin' name
-    if (fullName.trim().toLowerCase() === 'admin' || email.trim().toLowerCase() === 'admin@3lgarden.vn') {
+    const cleanRegEmail = email.trim().toLowerCase();
+    if (
+      fullName.trim().toLowerCase() === 'admin' ||
+      cleanRegEmail === 'admin@3ltech.vn' ||
+      cleanRegEmail === 'admin@3lcamera.vn' ||
+      cleanRegEmail === 'admin@3lgarden.vn'
+    ) {
       return {
         success: false,
         message: 'Tên hoặc Email này được bảo lưu cho Quản trị viên (Admin). Vui lòng chọn thông tin khác.'

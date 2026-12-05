@@ -34,10 +34,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onOpenDetails
   return (
     <div
       onClick={() => onOpenDetails(product)}
-      className="group flex flex-col bg-white rounded-xl border border-[#233525]/10 overflow-hidden hover:border-[#233525]/25 hover:shadow-md transition-all duration-300 cursor-pointer text-left"
+      className="group flex flex-col bg-white rounded-xl border border-slate-200 overflow-hidden hover:border-blue-300 hover:shadow-md transition-all duration-300 cursor-pointer text-left"
     >
       {/* Product Image Slot with 4:3 Aspect Ratio */}
-      <div className="relative aspect-[4/3] bg-[#F2F1ED] overflow-hidden">
+      <div className="relative aspect-[4/3] bg-[#EFF4FB] overflow-hidden">
         <img
           src={getSafeImageUrl(product.image)}
           alt={product.name}
@@ -47,9 +47,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onOpenDetails
           onError={handleImageError}
         />
 
-        {/* Quiet 1-Line Text Kicker at top left if present (No rounded pill badge) */}
+        {/* Quiet 1-Line Text Kicker at top left if present */}
         {product.badge && (
-          <div className="absolute top-3 left-3 bg-[#1B2F1F]/85 backdrop-blur-sm text-[#E7EFE8] text-xs font-medium px-2.5 py-1 rounded">
+          <div className="absolute top-3 left-3 bg-[#0B1F3A]/90 backdrop-blur-sm text-sky-200 text-xs font-medium px-2.5 py-1 rounded border border-sky-400/20">
             {product.badge}
           </div>
         )}
@@ -58,12 +58,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onOpenDetails
         <button
           type="button"
           onClick={handleToggleFavorite}
-          aria-label={isFav ? `Bỏ lưu yêu thích cây ${product.name}` : `Thêm cây ${product.name} vào yêu thích`}
+          aria-label={isFav ? `Bỏ lưu yêu thích ${product.name}` : `Thêm ${product.name} vào yêu thích`}
           title={isFav ? 'Bỏ yêu thích' : 'Yêu thích (Lưu lại)'}
           className={`absolute top-3 right-3 z-10 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 shadow-sm backdrop-blur-xs cursor-pointer ${
             isFav
               ? 'bg-white text-rose-600 scale-100 ring-2 ring-rose-500/30 shadow-md'
-              : 'bg-white/85 hover:bg-white text-[#2B402E] hover:text-rose-600 opacity-90 sm:opacity-0 sm:group-hover:opacity-100'
+              : 'bg-white/90 hover:bg-white text-slate-700 hover:text-rose-600 opacity-90 sm:opacity-0 sm:group-hover:opacity-100'
           }`}
         >
           <Heart
@@ -74,16 +74,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onOpenDetails
         </button>
 
         {/* Quick View Button on Hover */}
-        <div className="absolute inset-0 bg-black/15 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none sm:pointer-events-auto">
+        <div className="absolute inset-0 bg-blue-950/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none sm:pointer-events-auto">
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onOpenDetails(product);
             }}
-            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 bg-white/95 text-[#182C1C] text-xs sm:text-sm font-semibold rounded-lg shadow-sm hover:bg-white transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 bg-white/95 text-[#0B1F3A] text-xs sm:text-sm font-semibold rounded-lg shadow-sm hover:bg-blue-50 transition-colors"
           >
-            <Eye className="w-4 h-4" />
+            <Eye className="w-4 h-4 text-blue-600" />
             <span>Xem chi tiết</span>
           </button>
         </div>
@@ -93,46 +93,46 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onOpenDetails
       <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between">
         <div>
           {/* Clean Unboxed Metadata with Typographic Separator */}
-          <div className="flex items-center gap-2 text-xs text-[#5C7260] mb-1.5">
-            <span className="uppercase tracking-wider font-semibold text-xs text-[#446648]">
+          <div className="flex items-center gap-2 text-xs text-slate-500 mb-1.5">
+            <span className="uppercase tracking-wider font-semibold text-xs text-blue-700">
               {product.categoryLabel}
             </span>
             <span aria-hidden="true">·</span>
-            <span>{product.height}</span>
+            <span className="truncate">{product.height}</span>
           </div>
 
-          <h3 className="text-base sm:text-lg font-semibold text-[#182B1C] line-clamp-1 group-hover:text-[#2A5E33] transition-colors">
+          <h3 className="text-base sm:text-lg font-semibold text-[#0F172A] line-clamp-1 group-hover:text-blue-700 transition-colors">
             {product.name}
           </h3>
 
-          <p className="text-xs sm:text-sm text-[#526855] line-clamp-2 mt-1.5 leading-relaxed font-sans">
+          <p className="text-xs sm:text-sm text-slate-600 line-clamp-2 mt-1.5 leading-relaxed font-sans">
             {product.shortDescription}
           </p>
 
-          {/* Plant Care Attribute Specs - Clean unboxed text */}
-          <div className="mt-3 pt-3 border-t border-[#233525]/8 flex items-center justify-between text-xs text-[#556958]">
-            <span>{product.lightRequirement}</span>
+          {/* Network & Telecom Technical Specs - Clean unboxed text */}
+          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
+            <span className="truncate">{product.lightRequirement}</span>
             <span aria-hidden="true">·</span>
-            <span>Tưới {product.watering}</span>
+            <span className="truncate">{product.watering}</span>
             <span aria-hidden="true">·</span>
-            <span>Mệnh {product.fengShuiElement}</span>
+            <span className="shrink-0 font-medium text-blue-900">{product.fengShuiElement}</span>
           </div>
         </div>
 
         {/* Pricing and Action Row */}
-        <div className="mt-4 pt-3 flex items-center justify-between border-t border-[#233525]/8 gap-2">
+        <div className="mt-4 pt-3 flex items-center justify-between border-t border-slate-100 gap-2">
           <div>
             <div className="flex items-baseline gap-2">
-              <span className="text-lg sm:text-xl font-bold font-mono text-[#182C1C] tabular-nums">
+              <span className="text-lg sm:text-xl font-bold font-mono text-[#0F172A] tabular-nums">
                 {formatVND(product.price)}
               </span>
               {product.originalPrice && (
-                <span className="text-xs sm:text-sm line-through text-[#849987] font-mono tabular-nums">
+                <span className="text-xs sm:text-sm line-through text-slate-400 font-mono tabular-nums">
                   {formatVND(product.originalPrice)}
                 </span>
               )}
             </div>
-            <div className="text-xs text-[#697E6C] mt-0.5">
+            <div className="text-xs text-slate-500 mt-0.5">
               ★ {product.rating} ({product.reviewCount} đánh giá)
             </div>
           </div>
@@ -143,8 +143,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onOpenDetails
             aria-label={`Thêm ${product.name} vào giỏ hàng`}
             className={`px-3 py-2.5 rounded-xl font-medium text-xs sm:text-sm flex items-center justify-center transition-all cursor-pointer shrink-0 ${
               justAdded
-                ? 'bg-[#295932] text-white shadow-sm'
-                : 'bg-[#EEF2EC] hover:bg-[#1E3722] hover:text-white text-[#1E3722]'
+                ? 'bg-emerald-600 text-white shadow-sm'
+                : 'bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-700 border border-blue-200/80'
             }`}
           >
             {justAdded ? (

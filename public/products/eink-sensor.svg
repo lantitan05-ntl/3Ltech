@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F4F7FB"/>
+      <stop offset="100%" stop-color="#DCE8FA"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E3A5F"/>
+      <stop offset="100%" stop-color="#0B1F3A"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#0B1F3A" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <ellipse cx="400" cy="465" rx="260" ry="28" fill="#93C5FD" opacity="0.28"/>
+  
+    <g filter="url(#shadow)">
+      <rect x="270" y="135" width="260" height="260" rx="32" fill="url(#silver)" stroke="#94A3B8" stroke-width="3"/>
+      <rect x="298" y="163" width="204" height="204" rx="18" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2"/>
+      <text x="400" y="245" text-anchor="middle" font-family="monospace" font-size="48" font-weight="700" fill="#0B1F3A">24.5°C</text>
+      <text x="400" y="310" text-anchor="middle" font-family="monospace" font-size="28" font-weight="600" fill="#2563EB">52% RH</text>
+    </g>
+  <text x="400" y="535" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="20" font-weight="700" fill="#0B1F3A">Cảm Biến Nhiệt Độ & Độ Ẩm E-Ink Tủ Mạng</text>
+  <text x="400" y="564" text-anchor="middle" font-family="monospace" font-size="14" fill="#2563EB">Màn Hình E-Ink 2.7" · Cảnh Báo Tức Thời</text>
+</svg>

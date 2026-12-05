@@ -4,7 +4,7 @@ import {
   LogIn,
   UserPlus,
   LogOut,
-  Sprout,
+  Router,
   Info,
   PhoneCall,
   BookOpen,
@@ -14,8 +14,7 @@ import {
   ShieldCheck,
   ChevronRight,
   Sparkles,
-  Tag,
-  KeyRound
+  Tag
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -40,25 +39,25 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({ currentPage, onNavigate 
   };
 
   const navLinks: { id: PageId; label: string; icon: React.ReactNode; desc: string }[] = [
-    { id: 'home', label: 'Trang Chủ', icon: <Home className="w-4 h-4 text-[#3C6B43]" />, desc: 'Tổng quan & tác phẩm nổi bật' },
-    { id: 'products', label: 'Sản Phẩm & Bonsai', icon: <Sprout className="w-4 h-4 text-[#3C6B43]" />, desc: '18+ tác phẩm thuần khí hậu' },
-    { id: 'about', label: 'Giới Thiệu 3L Garden', icon: <Info className="w-4 h-4 text-[#3C6B43]" />, desc: 'Triết lý Lành - Lộc - Lâu' },
-    { id: 'guide', label: 'Sổ Tay Chăm Cây', icon: <BookOpen className="w-4 h-4 text-[#3C6B43]" />, desc: 'Kỹ thuật tưới & dưỡng rễ' },
+    { id: 'home', label: 'Trang Chủ', icon: <Home className="w-4 h-4 text-blue-600" />, desc: 'Tổng quan & thiết bị nổi bật' },
+    { id: 'products', label: 'Thiết Bị Mạng & Điện Tử', icon: <Router className="w-4 h-4 text-blue-600" />, desc: 'Wi-Fi 7, Camera LIANYUE, Switch PoE+' },
+    { id: 'about', label: 'Giới Thiệu 3L Tech', icon: <Info className="w-4 h-4 text-blue-600" />, desc: 'Triết lý & Bảo hành chính hãng' },
+    { id: 'guide', label: 'Cẩm Nang Hạ Tầng', icon: <BookOpen className="w-4 h-4 text-blue-600" />, desc: 'Setup VLAN, PoE+, Camera & NAS' },
     {
       id: 'tracking',
       label: isAdmin ? 'Tra Cứu Đơn Hàng' : 'Theo Dõi Đơn Hàng',
-      icon: <PackageCheck className="w-4 h-4 text-[#3C6B43]" />,
-      desc: isAdmin ? 'Kiểm tra lộ trình & in biên nhận' : 'Xem tiến độ đơn của tài khoản'
+      icon: <PackageCheck className="w-4 h-4 text-blue-600" />,
+      desc: isAdmin ? 'Kiểm tra lộ trình & in biên nhận' : 'Xem tiến độ giao thiết bị của bạn'
     },
-    { id: 'vouchers', label: 'Kho Mã Giảm Giá', icon: <Tag className="w-4 h-4 text-[#3C6B43]" />, desc: 'Ưu đãi & voucher tiết kiệm' },
-    { id: 'contact', label: 'Liên Hệ & Showroom', icon: <PhoneCall className="w-4 h-4 text-[#3C6B43]" />, desc: 'Khu thưởng trà Lưu Kiếm' },
+    { id: 'vouchers', label: 'Kho Mã Giảm Giá', icon: <Tag className="w-4 h-4 text-blue-600" />, desc: 'Ưu đãi & voucher tiết kiệm' },
+    { id: 'contact', label: 'Liên Hệ & Showroom', icon: <PhoneCall className="w-4 h-4 text-blue-600" />, desc: 'Lô CN7, KCN An Dương, P. An Phong' },
     ...(isAdmin
       ? [
           {
             id: 'admin' as PageId,
             label: 'Bảng Quản Trị Website',
-            icon: <ShieldCheck className="w-4 h-4 text-emerald-700" />,
-            desc: 'Quản lý kho cây, đơn hàng & voucher'
+            icon: <ShieldCheck className="w-4 h-4 text-blue-700" />,
+            desc: 'Quản lý kho thiết bị, đơn hàng & voucher'
           }
         ]
       : [])
@@ -67,56 +66,56 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({ currentPage, onNavigate 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="absolute inset-y-0 right-0 max-w-full flex pl-4 sm:pl-10">
-        <div className="w-full max-w-sm bg-white shadow-2xl flex flex-col border-l border-[#2B402E]/15">
+        <div className="w-full max-w-sm bg-white shadow-2xl flex flex-col border-l border-slate-200">
           {/* Drawer Header */}
-          <div className="p-5 border-b border-[#2B402E]/10 flex items-center justify-between bg-[#FBFBFA]">
+          <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-[#F4F7FB]">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-[#172D1B] flex items-center justify-center text-[#EAF3EC]">
+              <div className="w-8 h-8 rounded-lg bg-blue-700 flex items-center justify-center text-white">
                 <svg
                   viewBox="0 0 24 24"
-                  className="w-4 h-4 text-[#73CE87]"
+                  className="w-4 h-4 text-sky-200"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 >
-                  <path d="M12 21V11" />
-                  <path d="M12 11C8.5 11 6 8.5 6 5c3.5 0 6 2.5 6 6z" />
-                  <path d="M12 15c3 0 6-2 6-5-3 0-6 1.5-6 5z" />
+                  <rect x="2" y="14" width="20" height="6" rx="2" />
+                  <path d="M6 14v-2m12 2v-2M5 8a10 10 0 0 1 14 0M8.5 11a5 5 0 0 1 7 0" />
+                  <circle cx="12" cy="17" r="1" />
                 </svg>
               </div>
-              <span className="text-lg font-serif font-bold text-[#142617]">
-                Menu 3L Garden
+              <span className="text-lg font-serif font-bold text-[#0F172A]">
+                Menu 3L Tech
               </span>
             </div>
 
             <button
               onClick={closeMenu}
               aria-label="Đóng menu"
-              className="p-1.5 rounded-lg text-[#526855] hover:text-[#182C1C] hover:bg-[#EEF1EB] transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-slate-500 hover:text-[#0F172A] hover:bg-slate-200/70 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          {/* User Account Bar (Đăng ký, Đăng nhập, Đăng xuất & Admin Link) */}
-          <div className="p-5 bg-[#F6F8F5] border-b border-[#2B402E]/10">
+          {/* User Account Bar */}
+          <div className="p-5 bg-[#F4F7FB]/70 border-b border-slate-200">
             {currentUser ? (
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
                   <div
                     className={`w-11 h-11 rounded-full text-white flex items-center justify-center text-sm font-bold uppercase shadow-sm ${
-                      isAdmin ? 'bg-emerald-800 ring-2 ring-emerald-500/50' : isStaff ? 'bg-sky-700 ring-2 ring-sky-400/50' : 'bg-[#1C3220]'
+                      isAdmin ? 'bg-blue-700 ring-2 ring-blue-400/50' : isStaff ? 'bg-sky-700 ring-2 ring-sky-400/50' : 'bg-[#0B1F3A]'
                     }`}
                   >
                     {isAdmin ? 'A' : currentUser.fullName.charAt(0)}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <span className="text-xs font-semibold text-[#182C1C] block truncate flex items-center gap-1.5">
+                    <span className="text-xs font-semibold text-[#0F172A] block truncate flex items-center gap-1.5">
                       <span>{currentUser.fullName}</span>
                       {isAdmin && (
-                        <span className="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold border border-emerald-300">
+                        <span className="px-1.5 py-0.2 rounded bg-blue-100 text-blue-800 text-[10px] font-bold border border-blue-300">
                           Admin
                         </span>
                       )}
@@ -126,16 +125,16 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({ currentPage, onNavigate 
                         </span>
                       )}
                     </span>
-                    <span className="text-[11px] text-[#556F59] block truncate">
+                    <span className="text-[11px] text-slate-600 block truncate">
                       {currentUser.email || currentUser.phone}
                     </span>
-                    <span className="text-[10px] text-[#2C6236] font-medium flex items-center gap-1 mt-0.5">
+                    <span className="text-[10px] text-blue-700 font-medium flex items-center gap-1 mt-0.5">
                       <ShieldCheck className="w-3 h-3" />
                       {isAdmin
                         ? 'Quản trị viên tối cao (Super Admin)'
                         : isStaff
-                        ? 'Nhân viên 3L Garden'
-                        : 'Khách hàng thành viên 3L Garden'}
+                        ? 'Nhân viên 3L Tech'
+                        : 'Khách hàng thành viên 3L Tech'}
                     </span>
                   </div>
                 </div>
@@ -144,18 +143,16 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({ currentPage, onNavigate 
                   <button
                     type="button"
                     onClick={() => handleActionClick('admin')}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-[#1C3A22] hover:bg-[#285030] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-[#0B1F3A] hover:bg-blue-900 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
                   >
-                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                    <ShieldCheck className="w-4 h-4 text-sky-300" />
                     <span>Mở Bảng Quản Trị Website</span>
                   </button>
                 )}
 
                 <button
                   type="button"
-                  onClick={() => {
-                    logout();
-                  }}
+                  onClick={() => logout()}
                   className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-white hover:bg-red-50 text-red-700 text-xs sm:text-sm font-semibold rounded-xl border border-red-200 transition-colors cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
@@ -165,11 +162,11 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({ currentPage, onNavigate 
             ) : (
               <div className="space-y-3">
                 <div>
-                  <span className="text-sm font-semibold text-[#182C1C] block">
+                  <span className="text-sm font-semibold text-[#0F172A] block">
                     Tài Khoản Thành Viên
                   </span>
-                  <p className="text-xs text-[#556F59] mt-0.5">
-                    Đăng nhập để nhận voucher 15% và theo dõi đơn hàng dễ dàng.
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    Đăng nhập để mua thiết bị, nhận mã giảm giá 10% và theo dõi đơn hàng.
                   </p>
                 </div>
 
@@ -180,7 +177,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({ currentPage, onNavigate 
                       closeMenu();
                       openAuth('login');
                     }}
-                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-[#1C3220] hover:bg-[#28482E] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
                   >
                     <LogIn className="w-4 h-4" />
                     <span>Đăng Nhập</span>
@@ -192,7 +189,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({ currentPage, onNavigate 
                       closeMenu();
                       openAuth('register');
                     }}
-                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-white hover:bg-[#EAEFE8] text-[#182C1C] text-xs sm:text-sm font-semibold rounded-xl border border-[#2B402E]/20 transition-colors cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-white hover:bg-blue-50 text-[#0F172A] text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 transition-colors cursor-pointer"
                   >
                     <UserPlus className="w-4 h-4" />
                     <span>Đăng Ký</span>
@@ -202,9 +199,9 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({ currentPage, onNavigate 
             )}
           </div>
 
-          {/* Navigation Links to Dedicated Pages */}
+          {/* Navigation Links */}
           <div className="flex-1 overflow-y-auto p-4 space-y-1">
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#647C68] px-3 py-1.5">
+            <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 px-3 py-1.5">
               Chuyển Sang Từng Trang
             </div>
 
@@ -217,20 +214,20 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({ currentPage, onNavigate 
                   onClick={() => handleActionClick(item.id)}
                   className={`w-full flex items-center justify-between p-3.5 rounded-xl text-sm font-semibold transition-all cursor-pointer text-left ${
                     isActive
-                      ? 'bg-[#EAF3EC] text-[#14321A] border border-[#2D6038]/25 shadow-xs'
-                      : 'text-[#182C1C] hover:bg-[#F4F6F2]'
+                      ? 'bg-blue-50 text-[#0F172A] border border-blue-200 shadow-xs'
+                      : 'text-[#0F172A] hover:bg-slate-100'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className={`p-2 rounded-lg ${isActive ? 'bg-[#2E683E] text-white' : 'bg-[#EAEFEA]'}`}>
-                      {item.icon}
+                    <div className={`p-2 rounded-lg ${isActive ? 'bg-blue-700 text-white' : 'bg-slate-100'}`}>
+                      {isActive ? <span className="[&>svg]:!text-white">{item.icon}</span> : item.icon}
                     </div>
                     <div className="min-w-0">
                       <span className="block truncate">{item.label}</span>
-                      <span className="block text-xs font-normal text-[#627A66] truncate">{item.desc}</span>
+                      <span className="block text-xs font-normal text-slate-500 truncate">{item.desc}</span>
                     </div>
                   </div>
-                  <ChevronRight className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#2E683E]' : 'text-[#8CA090]'}`} />
+                  <ChevronRight className={`w-4 h-4 shrink-0 ${isActive ? 'text-blue-700' : 'text-slate-400'}`} />
                 </button>
               );
             })}
@@ -243,13 +240,13 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({ currentPage, onNavigate 
                   closeMenu();
                   openChat();
                 }}
-                className="w-full flex items-center justify-between p-3.5 rounded-xl text-sm font-semibold bg-[#EAF4EB] text-[#193B20] border border-[#2D5A34]/20 hover:bg-[#DCECDD] transition-colors cursor-pointer text-left shadow-xs"
+                className="w-full flex items-center justify-between p-3.5 rounded-xl text-sm font-semibold bg-blue-50 text-[#0F172A] border border-blue-200 hover:bg-blue-100 transition-colors cursor-pointer text-left shadow-xs"
               >
                 <div className="flex items-center gap-3">
-                  <Sparkles className="w-4 h-4 text-[#2E6B39] animate-pulse" />
+                  <Sparkles className="w-4 h-4 text-blue-600" />
                   <span>Trò Chuyện Với Trợ Lý AI</span>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#2C6236] text-white">
+                <span className="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#0B1F3A] text-sky-300">
                   24/7
                 </span>
               </button>
@@ -263,13 +260,13 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({ currentPage, onNavigate 
                   closeMenu();
                   openCart();
                 }}
-                className="w-full flex items-center justify-between p-3.5 rounded-xl text-sm font-semibold bg-[#F2F5F1] text-[#1D3A22] hover:bg-[#E4ECE3] transition-colors cursor-pointer text-left"
+                className="w-full flex items-center justify-between p-3.5 rounded-xl text-sm font-semibold bg-slate-100 text-[#0F172A] hover:bg-slate-200 transition-colors cursor-pointer text-left"
               >
                 <div className="flex items-center gap-3">
-                  <ShoppingBag className="w-4 h-4 text-[#2C6236]" />
+                  <ShoppingBag className="w-4 h-4 text-blue-600" />
                   <span>Giỏ Hàng Của Bạn</span>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-[#2C6236] text-white">
+                <span className="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-blue-700 text-white">
                   {totalItems}
                 </span>
               </button>
@@ -277,10 +274,10 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({ currentPage, onNavigate 
           </div>
 
           {/* Drawer Footer Contact */}
-          <div className="p-4 bg-[#FBFBFA] border-t border-[#2B402E]/10 text-xs text-[#526856] space-y-1">
-            <div className="font-semibold text-[#182C1C]">3L Garden Hải Phòng</div>
-            <div className="text-[11px]">Số 11 đường số 10, Phường Lưu Kiếm, TP. Hải Phòng</div>
-            <div className="text-[11px] text-[#2C6236] font-semibold">Hotline: 1900 8829 (8:00 - 21:00)</div>
+          <div className="p-4 bg-[#F4F7FB] border-t border-slate-200 text-xs text-slate-600 space-y-1">
+            <div className="font-semibold text-[#0F172A]">3L Tech Hải Phòng</div>
+            <div className="text-[11px]">Lô CN7, Khu công nghiệp An Dương, Phường An Phong, TP Hải Phòng</div>
+            <div className="text-[11px] text-blue-700 font-semibold">Hotline: 1900 8829 (8:00 - 21:00)</div>
           </div>
         </div>
       </div>
