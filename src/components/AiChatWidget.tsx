@@ -1,9 +1,18 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Send, LogOut, MessageCircle } from 'lucide-react';
+import { X, Send, LogOut, MessageCircle, RotateCcw } from 'lucide-react';
 import { useAiChat } from '../context/AiChatContext';
 
 export const AiChatWidget: React.FC = () => {
-  const { isOpen, toggleChat, closeChat, messages, sendMessage, isLoading, clearMessages } = useAiChat();
+  const {
+    isOpen,
+    toggleChat,
+    closeChat,
+    messages,
+    sendMessage,
+    retryMessage,
+    isLoading,
+    clearMessages,
+  } = useAiChat();
   const [inputText, setInputText] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -119,6 +128,8 @@ export const AiChatWidget: React.FC = () => {
                     className={`max-w-[85%] rounded-xl px-3 py-2 ${
                       isUser
                         ? 'bg-blue-700 text-white'
+                        : msg.source === 'error'
+                        ? 'bg-amber-50 border border-amber-200 text-[#0F172A]'
                         : 'bg-white border border-slate-200 text-[#0F172A]'
                     }`}
                   >
@@ -126,6 +137,20 @@ export const AiChatWidget: React.FC = () => {
                       <p className="text-xs leading-relaxed whitespace-pre-wrap">{msg.text}</p>
                     ) : (
                       <div className="space-y-0.5">{renderBasicText(msg.text)}</div>
+                    )}
+
+                    {!isUser && msg.canRetry && msg.failedPrompt && (
+                      <div className="mt-2 pt-1.5 border-t border-slate-200/80 flex items-center justify-end">
+                        <button
+                          type="button"
+                          disabled={isLoading}
+                          onClick={() => void retryMessage(msg.failedPrompt!)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-50 hover:bg-blue-100 disabled:opacity-50 text-blue-700 border border-blue-200 text-[11px] font-semibold transition-colors cursor-pointer"
+                        >
+                          <RotateCcw className="w-3 h-3" />
+                          <span>Thử kết nối lại AI</span>
+                        </button>
+                      </div>
                     )}
                   </div>
                   <span className="text-[10px] text-slate-400 mt-0.5 px-1">{msg.timestamp}</span>

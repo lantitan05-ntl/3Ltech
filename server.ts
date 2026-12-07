@@ -4,7 +4,11 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
-import { callGeminiWithFallback, isGeminiConfigured } from './server/geminiClient.ts';
+import {
+  callGeminiWithFallback,
+  classifyGeminiError,
+  isGeminiConfigured,
+} from './server/geminiClient.ts';
 
 dotenv.config();
 
@@ -137,88 +141,149 @@ async function startServer() {
   const httpServer = http.createServer(app);
 
   app.set('trust proxy', 1);
-  app.use(express.json({ limit: '10mb' }));
+  app.use(express.json({ limit: '1mb' }));
 
-  // AI Chat endpoint with exponential backoff retry & multi-model fallback
+  // Return structured JSON on malformed JSON payloads instead of HTML 400 error page
+  app.use((err: any, req: Request, res: Response, next: express.NextFunction) => {
+    if (err instanceof SyntaxError && 'body' in err && req.path.startsWith('/api/')) {
+      res.status(400).json({
+        statusCode: 400,
+        errorCode: 'BAD_JSON',
+        retryable: false,
+        message: 'Dữ liệu JSON gửi lên không đúng định dạng (HTTP 400).',
+      });
+      return;
+    }
+    next(err);
+  });
+
+  // AI Chat endpoint with explicit HTTP status classification, retry & model fallback
   app.post('/api/ai/chat', async (req: Request, res: Response) => {
     try {
-      const { message, history } = req.body;
+      const { message, history } = req.body ?? {};
 
-      if (!message || typeof message !== 'string') {
-        res.status(400).json({ error: 'Message is required' });
+      if (typeof message !== 'string' || message.trim().length === 0) {
+        res.status(400).json({
+          statusCode: 400,
+          errorCode: 'BAD_REQUEST',
+          retryable: false,
+          message: 'Nội dung câu hỏi không được để trống (HTTP 400).',
+        });
         return;
       }
 
-      if (isGeminiConfigured()) {
-        try {
-          // Build clean multi-turn contents starting with 'user' and avoiding duplicate trailing turns
-          const contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> = [];
+      const trimmedMessage = message.trim();
+      if (trimmedMessage.length > 2000) {
+        res.status(400).json({
+          statusCode: 400,
+          errorCode: 'MESSAGE_TOO_LONG',
+          retryable: false,
+          message: 'Câu hỏi quá dài (tối đa 2.000 ký tự) (HTTP 400).',
+        });
+        return;
+      }
 
-          if (Array.isArray(history)) {
-            for (const h of history.slice(-8)) {
-              if (h?.text && (h.role === 'user' || h.role === 'model')) {
-                const prev = contents[contents.length - 1];
-                if (prev && prev.role === h.role) {
-                  prev.parts[0].text += `\n${h.text}`;
-                } else {
-                  contents.push({
-                    role: h.role,
-                    parts: [{ text: String(h.text) }],
-                  });
-                }
+      if (!isGeminiConfigured()) {
+        res.status(401).json({
+          statusCode: 401,
+          errorCode: 'API_KEY_MISSING',
+          retryable: false,
+          message:
+            'Chưa cấu hình GEMINI_API_KEY trên máy chủ (HTTP 401). Vui lòng thiết lập khóa tại Settings > Secrets.',
+        });
+        return;
+      }
+
+      try {
+        // Build clean multi-turn contents starting with 'user' and avoiding duplicate trailing turns
+        const contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> = [];
+
+        if (Array.isArray(history)) {
+          for (const h of history.slice(-10)) {
+            if (h?.text && typeof h.text === 'string' && (h.role === 'user' || h.role === 'model')) {
+              const textPart = h.text.trim();
+              if (!textPart) continue;
+              const prev = contents[contents.length - 1];
+              if (prev && prev.role === h.role) {
+                prev.parts[0].text += `\n${textPart}`;
+              } else {
+                contents.push({
+                  role: h.role,
+                  parts: [{ text: textPart }],
+                });
               }
             }
           }
+        }
 
-          // Trim any leading 'model' greeting so conversation always begins with 'user'
-          while (contents.length > 0 && contents[0].role !== 'user') {
-            contents.shift();
+        // Trim any leading 'model' greeting so conversation always begins with 'user'
+        while (contents.length > 0 && contents[0].role !== 'user') {
+          contents.shift();
+        }
+
+        // Append latest user message only if not already the last user entry from history
+        const lastEntry = contents[contents.length - 1];
+        if (!lastEntry || lastEntry.role !== 'user' || lastEntry.parts[0].text.trim() !== trimmedMessage) {
+          if (lastEntry && lastEntry.role === 'user') {
+            lastEntry.parts[0].text += `\n${trimmedMessage}`;
+          } else {
+            contents.push({
+              role: 'user',
+              parts: [{ text: trimmedMessage }],
+            });
           }
+        }
 
-          // Append latest user message only if not already the last user entry from history
-          const lastEntry = contents[contents.length - 1];
-          if (!lastEntry || lastEntry.role !== 'user' || lastEntry.parts[0].text.trim() !== message.trim()) {
-            if (lastEntry && lastEntry.role === 'user') {
-              lastEntry.parts[0].text += `\n${message}`;
-            } else {
-              contents.push({
-                role: 'user',
-                parts: [{ text: message }],
-              });
-            }
-          }
+        const { text, model } = await callGeminiWithFallback(contents, {
+          systemInstruction: SYSTEM_PROMPT,
+          maxRetriesPerModel: 1,
+          baseDelayMs: 450,
+          perAttemptTimeoutMs: 6500,
+          totalBudgetMs: 16000,
+        });
 
-          const { text, model } = await callGeminiWithFallback(contents, {
-            systemInstruction: SYSTEM_PROMPT,
-            maxRetriesPerModel: 2,
-            baseDelayMs: 800,
-          });
+        res.json({
+          statusCode: 200,
+          reply: text,
+          source: 'gemini',
+          model,
+        });
+        return;
+      } catch (apiError: any) {
+        const classified = classifyGeminiError(apiError);
+        console.warn(
+          `[Gemini] Chat error (${classified.statusCode} ${classified.errorCode}):`,
+          apiError?.message || apiError
+        );
 
-          res.json({ reply: text, source: 'gemini', model });
-          return;
-        } catch (apiError: any) {
-          console.warn(
-            '[Gemini] All models/retries exhausted, falling back to expert knowledge base:',
-            apiError?.message || apiError
-          );
-          const fallbackReply = generateSmartFallback(message);
-          res.json({
-            reply: fallbackReply,
-            source: 'fallback',
-            notice: 'Hệ thống đang sử dụng cơ sở dữ liệu kỹ sư 3L Tech.',
+        // Configuration / Auth / Bad Request errors must surface clearly without masking as domain fallback
+        if (!classified.retryable) {
+          res.status(classified.statusCode).json({
+            statusCode: classified.statusCode,
+            errorCode: classified.errorCode,
+            retryable: false,
+            message: classified.message,
           });
           return;
         }
-      }
 
-      // If no API key configured, use comprehensive network & telecom domain knowledge fallback
-      const fallbackReply = generateSmartFallback(message);
-      res.json({ reply: fallbackReply, source: 'fallback' });
+        // Transient upstream errors (429 / 500 / 503 / 504): return real HTTP status + classified notice + engineer fallback
+        res.status(classified.statusCode).json({
+          statusCode: classified.statusCode,
+          errorCode: classified.errorCode,
+          retryable: true,
+          message: classified.message,
+          fallbackReply: generateSmartFallback(trimmedMessage),
+        });
+        return;
+      }
     } catch (err: any) {
-      console.error('AI chat endpoint error:', err);
+      console.error('AI chat endpoint unhandled error:', err);
       res.status(500).json({
-        reply: generateSmartFallback('tổng quát'),
-        error: 'Internal server error',
+        statusCode: 500,
+        errorCode: 'INTERNAL_ERROR',
+        retryable: true,
+        message: 'Lỗi máy chủ khi xử lý yêu cầu tư vấn (HTTP 500).',
       });
     }
   });
