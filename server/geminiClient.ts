@@ -1,7 +1,30 @@
 import { GoogleGenAI, ThinkingLevel, type ContentListUnion } from '@google/genai';
 
-// Danh sách model hợp lệ theo thứ tự ưu tiên: model chính -> model dự phòng
-export const MODELS = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'] as const;
+// Danh sách model hợp lệ theo thứ tự ưu tiên: model ổn định/nhanh nhất -> model dự phòng
+export const MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.6-flash',
+  'gemini-4-hydrogen',
+  'gemini-3.1-flash-lite',
+] as const;
+
+const GEMINI_API_BASE_URL = 'https://generativelanguage.googleapis.com';
+const GEMINI_API_VERSION = 'v1beta';
+
+export function buildGeminiEndpointLogUrl(model: string): string {
+  const normalizedModel = model.replace(/^models\//, '');
+  return `${GEMINI_API_BASE_URL}/${GEMINI_API_VERSION}/models/${normalizedModel}:generateContent`;
+}
+
+function sanitizeErrorForLog(raw: unknown): string {
+  const text = raw instanceof Error ? raw.message : String(raw ?? '');
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  let safe = text.replace(/([?&]key=)[^&\s"']+/gi, '$1[REDACTED]');
+  if (apiKey && apiKey.length > 6) {
+    safe = safe.split(apiKey).join('[REDACTED]');
+  }
+  return safe.slice(0, 500);
+}
 
 let cachedAiClient: GoogleGenAI | null = null;
 let cachedKeySignature = '';
@@ -15,6 +38,8 @@ function getAiClient(): GoogleGenAI | null {
     cachedAiClient = new GoogleGenAI({
       apiKey,
       httpOptions: {
+        baseUrl: GEMINI_API_BASE_URL,
+        apiVersion: GEMINI_API_VERSION,
         headers: {
           'User-Agent': 'aistudio-build',
         },
@@ -28,15 +53,33 @@ export function isGeminiConfigured(): boolean {
   return Boolean(process.env.GEMINI_API_KEY?.trim());
 }
 
+export function getConfiguredModelChain(customModels?: readonly string[]): string[] {
+  if (customModels && customModels.length > 0) {
+    return [...customModels];
+  }
+  const envModel = process.env.GEMINI_MODEL?.trim().replace(/^models\//, '');
+  const list: string[] = [];
+  if (envModel) {
+    list.push(envModel);
+  }
+  for (const m of MODELS) {
+    if (!list.includes(m)) {
+      list.push(m);
+    }
+  }
+  return list;
+}
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export interface ClassifiedGeminiError {
-  statusCode: 400 | 401 | 403 | 429 | 500 | 503 | 504;
+  statusCode: 400 | 401 | 403 | 404 | 429 | 500 | 503 | 504;
   errorCode:
     | 'BAD_REQUEST'
     | 'API_KEY_INVALID'
     | 'UNAUTHORIZED'
     | 'PERMISSION_DENIED'
+    | 'MODEL_NOT_FOUND'
     | 'RATE_LIMITED'
     | 'INTERNAL_ERROR'
     | 'SERVICE_UNAVAILABLE'
@@ -83,6 +126,21 @@ export function classifyGeminiError(err: any): ClassifiedGeminiError {
       statusCode: 403,
       errorCode: 'PERMISSION_DENIED',
       message: 'API Key không đủ quyền truy cập model Gemini (HTTP 403). Vui lòng kiểm tra Settings > Secrets.',
+      retryable: false,
+    };
+  }
+
+  if (
+    rawStatus === 404 ||
+    statusText === 'NOT_FOUND' ||
+    upperMsg.includes('NOT_FOUND') ||
+    upperMsg.includes('"CODE":404') ||
+    upperMsg.includes('IS NO LONGER AVAILABLE')
+  ) {
+    return {
+      statusCode: 404,
+      errorCode: 'MODEL_NOT_FOUND',
+      message: 'Endpoint hoặc model Gemini AI không tồn tại / đã ngừng hỗ trợ (HTTP 404).',
       retryable: false,
     };
   }
@@ -144,7 +202,6 @@ export function classifyGeminiError(err: any): ClassifiedGeminiError {
 
 function isRetryableError(err: any): boolean {
   const classified = classifyGeminiError(err);
-  // 429 is retried once or handled by switching model; 503/500/504 are transient
   return classified.retryable;
 }
 
@@ -177,6 +234,7 @@ export interface GeminiFallbackOptions {
 export interface GeminiFallbackResult {
   text: string;
   model: string;
+  endpointUrl: string;
 }
 
 /**
@@ -194,19 +252,23 @@ export async function callGeminiWithFallback(
     throw authErr;
   }
 
+  const modelChain = getConfiguredModelChain(options.models);
   const {
-    models = MODELS,
-    maxRetriesPerModel = 1, // Tối đa 2 lượt/model (khởi đầu + 1 retry) để đảm bảo phản hồi nhanh
+    maxRetriesPerModel = 1,
     baseDelayMs = 400,
-    perAttemptTimeoutMs = 5500,
-    totalBudgetMs = 17500,
+    perAttemptTimeoutMs = 9000,
+    totalBudgetMs = 22000,
     systemInstruction,
   } = options;
 
   const startedAt = Date.now();
   let lastError: unknown = null;
 
-  for (const model of models) {
+  for (let modelIdx = 0; modelIdx < modelChain.length; modelIdx++) {
+    const model = modelChain[modelIdx];
+    const hasMoreFallbackModels = modelIdx < modelChain.length - 1;
+    const endpointUrl = buildGeminiEndpointLogUrl(model);
+
     for (let attempt = 0; attempt <= maxRetriesPerModel; attempt++) {
       const remainingBudget = totalBudgetMs - (Date.now() - startedAt);
       if (remainingBudget <= 1000) {
@@ -215,6 +277,7 @@ export async function callGeminiWithFallback(
       }
 
       const attemptTimeout = Math.min(perAttemptTimeoutMs, remainingBudget);
+      const attemptStart = Date.now();
 
       try {
         const config: Record<string, unknown> = {};
@@ -224,6 +287,10 @@ export async function callGeminiWithFallback(
         if (model === 'gemini-4-hydrogen') {
           config.thinkingConfig = { thinkingLevel: ThinkingLevel.LOW };
         }
+
+        console.info(
+          `[Gemini] POST ${endpointUrl} (attempt ${attempt + 1}/${maxRetriesPerModel + 1})`
+        );
 
         const response = await generateWithTimeout(
           ai.models.generateContent({
@@ -237,21 +304,39 @@ export async function callGeminiWithFallback(
 
         const text = response?.text?.trim();
         if (text) {
-          return { text, model };
+          console.info(
+            `[Gemini] 200 OK from ${endpointUrl} in ${Date.now() - attemptStart}ms`
+          );
+          return { text, model, endpointUrl };
         }
         throw new Error(`Empty response from model ${model}`);
       } catch (err) {
         lastError = err;
-
-        // Nếu là lỗi cấu hình / auth / bad request -> không retry, trả lỗi ngay nếu 401/403/400 key
         const classified = classifyGeminiError(err);
-        if (classified.statusCode === 401 || classified.statusCode === 403 || classified.errorCode === 'API_KEY_INVALID') {
+
+        console.error(
+          `[Gemini] ${classified.statusCode} ${classified.errorCode} from ${endpointUrl} (${Date.now() - attemptStart}ms): ${sanitizeErrorForLog(err)}`
+        );
+
+        // Lỗi xác thực / quyền / API key sai -> dừng ngay lập tức
+        if (
+          classified.statusCode === 401 ||
+          classified.statusCode === 403 ||
+          classified.errorCode === 'API_KEY_INVALID'
+        ) {
           throw err;
         }
 
-        // Nếu lượt gọi vừa bị timeout -> chuyển ngay sang model dự phòng để kịp thời gian phản hồi
-        if (classified.errorCode === 'TIMEOUT') {
-          console.warn(`[Gemini] Model "${model}" vượt ${attemptTimeout}ms, chuyển sang model dự phòng...`);
+        // Lỗi 404 (model không tồn tại/ngừng hỗ trợ), 429 (hết quota model), TIMEOUT, hoặc 503 khi còn model dự phòng -> chuyển nhanh sang model dự phòng kế tiếp
+        if (
+          classified.statusCode === 404 ||
+          classified.statusCode === 429 ||
+          classified.errorCode === 'TIMEOUT' ||
+          (classified.statusCode === 503 && hasMoreFallbackModels)
+        ) {
+          console.warn(
+            `[Gemini] Model "${model}" trả về ${classified.statusCode} ${classified.errorCode}, chuyển sang model dự phòng kế tiếp...`
+          );
           break;
         }
 
@@ -267,13 +352,10 @@ export async function callGeminiWithFallback(
         }
 
         const jitter = Math.floor(Math.random() * 200);
-        const delay = Math.min(baseDelayMs * Math.pow(2, attempt) + jitter, 1200);
+        const delay = Math.min(baseDelayMs * Math.pow(2, attempt) + jitter, 1000);
         if (totalBudgetMs - (Date.now() - startedAt) <= delay + 1500) {
           break;
         }
-        console.warn(
-          `[Gemini] Model "${model}" gặp lỗi ${classified.errorCode} (lần ${attempt + 1}), thử lại sau ${delay}ms...`
-        );
         await sleep(delay);
       }
     }

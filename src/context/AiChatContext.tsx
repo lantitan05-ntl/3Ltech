@@ -26,7 +26,9 @@ interface AiChatContextType {
 
 const AI_CHAT_STORAGE_KEY = '3l_tech_tplink_ai_chat_v3';
 const MAX_CLIENT_AUTO_RETRIES = 1;
-const CLIENT_TIMEOUT_MS = 18500;
+const CLIENT_TIMEOUT_MS = 24000;
+const API_BASE_URL = String(import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const AI_CHAT_ENDPOINT = `${API_BASE_URL}/api/ai/chat`;
 
 const INITIAL_GREETING: ChatMessage = {
   id: 'greeting',
@@ -94,6 +96,12 @@ function classifyHttpOrNetworkFailure(
       return {
         noticeText: `🔒 **Không có quyền truy cập dịch vụ AI (HTTP 403)**: ${serverMsg || 'API Key hiện tại không đủ quyền gọi model.'}`,
         errorCode: payload?.errorCode || 'PERMISSION_DENIED',
+        canRetry: false,
+      };
+    case 404:
+      return {
+        noticeText: `⚠️ **Không tìm thấy endpoint hoặc model tư vấn (HTTP 404)**: ${serverMsg || `Đường dẫn ${AI_CHAT_ENDPOINT} hoặc model Gemini chưa được cấu hình đúng.`}`,
+        errorCode: payload?.errorCode || 'NOT_FOUND',
         canRetry: false,
       };
     case 429:
@@ -207,7 +215,7 @@ export const AiChatProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         const timeoutId = setTimeout(() => controller.abort(), CLIENT_TIMEOUT_MS);
 
         try {
-          const res = await fetch('/api/ai/chat', {
+          const res = await fetch(AI_CHAT_ENDPOINT, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -230,6 +238,15 @@ export const AiChatProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             }
           }
           lastPayload = parsed;
+
+          if (!res.ok) {
+            console.error('[3L Tech Chat] Request failed:', {
+              url: res.url || AI_CHAT_ENDPOINT,
+              status: res.status,
+              errorCode: parsed?.errorCode || `HTTP_${res.status}`,
+              detail: parsed?.message || rawText.slice(0, 250),
+            });
+          }
 
           if (res.ok && parsed?.reply) {
             const botMsg: ChatMessage = {
