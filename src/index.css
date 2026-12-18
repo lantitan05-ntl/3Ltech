@@ -142,3 +142,27 @@ svg {
   animation: toast-enter 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  #invoice-print-sheet,
+  #invoice-print-sheet * {
+    visibility: visible !important;
+  }
+
+  #invoice-print-sheet {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 20px !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+}
+

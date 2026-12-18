@@ -32,9 +32,9 @@ export const HomeFunctionHub: React.FC<HomeFunctionHubProps> = ({ onNavigate }) 
   }[] = [
     {
       page: 'products',
-      title: 'Thiết Bị Mạng & Nhà Thông Minh',
-      subtitle: 'Router, Mesh Deco, 4G/5G, Kích sóng, Switch, Camera, Khóa cửa & Đèn',
-      badge: '9 Danh Mục',
+      title: 'Thiết Bị Mạng, Smart Home & SmartPhone',
+      subtitle: 'Router, Mesh Deco, 4G/5G, Switch, Camera, Smart Home & SmartPhone',
+      badge: '10 Danh Mục',
       icon: <Router className="w-5 h-5" />,
       colorClasses: 'bg-blue-50 text-blue-700 group-hover:bg-blue-700 group-hover:text-white'
     },
@@ -89,7 +89,8 @@ export const HomeFunctionHub: React.FC<HomeFunctionHubProps> = ({ onNavigate }) 
     { id: 'camera_tapo', label: 'Camera An Ninh', desc: 'AI 2K/4K & Pin Solar' },
     { id: 'door_security', label: 'An Ninh & Cửa', desc: 'Khóa, Chuông, Cảm biến' },
     { id: 'smart_lighting', label: 'Đèn Thông Minh', desc: 'Bóng LED & Dây LED' },
-    { id: 'smart_devices', label: 'Smart Home Khác', desc: 'Ổ cắm, Công tắc, Robot' }
+    { id: 'smart_devices', label: 'Smart Home Khác', desc: 'Ổ cắm, Công tắc, Robot' },
+    { id: 'smartphone', label: 'SmartPhone', desc: 'iPhone, Samsung, Xiaomi, OPPO, Pixel' }
   ];
 
   return (

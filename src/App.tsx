@@ -38,7 +38,7 @@ import { FadeIn } from './components/FadeIn';
 import { PLANT_PRODUCTS } from './data/plants';
 import { getStoredReviews, recalculateSingleProductRating, REVIEWS_STORAGE_KEY } from './data/reviews';
 import { PlantCategory, PageId, PlantProduct } from './types';
-import { Router, Sparkles, Quote, PhoneCall, ArrowRight, BookOpen, Heart, Wifi, Radio, Network, Video, Layers, KeyRound, Lightbulb, Cpu } from 'lucide-react';
+import { Router, Sparkles, Quote, PhoneCall, ArrowRight, BookOpen, Heart, Wifi, Radio, Network, Video, Layers, KeyRound, Lightbulb, Cpu, Smartphone } from 'lucide-react';
 
 const TPLINK_CATEGORY_SECTIONS: {
   id: Exclude<PlantCategory, 'all'>;
@@ -119,6 +119,14 @@ const TPLINK_CATEGORY_SECTIONS: {
     shortTitle: 'Thiết Bị Thông Minh Khác',
     subtitle: 'Ổ Cắm Matter P110M / P400M · Công Tắc S112/S340 · Robot Hút Bụi RV70/RV50',
     tagline: 'Ổ cắm đo điện năng Matter, ổ cắm kéo dài chống sét ngoài trời, công tắc cảm ứng & robot hút bụi lau nhà tự giặt giẻ AI.'
+  },
+  {
+    id: 'smartphone',
+    number: '10',
+    title: 'SmartPhone Chính Hãng',
+    shortTitle: 'SmartPhone',
+    subtitle: 'iPhone 16 Series · Samsung Galaxy S25 / Z Flip6 / A56 · Xiaomi 15 · OPPO · Pixel 9 Pro',
+    tagline: 'Điện thoại thông minh 5G & AI chính hãng nguyên seal VN/A (Apple, Samsung, Xiaomi, OPPO, Google Pixel) đầy đủ VAT và bảo hành 12–24 tháng.'
   }
 ];
 
@@ -131,7 +139,8 @@ const VALID_PRODUCT_CATEGORIES: Exclude<PlantCategory, 'all'>[] = [
   'camera_tapo',
   'door_security',
   'smart_lighting',
-  'smart_devices'
+  'smart_devices',
+  'smartphone'
 ];
 
 function parseHashRoute(): { page: PageId; category: PlantCategory } {
@@ -392,7 +401,7 @@ function ShopContent() {
                     <span>Thiết Bị Chính Hãng Từ Website Công Ty</span>
                   </div>
                   <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#0F172A]">
-                    Router, Wi-Fi Mesh, 4G/5G, Switch, Camera, Khóa Cửa & Đèn Thông Minh
+                    Router, Wi-Fi Mesh, 4G/5G, Switch, Camera, Smart Home & SmartPhone
                   </h2>
                 </div>
                 <button
@@ -618,16 +627,16 @@ function ShopContent() {
                       Hệ Sinh Thái Thiết Bị Chính Hãng (tp-link.com/vn) · Đủ CO/CQ
                     </div>
                     <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#0F172A]">
-                      Tất Cả Sản Phẩm Mạng & Nhà Thông Minh ({products.length} mẫu)
+                      Tất Cả Sản Phẩm Mạng, Smart Home & SmartPhone ({products.length} mẫu)
                     </h1>
                   </div>
                   <p className="text-xs sm:text-sm text-slate-600 max-w-md">
-                    Đầy đủ 9 nhóm thiết bị: Router Wi-Fi, Mesh Deco, 4G/5G, Kích sóng RE, Switch PoE+, Camera Tapo, An ninh kiểm soát cửa, Đèn thông minh & Robot Smart Home bảo hành 24–36 tháng.
+                    Đầy đủ 10 nhóm thiết bị: Router Wi-Fi, Mesh Deco, 4G/5G, Kích sóng RE, Switch PoE+, Camera Tapo, An ninh cửa, Đèn, Smart Home & SmartPhone chính hãng.
                   </p>
                 </div>
               )}
 
-              {/* Danh mục 9 nhóm sản phẩm theo bố cục 3x3 — bấm để chuyển trang riêng */}
+              {/* Danh mục 10 nhóm sản phẩm — bấm để chuyển trang riêng */}
               {currentCategory === 'all' && (
                 <div className="mb-6 grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {TPLINK_CATEGORY_SECTIONS.map((sec) => {
@@ -649,7 +658,9 @@ function ShopContent() {
                                     ? KeyRound
                                     : sec.id === 'smart_lighting'
                                       ? Lightbulb
-                                      : Cpu;
+                                      : sec.id === 'smartphone'
+                                        ? Smartphone
+                                        : Cpu;
                     return (
                       <button
                         key={sec.id}
@@ -699,7 +710,7 @@ function ShopContent() {
                       onClick={() => navigateTo('products')}
                       className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white hover:bg-blue-50 text-[#0F172A] text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 hover:border-blue-300 transition-colors cursor-pointer whitespace-nowrap shrink-0 self-start sm:self-auto shadow-2xs"
                     >
-                      <span>← Quay lại 9 mục sản phẩm</span>
+                      <span>← Quay lại 10 mục sản phẩm</span>
                     </button>
                   </div>
                 );

@@ -450,6 +450,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const submitOrder = async (customer: CustomerInfo, paymentMethod: PaymentMethod): Promise<Order> => {
     const randomDigits = Math.floor(10000 + Math.random() * 90000);
     const orderId = `3L-${randomDigits}`;
+    const invoiceNumber = `HD-${new Date().getFullYear()}-${randomDigits}`;
 
     const orderItems = selectedItems.length > 0 ? selectedItems : items;
     const orderSubtotal = selectedItems.length > 0 ? selectedSubtotal : subtotal;
@@ -466,6 +467,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const newOrder: Order = {
       id: orderId,
+      invoiceNumber,
       userId: currentUser?.id,
       createdAt: new Date().toISOString(),
       items: [...orderItems],

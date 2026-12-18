@@ -33,7 +33,8 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
     { value: '4G+ LTE / 5G Di Động', label: '4G+ LTE / 5G Di Động' },
     { value: 'Gigabit PoE+ / Omada', label: 'Gigabit PoE+ / Omada' },
     { value: 'Camera AI / Starlight', label: 'Camera AI / Starlight' },
-    { value: 'An Ninh & Smart Home', label: 'An Ninh & Smart Home' }
+    { value: 'An Ninh & Smart Home', label: 'An Ninh & Smart Home' },
+    { value: 'SmartPhone 5G / AI', label: 'SmartPhone 5G / AI' }
   ];
 
   const brandOptions = [
@@ -46,7 +47,8 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
     { value: 'Dòng Camera Tapo', label: 'Dòng Camera Tapo' },
     { value: 'Khóa Cửa, Chuông & Cảm Biến', label: 'Khóa Cửa, Chuông & Cảm Biến' },
     { value: 'Chiếu Sáng Thông Minh', label: 'Chiếu Sáng Thông Minh' },
-    { value: 'Ổ Cắm, Công Tắc & Robot', label: 'Ổ Cắm, Công Tắc & Robot' }
+    { value: 'Ổ Cắm, Công Tắc & Robot', label: 'Ổ Cắm, Công Tắc & Robot' },
+    { value: 'SmartPhone Chính Hãng', label: 'SmartPhone Chính Hãng' }
   ];
 
   const sortOptions = [
@@ -76,7 +78,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Tìm thiết bị (Archer Wi-Fi 7, Deco Mesh, 4G/5G, Switch, Camera, Khóa cửa, Đèn, Robot...)"
+              placeholder="Tìm thiết bị (Archer Wi-Fi 7, Deco Mesh, SmartPhone iPhone/Samsung, Camera, Robot...)"
               className="w-full pl-10 pr-9 py-3 bg-white border border-slate-200 rounded-xl text-sm sm:text-base text-[#0F172A] placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-all"
             />
             {searchQuery && (

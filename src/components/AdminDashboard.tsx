@@ -402,7 +402,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       camera_tapo: 'Camera An Ninh Tapo',
       door_security: 'An Ninh & Kiểm Soát Cửa',
       smart_lighting: 'Đèn Thông Minh',
-      smart_devices: 'Thiết Bị Thông Minh Khác'
+      smart_devices: 'Thiết Bị Thông Minh Khác',
+      smartphone: 'SmartPhone'
     };
 
     const finalImage = prodCustomImageUrl.trim() ? prodCustomImageUrl.trim() : prodImage;
@@ -659,7 +660,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       camera_tapo: { total: 0, count: 0, label: 'Camera An Ninh Tapo' },
       door_security: { total: 0, count: 0, label: 'An Ninh & Kiểm Soát Cửa' },
       smart_lighting: { total: 0, count: 0, label: 'Đèn Thông Minh' },
-      smart_devices: { total: 0, count: 0, label: 'Thiết Bị Thông Minh Khác' }
+      smart_devices: { total: 0, count: 0, label: 'Thiết Bị Thông Minh Khác' },
+      smartphone: { total: 0, count: 0, label: 'SmartPhone' }
     };
 
     orders.forEach((o) => {
@@ -2050,6 +2052,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <option value="door_security">An Ninh & Kiểm Soát Cửa</option>
                     <option value="smart_lighting">Đèn Thông Minh</option>
                     <option value="smart_devices">Thiết Bị Thông Minh Khác</option>
+                    <option value="smartphone">SmartPhone</option>
                   </select>
                 </div>
 
@@ -2663,6 +2666,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <option value="door_security">An Ninh & Kiểm Soát Cửa</option>
                         <option value="smart_lighting">Đèn Thông Minh</option>
                         <option value="smart_devices">Thiết Bị Thông Minh Khác</option>
+                        <option value="smartphone">SmartPhone</option>
                       </select>
                     </div>
                     <div className="sm:col-span-3">
@@ -4189,6 +4193,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <option value="door_security">An Ninh & Kiểm Soát Cửa</option>
                     <option value="smart_lighting">Đèn Thông Minh</option>
                     <option value="smart_devices">Thiết Bị Thông Minh Khác</option>
+                    <option value="smartphone">SmartPhone</option>
                   </select>
                 </div>
 
@@ -4256,6 +4261,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <option value="Khóa Cửa, Chuông & Cảm Biến">Khóa Cửa, Chuông & Cảm Biến</option>
                     <option value="Chiếu Sáng Thông Minh">Chiếu Sáng Thông Minh</option>
                     <option value="Ổ Cắm, Công Tắc & Robot">Ổ Cắm, Công Tắc & Robot</option>
+                    <option value="SmartPhone Chính Hãng">SmartPhone Chính Hãng</option>
                   </select>
                 </div>
 
@@ -4292,6 +4298,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <option value="Gigabit PoE+ / Omada">Gigabit PoE+ / Omada</option>
                     <option value="Camera AI / Starlight">Camera AI / Starlight</option>
                     <option value="An Ninh & Smart Home">An Ninh & Smart Home</option>
+                    <option value="SmartPhone 5G / AI">SmartPhone 5G / AI</option>
                   </select>
                 </div>
 

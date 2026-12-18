@@ -30,7 +30,8 @@ const CAT_LABEL: Record<PlantProduct['category'], string> = {
   camera_tapo: 'Camera An Ninh',
   door_security: 'An Ninh & Kiểm Soát Cửa',
   smart_lighting: 'Đèn Thông Minh',
-  smart_devices: 'Thiết Bị Thông Minh Khác'
+  smart_devices: 'Thiết Bị Thông Minh Khác',
+  smartphone: 'SmartPhone'
 };
 
 const makeTplProduct = ([
@@ -66,31 +67,45 @@ const makeTplProduct = ([
   image,
   badge,
   shortDescription,
-  fullDescription: `${shortDescription} Sản phẩm chính hãng theo danh mục công bố trên tp-link.com/vn, nguyên seal đầy đủ chứng từ CO/CQ, hóa đơn VAT và bảo hành chính hãng tại showroom 3L Tech (Lô CN7, KCN An Dương, P. An Phong, TP Hải Phòng).`,
+  fullDescription:
+    category === 'smartphone'
+      ? `${shortDescription} Máy mới 100% nguyên seal chính hãng VN/A & phân phối ủy quyền, đầy đủ hóa đơn VAT, hỗ trợ trả góp 0%, thu cũ đổi mới và bảo hành chính hãng 12–24 tháng tại 3L Tech (Lô CN7, KCN An Dương, P. An Phong, TP Hải Phòng).`
+      : `${shortDescription} Sản phẩm chính hãng theo danh mục công bố trên tp-link.com/vn, nguyên seal đầy đủ chứng từ CO/CQ, hóa đơn VAT và bảo hành chính hãng tại showroom 3L Tech (Lô CN7, KCN An Dương, P. An Phong, TP Hải Phòng).`,
   careLevel,
   lightRequirement,
   watering: specs,
   height: dimensions,
-  potMaterial: 'Phân phối chính hãng chuẩn tp-link.com/vn',
+  potMaterial:
+    category === 'smartphone'
+      ? 'Phân phối chính hãng VN/A · Bảo hành 12–24 tháng'
+      : 'Phân phối chính hãng chuẩn tp-link.com/vn',
   fengShuiElement,
   benefits,
   careGuide: {
     light: `Chuẩn kết nối & thông số công bố: ${scientificName} (${specs}).`,
     water: `Giao tiếp phần cứng & kích thước: ${dimensions}.`,
-    soil: `Hỗ trợ cài đặt & quản trị thông minh qua ứng dụng Tether / Deco / Tapo / Omada tiếng Việt, bảo mật WPA3 / AES.`,
-    fertilizer: 'Bảo hành chính hãng 24–36 tháng; 3L Tech hỗ trợ cấu hình tận nơi hoặc từ xa miễn phí.',
+    soil:
+      category === 'smartphone'
+        ? 'Hỗ trợ chuyển dữ liệu iCloud/Google miễn phí, dán cường lực, cài đặt eSIM 5G và tối ưu kết nối Wi-Fi 7/6E tại 3L Tech.'
+        : 'Hỗ trợ cài đặt & quản trị thông minh qua ứng dụng Tether / Deco / Tapo / Omada tiếng Việt, bảo mật WPA3 / AES.',
+    fertilizer:
+      category === 'smartphone'
+        ? 'Bảo hành chính hãng 12–24 tháng theo tiêu chuẩn nhà sản xuất, 1 đổi 1 lỗi phần cứng trong 30 ngày đầu.'
+        : 'Bảo hành chính hãng 24–36 tháng; 3L Tech hỗ trợ cấu hình tận nơi hoặc từ xa miễn phí.',
     proTip:
-      category === 'wifi_mesh'
-        ? 'Đặt các node Deco cách nhau 1–2 phòng thoáng và nối dây Ethernet Backhaul nếu có sẵn cáp âm tường để đạt tốc độ tối đa.'
-        : category === 'range_extender'
-          ? 'Cắm bộ kích sóng tại điểm giữa Router chính và vùng sóng yếu (khi đèn tín hiệu sáng xanh dương) để thu phát ổn định nhất.'
-          : category === 'camera_tapo'
-            ? 'Sử dụng thẻ nhớ microSD chuyên dụng chuẩn High-Endurance (tối đa 512GB) hoặc lưu Tapo Care Cloud để ghi hình 24/7 mượt mà.'
-            : category === 'door_security'
-              ? 'Kết hợp khóa cửa, chuông cửa và cảm biến Tapo qua Hub H200/H500 để tạo kịch bản tự động bật còi báo động và bật đèn hành lang khi có người mở cửa.'
-              : category === 'smart_lighting' || category === 'smart_devices'
-                ? 'Hỗ trợ kết nối Matter / Google Home / Alexa và đặt lịch bật tắt tự động theo giờ mặt trời mọc/lặn ngay trên app Tapo.'
-                : 'Cập nhật firmware mới nhất trên ứng dụng chính hãng và đặt thiết bị ở nơi thông thoáng để tối ưu hiệu năng.'
+      category === 'smartphone'
+        ? 'Sử dụng củ sạc PD / SuperVOOC / HyperCharge chính hãng đúng công suất và kết nối băng tần Wi-Fi 6E/7 hoặc Mesh Deco để tải dữ liệu, chơi game và sao lưu ảnh siêu tốc.'
+        : category === 'wifi_mesh'
+          ? 'Đặt các node Deco cách nhau 1–2 phòng thoáng và nối dây Ethernet Backhaul nếu có sẵn cáp âm tường để đạt tốc độ tối đa.'
+          : category === 'range_extender'
+            ? 'Cắm bộ kích sóng tại điểm giữa Router chính và vùng sóng yếu (khi đèn tín hiệu sáng xanh dương) để thu phát ổn định nhất.'
+            : category === 'camera_tapo'
+              ? 'Sử dụng thẻ nhớ microSD chuyên dụng chuẩn High-Endurance (tối đa 512GB) hoặc lưu Tapo Care Cloud để ghi hình 24/7 mượt mà.'
+              : category === 'door_security'
+                ? 'Kết hợp khóa cửa, chuông cửa và cảm biến Tapo qua Hub H200/H500 để tạo kịch bản tự động bật còi báo động và bật đèn hành lang khi có người mở cửa.'
+                : category === 'smart_lighting' || category === 'smart_devices'
+                  ? 'Hỗ trợ kết nối Matter / Google Home / Alexa và đặt lịch bật tắt tự động theo giờ mặt trời mọc/lặn ngay trên app Tapo.'
+                  : 'Cập nhật firmware mới nhất trên ứng dụng chính hãng và đặt thiết bị ở nơi thông thoáng để tối ưu hiệu năng.'
   },
   inStock: true
 });
@@ -2842,6 +2857,274 @@ const EXTENDED_SPECS: TplSpec[] = [
     ],
     4.8,
     104
+  ],
+
+  // =====================================================================
+  // 10. SMARTPHONE CHÍNH HÃNG (11 mẫu Flagship & Tầm Trung Phổ Biến VN)
+  // =====================================================================
+  [
+    'sm-iphone-16-pro-max',
+    'iPhone 16 Pro Max 256GB (VN/A)',
+    'Chip Apple A18 Pro 3nm · Màn 6.9" OLED 120Hz · Titan Cấp 5 · Camera 48MP Zoom 5x',
+    'Apple A18 Pro 6-core GPU · 5G + Wi-Fi 7 · 256GB NVMe',
+    'smartphone',
+    32490000,
+    34990000,
+    '/products/official/iphone-16-pro-max.png',
+    'Flagship VN/A · Wi-Fi 7',
+    'iPhone 16 Pro Max chính hãng VN/A sở hữu màn hình Super Retina XDR 6.9 inch ProMotion 120Hz, chip A18 Pro hỗ trợ Apple Intelligence, nút Điều Khiển Camera và quay 4K 120fps Dolby Vision.',
+    '6.9" LTPO OLED 120Hz · A18 Pro · 48MP + 48MP + 12MP 5x · USB-C 10Gbps',
+    'Doanh Nghiệp & KCN',
+    'SmartPhone 5G / AI',
+    'SmartPhone Chính Hãng',
+    '163 x 77.6 x 8.25 mm · 227g · Khung Titan Cấp 5 · IP68',
+    [
+      'Hiệu năng dẫn đầu với chip Apple A18 Pro tiến trình 3nm cùng bộ công cụ Apple Intelligence',
+      'Hệ thống 3 camera Pro 48MP Fusion, góc siêu rộng 48MP và Telephoto Tetraprism zoom quang 5x',
+      'Hỗ trợ chuẩn Wi-Fi 7, 5G đa băng tần và thời lượng pin phát video tới 33 giờ bền bỉ nhất dòng iPhone'
+    ],
+    4.9,
+    186
+  ],
+  [
+    'sm-iphone-16-pro',
+    'iPhone 16 Pro 128GB (VN/A)',
+    'Màn 6.3" OLED 120Hz · Apple A18 Pro · Khung Titan · Nút Camera Control · Zoom Quang 5x',
+    'Apple A18 Pro · 6.3" LTPO Super Retina XDR 2000 nits · 5G + Wi-Fi 7',
+    'smartphone',
+    24490000,
+    28990000,
+    '/products/official/iphone-16-pro.jpg',
+    'Titan Gọn Tay · 5x',
+    'iPhone 16 Pro chính hãng VN/A cân bằng hoàn hảo giữa kích thước gọn tay 6.3 inch và sức mạnh chuyên nghiệp: chip A18 Pro, Camera 48MP zoom quang 5x và sạc MagSafe 25W.',
+    '6.3" OLED 120Hz · A18 Pro 8GB RAM · 48MP + 48MP + 12MP 5x · MagSafe 25W',
+    'Văn Phòng & Cửa Hàng',
+    'SmartPhone 5G / AI',
+    'SmartPhone Chính Hãng',
+    '149.6 x 71.5 x 8.25 mm · 199g · Titan Tự Nhiên / Sa Mạc · IP68',
+    [
+      'Trang bị đầy đủ ống kính Telephoto Tetraprism zoom quang 5x tương tự bản Pro Max',
+      'Nút Điều Khiển Camera cảm ứng lực giúp lấy nét, chỉnh khẩu độ và quay 4K 120fps tức thì',
+      'Kính Ceramic Shield thế hệ mới cứng gấp đôi và hỗ trợ kết nối Wi-Fi 7 tốc độ cao'
+    ],
+    4.9,
+    142
+  ],
+  [
+    'sm-iphone-16',
+    'iPhone 16 128GB (VN/A)',
+    'Chip Apple A18 · Màn 6.1" OLED 2000 nits · Camera Fusion 48MP · Action Button',
+    'Apple A18 3nm · 6.1" Super Retina XDR OLED · 5G + Wi-Fi 7',
+    'smartphone',
+    19490000,
+    22990000,
+    '/products/official/iphone-16.png',
+    'Chip A18 · Apple AI',
+    'iPhone 16 chính hãng VN/A nâng cấp vượt bậc với chip Apple A18 hỗ trợ Apple Intelligence, cụm camera kép đặt dọc quay video không gian, nút Tác Vụ và Điều Khiển Camera.',
+    '6.1" OLED 2000 nits · Apple A18 · 48MP Fusion 2x + 12MP UW · MagSafe 25W',
+    'Gia Đình & Căn Hộ',
+    'SmartPhone 5G / AI',
+    'SmartPhone Chính Hãng',
+    '147.6 x 71.6 x 7.8 mm · 170g · Nhôm Hàng Không · IP68',
+    [
+      'Chip Apple A18 nhảy vọt 2 thế hệ CPU/GPU mang lại trải nghiệm mượt mà và tiết kiệm pin',
+      'Camera Fusion 48MP tích hợp Tele 2x chất lượng quang học và chụp Macro góc siêu rộng',
+      'Tích hợp nút Action Button, nút Camera Control và chuẩn Wi-Fi 7 tối ưu mạng gia đình'
+    ],
+    4.8,
+    119
+  ],
+  [
+    'sm-galaxy-s25-ultra',
+    'Samsung Galaxy S25 Ultra 5G 12GB/256GB',
+    'Snapdragon 8 Elite for Galaxy · Camera 200MP · Bút S-Pen · Khung Titan · Galaxy AI',
+    'Qualcomm Snapdragon 8 Elite 3nm · 12GB RAM · 256GB UFS 4.0 · Wi-Fi 7',
+    'smartphone',
+    28990000,
+    33990000,
+    '/products/official/galaxy-s25-ultra.png',
+    'Galaxy AI · Camera 200MP',
+    'Siêu phẩm Samsung Galaxy S25 Ultra chính hãng với màn hình Dynamic LTPO AMOLED 2X 6.9 inch QHD+ chống chói Gorilla Armor 2, chip Snapdragon 8 Elite for Galaxy và bộ Galaxy AI tiếng Việt.',
+    '6.9" QHD+ 120Hz · Snapdragon 8 Elite · 200MP + 50MP 5x + S-Pen · Pin 5000mAh',
+    'Doanh Nghiệp & KCN',
+    'SmartPhone 5G / AI',
+    'SmartPhone Chính Hãng',
+    '162.8 x 77.6 x 8.2 mm · 218g · Khung Titan + Kính Armor 2 · IP68',
+    [
+      'Trọn bộ Galaxy AI thế hệ mới: Phiên dịch trực tiếp, Khoanh tròn tìm kiếm và Tóm tắt cuộc họp',
+      'Hệ thống 4 camera đỉnh cao 200MP + 50MP tiềm vọng 5x + 10MP 3x + 50MP góc siêu rộng',
+      'Bút S-Pen tích hợp ghi chú nhanh, ký duyệt văn bản từ xa và pin 5000mAh sạc nhanh 45W'
+    ],
+    4.9,
+    164
+  ],
+  [
+    'sm-galaxy-z-flip6',
+    'Samsung Galaxy Z Flip6 5G 12GB/256GB',
+    'Màn Gập 6.7" 120Hz + FlexWindow 3.4" · Snapdragon 8 Gen 3 · Camera 50MP AI · IP48',
+    'Snapdragon 8 Gen 3 for Galaxy · 12GB RAM · 256GB · FlexHinge',
+    'smartphone',
+    19990000,
+    25990000,
+    '/products/official/galaxy-z-flip6.jpg',
+    'Màn Gập Thời Trang · 50MP',
+    'Samsung Galaxy Z Flip6 chính hãng thiết kế gập vỏ sò nhỏ gọn trong lòng bàn tay với bản lề FlexHinge siêu bền, tản nhiệt buồng hơi đầu tiên trên dòng Z Flip và màn ngoài FlexWindow 3.4 inch.',
+    '6.7" AMOLED 120Hz + 3.4" Ngoài · SD 8 Gen 3 12GB · 50MP OIS · Pin 4000mAh',
+    'Văn Phòng & Cửa Hàng',
+    'SmartPhone 5G / AI',
+    'SmartPhone Chính Hãng',
+    '165.1 x 71.9 x 6.9 mm (mở) · 187g · Armor Aluminum · IP48',
+    [
+      'Bản lề kép FlexHinge giảm nếp gấp và kháng bụi kháng nước chuẩn IP48 bền bỉ',
+      'Chế độ FlexCam chụp ảnh rảnh tay với cảm biến chính 50MP OIS tự động căn khung AI',
+      'Màn hình phụ FlexWindow 3.4 inch trả lời tin nhắn thông minh và phiên dịch song song hai mặt'
+    ],
+    4.8,
+    97
+  ],
+  [
+    'sm-galaxy-a56',
+    'Samsung Galaxy A56 5G 8GB/128GB',
+    'Màn 6.7" Super AMOLED 120Hz · Exynos 1580 · Awesome Intelligence · Sạc Nhanh 45W',
+    'Exynos 1580 (4nm) · 8GB RAM · 128GB · 5G + Wi-Fi 6',
+    'smartphone',
+    9990000,
+    10990000,
+    '/products/official/galaxy-a56.png',
+    'Tầm Trung Best-Seller',
+    'Samsung Galaxy A56 5G chính hãng nổi bật với khung viền kim loại cao cấp, màn hình Super AMOLED 6.7 inch 120Hz sắc nét, cụm camera 50MP OIS kèm tính năng AI Best Face & sạc nhanh 45W.',
+    '6.7" Super AMOLED 120Hz · Exynos 1580 · 50MP OIS · Pin 5000mAh 45W',
+    'Gia Đình & Căn Hộ',
+    'SmartPhone 5G / AI',
+    'SmartPhone Chính Hãng',
+    '162.2 x 77.5 x 7.4 mm · 198g · Kính Victus+ · Kháng nước IP67',
+    [
+      'Tích hợp Awesome Intelligence: Xóa vật thể thông minh, Best Face chọn khuôn mặt đẹp nhất',
+      'Camera chính 50MP chống rung OIS quay Nightography thiếu sáng rõ nét, Selfie 12MP HDR',
+      'Cam kết cập nhật 6 bản nâng cấp Android & bảo mật Knox Vault, sạc siêu nhanh 45W'
+    ],
+    4.8,
+    134
+  ],
+  [
+    'sm-xiaomi-15',
+    'Xiaomi 15 5G 12GB/256GB (Leica)',
+    'Snapdragon 8 Elite · Bộ 3 Camera Leica 50MP · Màn 6.36" 3200 nits · Sạc 90W',
+    'Snapdragon 8 Elite 3nm · 12GB LPDDR5X · 256GB UFS 4.0 · Wi-Fi 7',
+    'smartphone',
+    20990000,
+    22990000,
+    '/products/official/xiaomi-15.jpg',
+    'Camera Leica · 90W',
+    'Flagship nhỏ gọn Xiaomi 15 5G chính hãng hợp tác cùng Leica: 3 ống kính Summilux 50MP, chip Snapdragon 8 Elite mạnh mẽ, màn hình CrystalRes AMOLED 3200 nits và pin Silicon-Carbon 5240mAh.',
+    '6.36" LTPO 120Hz 3200 nits · SD 8 Elite · 3x50MP Leica · 5240mAh 90W/50W',
+    'Văn Phòng & Cửa Hàng',
+    'SmartPhone 5G / AI',
+    'SmartPhone Chính Hãng',
+    '152.3 x 71.2 x 8.08 mm · 191g · Cảm Biến Vân Tay Siêu Âm · IP68',
+    [
+      'Hệ thống 3 camera Leica Summilux 50MP (chính + Tele 2.6x + góc rộng) cho chất ảnh chân thực',
+      'Pin Silicon-Carbon mật độ cao 5240mAh hỗ trợ sạc có dây 90W và sạc không dây 50W',
+      'Hệ điều hành Xiaomi HyperOS tích hợp HyperAI thông minh và cảm biến vân tay siêu âm 3D'
+    ],
+    4.9,
+    88
+  ],
+  [
+    'sm-redmi-note-14-pro-plus',
+    'Xiaomi Redmi Note 14 Pro+ 5G 8GB/256GB',
+    'Camera AI 200MP OIS · Sạc Siêu Tốc 120W · Màn Cong 1.5K 120Hz · Chuẩn Bền IP68',
+    'Snapdragon 7s Gen 3 (4nm) · 8GB RAM · 256GB · HyperCharge 120W',
+    'smartphone',
+    10490000,
+    10990000,
+    '/products/official/redmi-note-14-pro.jpg',
+    'Camera 200MP · Sạc 120W',
+    'Xiaomi Redmi Note 14 Pro+ 5G chính hãng trang bị độ bền All-Star Armor chuẩn kháng nước IP68, mặt kính Gorilla Glass Victus 2, camera 200MP OIS sắc nét và sạc nhanh 120W đầy pin trong tích tắc.',
+    '6.67" AMOLED 1.5K 120Hz · SD 7s Gen 3 · 200MP OIS · 5110mAh 120W',
+    'Gia Đình & Căn Hộ',
+    'SmartPhone 5G / AI',
+    'SmartPhone Chính Hãng',
+    '162.5 x 74.7 x 8.75 mm · 210g · Victus 2 · Kháng nước IP68',
+    [
+      'Cảm biến camera 200MP chống rung OIS thu phóng lossless 4x và chỉnh sửa ảnh AI thông minh',
+      'Công nghệ sạc HyperCharge 120W nạp đầy viên pin 5110mAh chỉ khoảng 20 phút',
+      'Khung hợp kim gia cố hấp thụ va đập cùng khả năng kháng nước bụi cao cấp chuẩn IP68'
+    ],
+    4.8,
+    153
+  ],
+  [
+    'sm-oppo-find-x8',
+    'OPPO Find X8 5G 16GB/512GB (Hasselblad)',
+    'Dimensity 9400 · 16GB/512GB · Camera Hasselblad 3x50MP · Pin 5630mAh · IP69',
+    'MediaTek Dimensity 9400 (3nm) · 16GB RAM · 512GB · Wi-Fi 7',
+    'smartphone',
+    22990000,
+    24990000,
+    '/products/official/oppo-find-x8.jpg',
+    'Hasselblad · IP69 · 512GB',
+    'OPPO Find X8 5G chính hãng ấn tượng với bộ nhớ khủng 16GB/512GB, vi xử lý Dimensity 9400 đầu bảng, cụm 3 camera Hasselblad 50MP có AI Telescope Zoom và chuẩn kháng nước áp lực cao IP69.',
+    '6.59" AMOLED 1.5K 120Hz 4500 nits · Dimensity 9400 · 3x50MP · 5630mAh 80W',
+    'Doanh Nghiệp & KCN',
+    'SmartPhone 5G / AI',
+    'SmartPhone Chính Hãng',
+    '157.4 x 74.3 x 7.85 mm · 193g · Kính Gorilla 7i · IP68/IP69',
+    [
+      'Cụm 3 camera Hasselblad 50MP chân dung nghệ thuật và zoom xa AI cực kỳ sắc nét',
+      'Bộ nhớ rộng rãi 16GB RAM + 512GB ROM cùng chip Dimensity 9400 xử lý đa nhiệm mượt mà',
+      'Pin Silicon-Carbon 5630mAh trong thân máy mỏng 7.85mm, sạc SuperVOOC 80W & không dây 50W'
+    ],
+    4.9,
+    76
+  ],
+  [
+    'sm-oppo-reno13-f',
+    'OPPO Reno13 F 5G 8GB/256GB',
+    'Pin Khủng 5800mAh · Kháng Nước IP69 Chụp Ảnh Dưới Nước · Snapdragon 6 Gen 1 · AI Livephoto',
+    'Snapdragon 6 Gen 1 (4nm) · 8GB RAM · 256GB · Pin 5800mAh SuperVOOC 45W',
+    'smartphone',
+    9490000,
+    9990000,
+    '/products/official/oppo-reno13.png',
+    'Pin 5800mAh · IP69',
+    'OPPO Reno13 F 5G chính hãng gây ấn tượng với thiết kế Cánh Bướm trẻ trung, độ bền kháng nước nóng áp lực cao IP66/IP68/IP69 hỗ trợ chụp ảnh dưới nước, pin 5800mAh và bộ ảnh AI Livephoto.',
+    '6.67" AMOLED 120Hz · SD 6 Gen 1 · 50MP OIS + 32MP Selfie · 5800mAh 45W',
+    'Gia Đình & Căn Hộ',
+    'SmartPhone 5G / AI',
+    'SmartPhone Chính Hãng',
+    '162.2 x 75.1 x 7.76 mm · 192g · IP66/IP68/IP69 · ColorOS 15 AI',
+    [
+      'Chuẩn chống nước đỉnh cao IP69 cho phép quay phim, chụp ảnh trực tiếp dưới bể bơi không cần túi',
+      'Viên pin siêu trâu 5800mAh sử dụng thoải mái 2 ngày kèm sạc nhanh SuperVOOC 45W',
+      'ColorOS 15 tích hợp AI Làm nét khuôn mặt, AI Chống lóa qua kính và AI Livephoto'
+    ],
+    4.8,
+    112
+  ],
+  [
+    'sm-google-pixel-9-pro',
+    'Google Pixel 9 Pro 16GB/128GB',
+    'Google Tensor G4 · 16GB RAM · Gemini AI Tích Hợp · 3 Camera Pro 50MP/48MP · Cập Nhật 7 Năm',
+    'Google Tensor G4 + Titan M2 · 16GB RAM · 6.3" Super Actua LTPO 3000 nits · Wi-Fi 7',
+    'smartphone',
+    22990000,
+    24990000,
+    '/products/official/google-pixel-9-pro.png',
+    'Thuần Google · Gemini AI',
+    'Google Pixel 9 Pro mang lại trải nghiệm Android nguyên bản mượt mà nhất với 16GB RAM cho Gemini Nano, màn hình Super Actua 3000 nits, camera 50MP/48MP zoom 5x và cam kết cập nhật 7 năm.',
+    '6.3" LTPO OLED 120Hz 3000 nits · Tensor G4 16GB · 50MP+48MP 5x+48MP · 4700mAh',
+    'Văn Phòng & Cửa Hàng',
+    'SmartPhone 5G / AI',
+    'SmartPhone Chính Hãng',
+    '152.8 x 72 x 8.5 mm · 199g · Gorilla Glass Victus 2 · IP68',
+    [
+      'Trợ lý Gemini Live, Khoanh tròn tìm kiếm và tính năng Thêm tôi (Add Me) độc quyền từ Google',
+      'Hệ thống camera nhiếp ảnh điện toán hàng đầu: chính 50MP, Tele 5x 48MP, siêu rộng 48MP & Selfie 42MP',
+      'Cam kết nhận 7 năm cập nhật hệ điều hành Android gốc và bảo mật sớm nhất thế giới'
+    ],
+    4.9,
+    69
   ]
 ];
 

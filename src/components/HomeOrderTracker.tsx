@@ -181,7 +181,7 @@ const renderTrackerCard = (
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#0F172A] bg-white border border-slate-200 rounded-xl hover:bg-blue-50 transition-colors shadow-2xs cursor-pointer"
           >
             <Printer className="w-4 h-4 text-blue-700" />
-            <span>Xem / In Biên Nhận</span>
+            <span>Xem / In Hóa Đơn</span>
           </button>
           {onCloseCard && (
             <button

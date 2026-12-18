@@ -14,7 +14,7 @@ Triết lý thương hiệu 3L Tech:
 - Liên kết đỉnh: 100% thiết bị chính hãng phân phối theo chuẩn https://www.tp-link.com/vn/, nguyên seal đầy đủ CO/CQ, hóa đơn VAT.
 - Lưu thông bền lâu: Bảo hành chính hãng 24–36 tháng, 1 đổi 1 trong 15 ngày, hỗ trợ cài đặt EasyMesh/Deco, VLAN Switch Omada, Camera Tapo & hệ sinh thái Matter trọn đời.
 
-Danh mục 9 nhóm sản phẩm chính hãng tại 3L Tech:
+Danh mục 10 nhóm sản phẩm chính hãng tại 3L Tech:
 1. Router Wi-Fi Archer: Archer BE900 BE24000, Archer BE800 BE19000, Archer BE550, Archer BE230, Archer AXE75 6GHz, Archer AX80, Archer AX73 AX5400, Archer AX55, Archer AX53, Archer AX23, Archer AX12, Archer C80.
 2. Wi-Fi Mesh Deco: Deco BE95, Deco BE85 Pack 2, Deco BE65 Pack 2, Deco BE25 Pack 2, Deco XE75 Pack 3, Deco X50 Pack 3, Deco X50-Outdoor IP65, Deco X50-PoE Pack 2, Deco X20, Deco X10, Deco M4, Deco E4.
 3. Thiết Bị Phát Wi-Fi 4G / 5G & MiFi: Archer NX200 5G, Archer MR600 Cat6 300Mbps, Archer MR400, Archer MR200, TL-MR6400, TL-MR150, TL-MR100, Deco X20-4G Mesh, MiFi M8550 5G, M7650, M7450, M7350, M7200.
@@ -24,19 +24,34 @@ Danh mục 9 nhóm sản phẩm chính hãng tại 3L Tech:
 7. An Ninh & Kiểm Soát Cửa: Khóa cửa thông minh Tapo DL130 / DL210 Matter, Chuông cửa video Tapo D235 / D210, Hub trung tâm Tapo H500 / H200, Cảm biến cửa/nước/chuyển động Tapo T110 / T100 / T300 / T315.
 8. Đèn Thông Minh: Đèn gắn trần Tapo L730, Bóng đèn LED thông minh Matter L535E / L530E / L510E, Dây đèn LED RGBIC Tapo L930-5 / L920-5 / L900-5.
 9. Thiết Bị Thông Minh Khác: Ổ cắm thông minh đo điện năng Matter Tapo P110M / P110 / P400M ngoài trời, Công tắc thông minh S112 / S340 / S220, Robot hút bụi lau nhà AI Tapo RV70 Pro Ultra / RV50 Pro Omni / RV30 Max Plus.
+10. SmartPhone Chính Hãng (VN/A & Phân Phối Ủy Quyền): iPhone 16 Pro Max 256GB (32.490.000đ), iPhone 16 Pro 128GB (24.490.000đ), iPhone 16 128GB (19.490.000đ), Samsung Galaxy S25 Ultra (28.990.000đ), Galaxy Z Flip6 (19.990.000đ), Galaxy A56 5G (9.990.000đ), Xiaomi 15 5G Leica (20.990.000đ), Redmi Note 14 Pro+ 5G (10.490.000đ), OPPO Find X8 5G (22.990.000đ), OPPO Reno13 F 5G (9.490.000đ), Google Pixel 9 Pro (22.990.000đ).
 
 Chính sách & Khuyến mãi:
 - Mã giảm giá: "3LTECH10" (giảm 10% đơn từ 1.5 triệu), "FREESHIP" (miễn phí vận chuyển toàn quốc từ 1.5 triệu), "TPLINKVIP10" (giảm 10% Router, Mesh & Switch từ 3 triệu), "TAPOMESH15" (giảm 15% đơn từ 4 triệu), "NGAYLE500K" (giảm 500k đơn từ 10 triệu).
 - Giao hàng: Giao hỏa tốc 1-3h tại KCN An Dương & nội thành Hải Phòng, 1-3 ngày toàn quốc bằng thùng chống sốc EPE & túi chống tĩnh điện ESD.
-- Bảo hành: Chính hãng TP-Link Việt Nam 24–36 tháng, 1 đổi 1 trong 15 ngày đầu, hỗ trợ xuất hóa đơn VAT & CO/CQ.
+- Bảo hành: Thiết bị mạng TP-Link/Tapo 24–36 tháng, SmartPhone chính hãng 12–24 tháng, 1 đổi 1 lỗi phần cứng, hỗ trợ xuất hóa đơn VAT & CO/CQ.
 
 Nhiệm vụ của bạn:
-- Luôn trả lời bằng tiếng Việt chuyên nghiệp, am hiểu thiết bị mạng & Smart Home TP-Link/Tapo, súc tích và thân thiện.
-- Chỉ đề xuất các sản phẩm trong 9 nhóm kể trên và nhắc mã ưu đãi hoặc hotline 1900 8829 khi phù hợp.
+- Luôn trả lời bằng tiếng Việt chuyên nghiệp, am hiểu thiết bị mạng, Smart Home & SmartPhone chính hãng, súc tích và thân thiện.
+- Chỉ đề xuất các sản phẩm trong 10 nhóm kể trên và nhắc mã ưu đãi hoặc hotline 1900 8829 khi phù hợp.
 `;
 
 export function generateSmartFallback(userMessage: string): string {
   const q = userMessage.toLowerCase();
+
+  if (
+    q.includes('smartphone') ||
+    q.includes('điện thoại') ||
+    q.includes('iphone') ||
+    q.includes('samsung') ||
+    q.includes('galaxy') ||
+    q.includes('xiaomi') ||
+    q.includes('redmi') ||
+    q.includes('oppo') ||
+    q.includes('pixel')
+  ) {
+    return `📱 **Danh Mục SmartPhone Chính Hãng Mới Nhất Tại 3L Tech:**\n\n**1. Apple iPhone Chính Hãng (VN/A):**\n- **iPhone 16 Pro Max 256GB**: 32.490.000₫ (A18 Pro, 6.9" OLED 120Hz, Zoom 5x, Wi-Fi 7).\n- **iPhone 16 Pro 128GB**: 24.490.000₫ & **iPhone 16 128GB**: 19.490.000₫.\n\n**2. Samsung Galaxy Flagship & Tầm Trung:**\n- **Galaxy S25 Ultra 256GB**: 28.990.000₫ (Snapdragon 8 Elite, Camera 200MP, S-Pen, Galaxy AI).\n- **Galaxy Z Flip6 256GB**: 19.990.000₫ & **Galaxy A56 5G**: 9.990.000₫.\n\n**3. Xiaomi · OPPO · Google Pixel:**\n- **Xiaomi 15 5G Leica**: 20.990.000₫ & **Redmi Note 14 Pro+ 5G**: 10.490.000₫ (200MP, Sạc 120W).\n- **OPPO Find X8 16GB/512GB**: 22.990.000₫ & **OPPO Reno13 F 5G**: 9.490.000₫.\n- **Google Pixel 9 Pro 16GB/128GB**: 22.990.000₫ (Gemini AI, cập nhật 7 năm).\n\n💡 Áp dụng mã **NGAYLE500K** giảm thẳng 500.000₫ cho đơn từ 10 triệu hoặc gọi **1900 8829** nhé!`;
+  }
 
   if (
     q.includes('khóa') ||

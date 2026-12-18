@@ -8,7 +8,8 @@ export type PlantCategory =
   | 'camera_tapo'
   | 'door_security'
   | 'smart_lighting'
-  | 'smart_devices';
+  | 'smart_devices'
+  | 'smartphone';
 export type TechCategory = PlantCategory;
 
 export type PageId =
@@ -36,7 +37,8 @@ export type LightRequirement =
   | 'Camera AI / Starlight'
   | 'An Ninh & Smart Home'
   | '4G+ LTE / Di Động'
-  | 'Gigabit PoE+ / Camera AI';
+  | 'Gigabit PoE+ / Camera AI'
+  | 'SmartPhone 5G / AI';
 
 export type DeviceBrand =
   | 'Dòng Archer Wi-Fi'
@@ -54,7 +56,8 @@ export type DeviceBrand =
   | 'TP-Link · Range Extender'
   | 'TP-Link · Switch'
   | 'TP-Link · Tapo'
-  | 'TP-Link Việt Nam';
+  | 'TP-Link Việt Nam'
+  | 'SmartPhone Chính Hãng';
 
 export type CameraBrand = DeviceBrand;
 
@@ -72,7 +75,8 @@ export interface PlantProduct {
     | 'camera_tapo'
     | 'door_security'
     | 'smart_lighting'
-    | 'smart_devices';
+    | 'smart_devices'
+    | 'smartphone';
   categoryLabel: string;
   price: number;
   originalPrice?: number;
@@ -127,10 +131,15 @@ export interface CustomerInfo {
   district: string;
   address: string;
   note: string;
+  wantVatInvoice?: boolean;
+  companyName?: string;
+  taxCode?: string;
+  companyAddress?: string;
 }
 
 export interface Order {
   id: string;
+  invoiceNumber?: string;
   userId?: string;
   createdAt: string;
   items: CartItem[];

@@ -51,7 +51,11 @@ export const CheckoutModal: React.FC = () => {
     city: 'Hải Phòng',
     district: 'An Dương (P. An Phong)',
     address: '',
-    note: ''
+    note: '',
+    wantVatInvoice: false,
+    companyName: '',
+    taxCode: '',
+    companyAddress: ''
   });
 
   // Card payment fields
@@ -387,9 +391,73 @@ export const CheckoutModal: React.FC = () => {
                       rows={2}
                       value={customer.note}
                       onChange={(e) => setCustomer({ ...customer, note: e.target.value })}
-                      placeholder="Ví dụ: Giao giờ hành chính, xuất hóa đơn VAT, cài sẵn tên Wi-Fi Mesh Deco / Router trước khi giao..."
+                      placeholder="Ví dụ: Giao giờ hành chính, cài sẵn tên Wi-Fi Mesh Deco / Router trước khi giao..."
                       className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
                     />
+                  </div>
+
+                  {/* Optional Company VAT Invoice Section */}
+                  <div className="p-3.5 rounded-xl bg-[#F4F7FB] border border-slate-200 space-y-3">
+                    <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(customer.wantVatInvoice)}
+                        onChange={(e) =>
+                          setCustomer({ ...customer, wantVatInvoice: e.target.checked })
+                        }
+                        className="w-4 h-4 rounded border-slate-300 text-blue-700 focus:ring-blue-600 cursor-pointer"
+                      />
+                      <span className="text-xs sm:text-sm font-semibold text-[#0F172A]">
+                        Xuất hóa đơn VAT công ty / doanh nghiệp (kèm trên hóa đơn điện tử sau đặt hàng)
+                      </span>
+                    </label>
+
+                    {customer.wantVatInvoice && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            Tên công ty / đơn vị
+                          </label>
+                          <input
+                            type="text"
+                            value={customer.companyName || ''}
+                            onChange={(e) =>
+                              setCustomer({ ...customer, companyName: e.target.value })
+                            }
+                            placeholder="Công ty TNHH..."
+                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs sm:text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            Mã số thuế (MST)
+                          </label>
+                          <input
+                            type="text"
+                            value={customer.taxCode || ''}
+                            onChange={(e) =>
+                              setCustomer({ ...customer, taxCode: e.target.value })
+                            }
+                            placeholder="0201xxxxxx"
+                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs sm:text-sm font-mono text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
+                          />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            Địa chỉ ghi trên hóa đơn VAT
+                          </label>
+                          <input
+                            type="text"
+                            value={customer.companyAddress || ''}
+                            onChange={(e) =>
+                              setCustomer({ ...customer, companyAddress: e.target.value })
+                            }
+                            placeholder="Địa chỉ đăng ký kinh doanh của công ty..."
+                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs sm:text-sm text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-blue-600"
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
