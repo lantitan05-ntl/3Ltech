@@ -70,7 +70,10 @@ import {
   Send,
   Briefcase,
   Headphones,
-  MessageSquare
+  MessageSquare,
+  Webhook,
+  Copy,
+  Landmark
 } from 'lucide-react';
 import { useAuth, ADMIN_CREDENTIALS, User } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -177,10 +180,61 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
-  // Active Tab: products, revenue, reviews, accounts, orders, consultations, logs, vouchers, settings
+  // Active Tab: products, revenue, reviews, accounts, orders, webhooks, consultations, logs, vouchers, settings
   const [activeTab, setActiveTab] = useState<
-    'products' | 'revenue' | 'reviews' | 'accounts' | 'orders' | 'consultations' | 'logs' | 'vouchers' | 'settings'
+    'products' | 'revenue' | 'reviews' | 'accounts' | 'orders' | 'webhooks' | 'consultations' | 'logs' | 'vouchers' | 'settings'
   >('products');
+
+  // Payment Webhook monitor state (VNPay, VietQR, MoMo)
+  const [webhookEvents, setWebhookEvents] = useState<
+    {
+      id: string;
+      gateway: 'vnpay' | 'vietqr' | 'momo';
+      orderId: string;
+      transferCode?: string;
+      transactionId?: string;
+      amount: number;
+      status: 'paid' | 'failed' | 'rejected';
+      signatureValid: boolean;
+      sandbox: boolean;
+      responseCode: string;
+      message: string;
+      receivedAt: string;
+    }[]
+  >([]);
+  const [webhookConfig, setWebhookConfig] = useState({
+    vnpayConfigured: false,
+    vietqrConfigured: false,
+    momoConfigured: false
+  });
+  const [webhookLoading, setWebhookLoading] = useState(false);
+  const [simGateway, setSimGateway] = useState<'vnpay' | 'vietqr' | 'momo'>('vnpay');
+  const [simOrderId, setSimOrderId] = useState('3L-88990');
+  const [simAmount, setSimAmount] = useState(1990000);
+  const [simRunning, setSimRunning] = useState(false);
+  const [copiedWebhookUrl, setCopiedWebhookUrl] = useState<string | null>(null);
+
+  const loadWebhookEvents = async () => {
+    setWebhookLoading(true);
+    try {
+      const res = await fetch('/api/webhooks/events');
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.events)) setWebhookEvents(data.events);
+        if (data.config) setWebhookConfig(data.config);
+      }
+    } catch {
+      // Ignore network error
+    } finally {
+      setWebhookLoading(false);
+    }
+  };
+
+  React.useEffect(() => {
+    if (activeTab === 'webhooks') {
+      loadWebhookEvents();
+    }
+  }, [activeTab]);
 
   // Orders filter
   const [orderStatusFilter, setOrderStatusFilter] = useState<'all' | Order['deliveryStatus']>('all');
@@ -632,6 +686,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Revenue by payment method
   const revenueByPayment = useMemo(() => {
     const stats = {
+      vnpay: { count: 0, total: 0, label: 'Cổng Thanh Toán VNPAY-QR' },
       vietqr: { count: 0, total: 0, label: 'Chuyển Khoản VietQR' },
       momo: { count: 0, total: 0, label: 'Ví Điện Tử MoMo' },
       card: { count: 0, total: 0, label: 'Thẻ Quốc Tế Visa / Master' },
@@ -1931,6 +1986,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   {pendingOrdersCount}
                 </span>
               )}
+            </button>
+
+            <button
+              onClick={() => setActiveTab('webhooks')}
+              className={`px-3.5 sm:px-4 py-3 sm:py-3.5 text-xs font-semibold flex items-center gap-2 border-b-2 cursor-pointer transition-colors whitespace-nowrap ${
+                activeTab === 'webhooks'
+                  ? 'border-[#265930] text-[#18351E] bg-white font-bold'
+                  : 'border-transparent text-[#556E58] hover:text-[#18351E]'
+              }`}
+            >
+              <span className={`w-6 h-6 rounded-lg flex items-center justify-center ${activeTab === 'webhooks' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-[#556E58]'}`}>
+                <Webhook className="w-3.5 h-3.5" />
+              </span>
+              <span>Webhook VNPay/VietQR/MoMo</span>
             </button>
 
             <button
@@ -3451,11 +3520,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               Địa chỉ: {order.customer.address}, {order.customer.district}, {order.customer.city}
                             </span>
                           </p>
-                          <p className="text-slate-600 flex items-center gap-1.5 mt-1">
+                          <p className="text-slate-600 flex items-center gap-1.5 mt-1 flex-wrap">
                             <CreditCard className="w-3 h-3 text-blue-600 shrink-0" />
                             <span>
-                              Hình thức: <strong>{order.paymentMethod.toUpperCase()}</strong> ({order.paymentStatus === 'paid' ? 'Đã thanh toán' : 'Chờ thu COD'})
+                              Hình thức: <strong>{order.paymentMethod.toUpperCase()}</strong> ({order.paymentStatus === 'paid' ? 'Đã thanh toán' : 'Chờ thu / đối soát'})
                             </span>
+                            {order.webhookVerified && (
+                              <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-[10px] font-bold">
+                                Webhook OK{order.gatewayTransactionId ? ` · ${order.gatewayTransactionId}` : ''}
+                              </span>
+                            )}
                           </p>
                         </div>
                         <div>
@@ -3481,6 +3555,274 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   ))}
                 </div>
               )}
+            </div>
+          )}
+
+          {/* =========================================================
+              TAB: WEBHOOK THANH TOÁN (VNPAY, VIETQR, MOMO)
+              ========================================================= */}
+          {activeTab === 'webhooks' && (
+            <div className="p-3.5 sm:p-6 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-5">
+                <div>
+                  <h3 className="text-base font-serif font-bold text-[#0B1F3A] flex items-center gap-2">
+                    <Webhook className="w-5 h-5 text-blue-700 shrink-0" />
+                    <span>Cổng Webhook Thanh Toán (VNPay · VietQR · MoMo)</span>
+                  </h3>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    Quản lý endpoint IPN nhận thông báo giao dịch tự động, kiểm tra chữ ký HMAC và theo dõi log đối soát thời gian thực.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={loadWebhookEvents}
+                  disabled={webhookLoading}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F4F7FB] hover:bg-blue-50 text-[#0B1F3A] text-xs font-semibold border border-slate-200 cursor-pointer self-start sm:self-auto"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 text-blue-700 ${webhookLoading ? 'animate-spin' : ''}`} />
+                  <span>Làm Mới Log</span>
+                </button>
+              </div>
+
+              {/* Endpoint Cards */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                {[
+                  {
+                    id: 'vnpay' as const,
+                    title: 'VNPay IPN Webhook',
+                    method: 'GET / POST',
+                    algo: 'HMAC-SHA512 (vnp_SecureHash)',
+                    path: '/api/webhooks/vnpay',
+                    configured: webhookConfig.vnpayConfigured,
+                    envHint: 'VNPAY_TMN_CODE, VNPAY_HASH_SECRET',
+                    icon: <Landmark className="w-4 h-4 text-[#005BAA]" />
+                  },
+                  {
+                    id: 'vietqr' as const,
+                    title: 'VietQR Bank Webhook',
+                    method: 'POST',
+                    algo: 'HMAC-SHA256 / Bearer Token',
+                    path: '/api/webhooks/vietqr',
+                    configured: webhookConfig.vietqrConfigured,
+                    envHint: 'VIETQR_WEBHOOK_SECRET',
+                    icon: <QrCode className="w-4 h-4 text-blue-700" />
+                  },
+                  {
+                    id: 'momo' as const,
+                    title: 'MoMo IPN v2 Webhook',
+                    method: 'POST',
+                    algo: 'HMAC-SHA256 (signature)',
+                    path: '/api/webhooks/momo',
+                    configured: webhookConfig.momoConfigured,
+                    envHint: 'MOMO_PARTNER_CODE, MOMO_ACCESS_KEY, MOMO_SECRET_KEY',
+                    icon: <Wallet className="w-4 h-4 text-[#A50064]" />
+                  }
+                ].map((gw) => {
+                  const fullUrl =
+                    typeof window !== 'undefined' ? `${window.location.origin}${gw.path}` : gw.path;
+                  return (
+                    <div
+                      key={gw.id}
+                      className="p-4 rounded-2xl bg-[#F4F7FB] border border-slate-200 space-y-2.5 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 font-bold text-[#0B1F3A]">
+                          {gw.icon}
+                          <span>{gw.title}</span>
+                        </div>
+                        <span
+                          className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                            gw.configured
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-amber-50 text-amber-800 border-amber-200'
+                          }`}
+                        >
+                          {gw.configured ? 'Đã cấu hình Env' : 'Sandbox (Chưa gắn Key)'}
+                        </span>
+                      </div>
+
+                      <div className="bg-white p-2 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
+                        <span className="font-mono text-[11px] text-blue-800 truncate">{fullUrl}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard.writeText(fullUrl);
+                            setCopiedWebhookUrl(gw.id);
+                            setTimeout(() => setCopiedWebhookUrl(null), 2000);
+                          }}
+                          className="p-1 text-slate-500 hover:text-blue-700 cursor-pointer shrink-0"
+                          title="Sao chép URL Webhook"
+                        >
+                          {copiedWebhookUrl === gw.id ? (
+                            <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      </div>
+
+                      <div className="text-[11px] text-slate-600 space-y-0.5">
+                        <div>
+                          Method: <strong className="font-mono">{gw.method}</strong> · Chuẩn:{' '}
+                          <strong>{gw.algo}</strong>
+                        </div>
+                        <div className="text-slate-500 truncate">Biến môi trường: {gw.envHint}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Signed Sandbox Simulator */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-blue-200 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-sm font-bold text-[#0B1F3A]">
+                      Kiểm Thử Luồng Ký & Xác Thực Webhook (Sandbox)
+                    </h4>
+                    <p className="text-xs text-slate-500">
+                      Tạo payload có chữ ký hợp lệ gửi qua đúng bộ xử lý IPN VNPay / VietQR / MoMo để kiểm tra đối soát.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
+                  <div className="sm:col-span-3">
+                    <label className="block font-semibold text-[#0B1F3A] mb-1">Cổng thanh toán</label>
+                    <select
+                      value={simGateway}
+                      onChange={(e) => setSimGateway(e.target.value as any)}
+                      className="w-full px-3 py-2 bg-[#F4F7FB] border border-slate-200 rounded-xl font-semibold"
+                    >
+                      <option value="vnpay">VNPay IPN (HMAC-SHA512)</option>
+                      <option value="vietqr">VietQR (HMAC-SHA256)</option>
+                      <option value="momo">MoMo IPN v2 (HMAC-SHA256)</option>
+                    </select>
+                  </div>
+
+                  <div className="sm:col-span-3">
+                    <label className="block font-semibold text-[#0B1F3A] mb-1">Mã đơn hàng</label>
+                    <input
+                      type="text"
+                      value={simOrderId}
+                      onChange={(e) => setSimOrderId(e.target.value)}
+                      placeholder="3L-88990"
+                      className="w-full px-3 py-2 bg-[#F4F7FB] border border-slate-200 rounded-xl font-mono"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-3">
+                    <label className="block font-semibold text-[#0B1F3A] mb-1">Số tiền (VNĐ)</label>
+                    <input
+                      type="number"
+                      min="10000"
+                      step="10000"
+                      value={simAmount}
+                      onChange={(e) => setSimAmount(Number(e.target.value))}
+                      className="w-full px-3 py-2 bg-[#F4F7FB] border border-slate-200 rounded-xl font-mono font-bold"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-3 flex items-end">
+                    <button
+                      type="button"
+                      disabled={simRunning}
+                      onClick={async () => {
+                        setSimRunning(true);
+                        try {
+                          const res = await fetch('/api/webhooks/simulate', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              gateway: simGateway,
+                              orderId: simOrderId,
+                              amount: simAmount
+                            })
+                          });
+                          const data = await res.json();
+                          if (data?.ok) {
+                            showToast(
+                              `Webhook ${simGateway.toUpperCase()} hợp lệ! Mã GD: ${data.transactionId}`
+                            );
+                            loadWebhookEvents();
+                          } else {
+                            showToast(data?.message || 'Kiểm thử Webhook thất bại.');
+                          }
+                        } finally {
+                          setSimRunning(false);
+                        }
+                      }}
+                      className="w-full px-4 py-2 bg-blue-700 hover:bg-blue-800 disabled:bg-slate-400 text-white font-semibold rounded-xl transition-colors cursor-pointer"
+                    >
+                      {simRunning ? 'Đang gửi IPN...' : 'Gửi Webhook Kiểm Thử'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Events Table */}
+              <div className="border border-slate-200 rounded-2xl overflow-hidden">
+                <div className="bg-[#F4F7FB] px-4 py-3 border-b border-slate-200 flex items-center justify-between text-xs font-bold text-[#0B1F3A]">
+                  <span>Lịch Sử Tín Hiệu Webhook Gần Đây ({webhookEvents.length})</span>
+                </div>
+
+                {webhookEvents.length === 0 ? (
+                  <div className="p-10 text-center text-xs text-slate-500 bg-white">
+                    Chưa có sự kiện Webhook nào được ghi nhận trong phiên máy chủ hiện tại. Bạn có thể bấm "Gửi Webhook Kiểm Thử" ở trên để xác nhận hoạt động.
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto bg-white">
+                    <table className="w-full min-w-[680px] text-left text-xs">
+                      <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                        <tr>
+                          <th className="p-3">Cổng</th>
+                          <th className="p-3">Mã Đơn</th>
+                          <th className="p-3">Mã GD</th>
+                          <th className="p-3 text-right">Số Tiền</th>
+                          <th className="p-3">Chữ Ký</th>
+                          <th className="p-3">Trạng Thái</th>
+                          <th className="p-3">Thời Gian</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {webhookEvents.map((ev) => (
+                          <tr key={ev.id} className="hover:bg-slate-50/70">
+                            <td className="p-3 font-bold uppercase text-[#0B1F3A]">{ev.gateway}</td>
+                            <td className="p-3 font-mono font-semibold">{ev.orderId}</td>
+                            <td className="p-3 font-mono text-slate-600">{ev.transactionId || '—'}</td>
+                            <td className="p-3 text-right font-mono font-bold tabular-nums">
+                              {ev.amount.toLocaleString('vi-VN')}₫
+                            </td>
+                            <td className="p-3">
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                  ev.signatureValid
+                                    ? 'bg-emerald-50 text-emerald-700'
+                                    : 'bg-rose-50 text-rose-700'
+                                }`}
+                              >
+                                {ev.signatureValid ? 'Hợp lệ' : 'Từ chối'}
+                              </span>
+                            </td>
+                            <td className="p-3">
+                              <div className="font-semibold text-[#0F172A]">{ev.message}</div>
+                              {ev.sandbox && (
+                                <span className="text-[10px] text-amber-700 font-semibold">
+                                  Chế độ Sandbox
+                                </span>
+                              )}
+                            </td>
+                            <td className="p-3 text-slate-500 whitespace-nowrap">
+                              {new Date(ev.receivedAt).toLocaleString('vi-VN')}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
             </div>
           )}
 

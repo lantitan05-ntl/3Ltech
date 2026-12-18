@@ -121,7 +121,7 @@ export interface Coupon {
   minOrder?: number;
 }
 
-export type PaymentMethod = 'vietqr' | 'momo' | 'card' | 'cod';
+export type PaymentMethod = 'vnpay' | 'vietqr' | 'momo' | 'card' | 'cod';
 
 export interface CustomerInfo {
   fullName: string;
@@ -146,6 +146,11 @@ export interface Order {
   customer: CustomerInfo;
   paymentMethod: PaymentMethod;
   paymentStatus: 'paid' | 'pending';
+  transferCode?: string;
+  gatewayTransactionId?: string;
+  webhookVerified?: boolean;
+  webhookVerifiedAt?: string;
+  webhookGateway?: 'vnpay' | 'vietqr' | 'momo';
   subtotal: number;
   discount: number;
   shippingFee: number;

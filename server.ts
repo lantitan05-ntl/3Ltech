@@ -5,6 +5,15 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 import { getHealthPayload, handleAiChatRequest } from './server/chatService.ts';
+import {
+  getPaymentIntentStatus,
+  getWebhookDashboardPayload,
+  handleMomoWebhook,
+  handleVietqrWebhook,
+  handleVnpayWebhook,
+  registerPaymentIntent,
+  triggerSignedWebhookSimulation
+} from './server/paymentWebhookService.ts';
 
 dotenv.config();
 
@@ -28,7 +37,14 @@ async function startServer() {
   const httpServer = http.createServer(app);
 
   app.set('trust proxy', 1);
-  app.use(express.json({ limit: '1mb' }));
+  app.use(
+    express.json({
+      limit: '1mb',
+      verify: (req: any, _res, buf) => {
+        req.rawBody = buf.toString('utf8');
+      }
+    })
+  );
 
   // Return structured JSON on malformed JSON payloads instead of HTML 400 error page
   app.use((err: any, req: Request, res: Response, next: NextFunction) => {
@@ -64,6 +80,54 @@ async function startServer() {
   // Health check endpoint
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json(getHealthPayload());
+  });
+
+  // Payment Intent registration & webhook polling status
+  app.post('/api/payments/register', (req: Request, res: Response) => {
+    const result = registerPaymentIntent(req.body);
+    res.status(result.statusCode).json(result.body);
+  });
+
+  app.get('/api/payments/status', (req: Request, res: Response) => {
+    const orderId = typeof req.query.orderId === 'string' ? req.query.orderId : undefined;
+    const transferCode = typeof req.query.transferCode === 'string' ? req.query.transferCode : undefined;
+    const result = getPaymentIntentStatus(orderId, transferCode);
+    res.status(result.statusCode).json(result.body);
+  });
+
+  // Payment Gateway Webhooks: VNPay, VietQR, MoMo
+  app.all('/api/webhooks/vnpay', (req: Request, res: Response) => {
+    if (req.method !== 'GET' && req.method !== 'POST') {
+      res.status(405).json({ RspCode: '99', Message: `Method ${req.method} not allowed` });
+      return;
+    }
+    const params: Record<string, unknown> = {
+      ...(req.query as Record<string, unknown>),
+      ...(req.method === 'POST' && req.body && typeof req.body === 'object' ? req.body : {})
+    };
+    const result = handleVnpayWebhook(params);
+    res.status(result.statusCode).json(result.body);
+  });
+
+  app.post('/api/webhooks/vietqr', (req: Request, res: Response) => {
+    const rawBodyString = typeof (req as any).rawBody === 'string' ? (req as any).rawBody : undefined;
+    const result = handleVietqrWebhook(req.body, req.headers, { rawBodyString });
+    res.status(result.statusCode).json(result.body);
+  });
+
+  app.post('/api/webhooks/momo', (req: Request, res: Response) => {
+    const result = handleMomoWebhook(req.body);
+    res.status(result.statusCode).json(result.body);
+  });
+
+  app.get('/api/webhooks/events', (_req: Request, res: Response) => {
+    const result = getWebhookDashboardPayload();
+    res.status(result.statusCode).json(result.body);
+  });
+
+  app.post('/api/webhooks/simulate', (req: Request, res: Response) => {
+    const result = triggerSignedWebhookSimulation(req.body);
+    res.status(result.statusCode).json(result.body);
   });
 
   // Catch unmatched /api/* routes with structured JSON 404 instead of falling through to Vite/SPA HTML

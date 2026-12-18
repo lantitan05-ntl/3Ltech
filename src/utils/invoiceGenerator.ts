@@ -24,6 +24,9 @@ export function getInvoicePaymentStatusLabel(order: Order): {
 } {
   let methodLabel = 'Thanh toán khi nhận hàng (COD)';
   switch (order.paymentMethod) {
+    case 'vnpay':
+      methodLabel = 'Cổng thanh toán VNPAY-QR';
+      break;
     case 'vietqr':
       methodLabel = 'Chuyển khoản VietQR 24/7';
       break;
@@ -39,9 +42,22 @@ export function getInvoicePaymentStatusLabel(order: Order): {
       break;
   }
 
+  let statusLabel = 'Thanh toán khi nhận hàng';
+  if (order.paymentStatus === 'paid') {
+    statusLabel = order.webhookVerified
+      ? 'Đã thanh toán (Xác thực Webhook)'
+      : 'Đã thanh toán';
+  } else if (
+    order.paymentMethod === 'vnpay' ||
+    order.paymentMethod === 'vietqr' ||
+    order.paymentMethod === 'momo'
+  ) {
+    statusLabel = 'Chờ Webhook xác nhận chuyển khoản';
+  }
+
   return {
     methodLabel,
-    statusLabel: order.paymentStatus === 'paid' ? 'Đã thanh toán' : 'Thanh toán khi nhận hàng'
+    statusLabel
   };
 }
 
@@ -265,6 +281,11 @@ export function downloadOrderInvoiceHtml(order: Order): void {
       <div>
         <div><strong>Hình thức thanh toán:</strong> ${escapeHtml(methodLabel)}</div>
         <div><strong>Trạng thái thanh toán:</strong> ${escapeHtml(statusLabel)}</div>
+        ${
+          order.gatewayTransactionId
+            ? `<div><strong>Mã giao dịch (Webhook):</strong> ${escapeHtml(order.gatewayTransactionId)}</div>`
+            : ''
+        }
         <div><strong>Đơn vị tiền tệ:</strong> VNĐ (Đã bao gồm VAT 10%)</div>
         ${order.customer.note ? `<div><strong>Ghi chú:</strong> ${escapeHtml(order.customer.note)}</div>` : ''}
       </div>

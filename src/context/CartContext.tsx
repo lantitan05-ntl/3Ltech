@@ -21,6 +21,15 @@ export interface MissingAddressNoticeData {
   timestamp: number;
 }
 
+export interface SubmitOrderOptions {
+  orderId?: string;
+  transferCode?: string;
+  gatewayTransactionId?: string;
+  webhookVerified?: boolean;
+  webhookVerifiedAt?: string;
+  webhookGateway?: 'vnpay' | 'vietqr' | 'momo';
+}
+
 interface CartContextType {
   items: CartItem[];
   selectedItemIds: string[];
@@ -78,9 +87,21 @@ interface CartContextType {
   orders: Order[];
   myOrders: Order[];
   updateOrderStatus: (orderId: string, status: Order['deliveryStatus']) => void;
+  markOrderPaidByWebhook: (
+    orderId: string,
+    details: {
+      transactionId?: string;
+      gateway?: 'vnpay' | 'vietqr' | 'momo';
+      verifiedAt?: string;
+    }
+  ) => void;
   currentOrder: Order | null;
   setCurrentOrder: (order: Order | null) => void;
-  submitOrder: (customer: CustomerInfo, paymentMethod: PaymentMethod) => Promise<Order>;
+  submitOrder: (
+    customer: CustomerInfo,
+    paymentMethod: PaymentMethod,
+    options?: SubmitOrderOptions
+  ) => Promise<Order>;
   deliveryPreviewAddress: { city: string; district: string; address: string };
   setDeliveryPreviewAddress: React.Dispatch<
     React.SetStateAction<{ city: string; district: string; address: string }>
@@ -447,10 +468,16 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCoupon(null);
   };
 
-  const submitOrder = async (customer: CustomerInfo, paymentMethod: PaymentMethod): Promise<Order> => {
+  const submitOrder = async (
+    customer: CustomerInfo,
+    paymentMethod: PaymentMethod,
+    options?: SubmitOrderOptions
+  ): Promise<Order> => {
     const randomDigits = Math.floor(10000 + Math.random() * 90000);
-    const orderId = `3L-${randomDigits}`;
-    const invoiceNumber = `HD-${new Date().getFullYear()}-${randomDigits}`;
+    const orderId = options?.orderId || `3L-${randomDigits}`;
+    const invoiceNumDigits = orderId.replace(/\D/g, '') || String(randomDigits);
+    const invoiceNumber = `HD-${new Date().getFullYear()}-${invoiceNumDigits}`;
+    const transferCode = options?.transferCode || `3LTECH${invoiceNumDigits}`;
 
     const orderItems = selectedItems.length > 0 ? selectedItems : items;
     const orderSubtotal = selectedItems.length > 0 ? selectedSubtotal : subtotal;
@@ -465,6 +492,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       items: orderItems
     });
 
+    const isPaid =
+      paymentMethod === 'card' || Boolean(options?.webhookVerified);
+
     const newOrder: Order = {
       id: orderId,
       invoiceNumber,
@@ -473,7 +503,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       items: [...orderItems],
       customer,
       paymentMethod,
-      paymentStatus: paymentMethod === 'cod' ? 'pending' : 'paid',
+      paymentStatus: isPaid ? 'paid' : 'pending',
+      transferCode,
+      gatewayTransactionId: options?.gatewayTransactionId,
+      webhookVerified: Boolean(options?.webhookVerified),
+      webhookVerifiedAt: options?.webhookVerifiedAt,
+      webhookGateway: options?.webhookGateway,
       subtotal: orderSubtotal,
       discount: orderDiscount,
       shippingFee: orderShippingFee,
@@ -487,6 +522,19 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         methodLabel: est.methodLabel
       }
     };
+
+    if (paymentMethod === 'vnpay' || paymentMethod === 'vietqr' || paymentMethod === 'momo') {
+      fetch('/api/payments/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderId,
+          transferCode,
+          expectedAmount: orderTotal,
+          gateway: paymentMethod
+        })
+      }).catch(() => {});
+    }
 
     setOrders((prev) => [newOrder, ...prev]);
     setCurrentOrder(newOrder);
@@ -505,7 +553,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         category: 'order',
         action: 'CREATE_ORDER',
         title: `Đơn hàng mới tiếp nhận #${orderId}`,
-        description: `Khách hàng đặt mua ${orderItems.length} thiết bị, tổng tiền ${orderTotal.toLocaleString('vi-VN')}₫ qua hình thức ${paymentMethod.toUpperCase()}.`,
+        description: `Khách hàng đặt mua ${orderItems.length} thiết bị, tổng tiền ${orderTotal.toLocaleString('vi-VN')}₫ qua hình thức ${paymentMethod.toUpperCase()}${options?.webhookVerified ? ' (Đã xác thực Webhook)' : ''}.`,
         status: 'success',
         targetId: orderId,
         device: 'Trình duyệt Web Khách Hàng'
@@ -520,6 +568,43 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateOrderStatus = (orderId: string, status: Order['deliveryStatus']) => {
     setOrders((prev) =>
       prev.map((o) => (o.id === orderId ? { ...o, deliveryStatus: status } : o))
+    );
+  };
+
+  const markOrderPaidByWebhook = (
+    orderId: string,
+    details: {
+      transactionId?: string;
+      gateway?: 'vnpay' | 'vietqr' | 'momo';
+      verifiedAt?: string;
+    }
+  ) => {
+    const verifiedAt = details.verifiedAt || new Date().toISOString();
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === orderId
+          ? {
+              ...o,
+              paymentStatus: 'paid',
+              webhookVerified: true,
+              gatewayTransactionId: details.transactionId || o.gatewayTransactionId,
+              webhookGateway: details.gateway || o.webhookGateway,
+              webhookVerifiedAt: verifiedAt
+            }
+          : o
+      )
+    );
+    setCurrentOrder((prev) =>
+      prev && prev.id === orderId
+        ? {
+            ...prev,
+            paymentStatus: 'paid',
+            webhookVerified: true,
+            gatewayTransactionId: details.transactionId || prev.gatewayTransactionId,
+            webhookGateway: details.gateway || prev.webhookGateway,
+            webhookVerifiedAt: verifiedAt
+          }
+        : prev
     );
   };
 
@@ -597,6 +682,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         orders,
         myOrders,
         updateOrderStatus,
+        markOrderPaidByWebhook,
         currentOrder,
         setCurrentOrder,
         submitOrder,

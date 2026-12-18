@@ -13,7 +13,11 @@ import {
   ChevronRight,
   AlertCircle,
   Clock,
-  MapPin
+  MapPin,
+  Landmark,
+  Webhook,
+  CheckCircle2,
+  RefreshCw
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -67,9 +71,24 @@ export const CheckoutModal: React.FC = () => {
   });
 
   const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({});
+  const [intentOrderId, setIntentOrderId] = useState<string>(
+    () => `3L-${Math.floor(10000 + Math.random() * 90000)}`
+  );
+  const [webhookStatus, setWebhookStatus] = useState<{
+    verified: boolean;
+    transactionId?: string;
+    gateway?: 'vnpay' | 'vietqr' | 'momo';
+    verifiedAt?: string;
+    testing?: boolean;
+    error?: string;
+  }>({ verified: false });
 
   useEffect(() => {
     if (isCheckoutOpen) {
+      const freshId = `3L-${Math.floor(10000 + Math.random() * 90000)}`;
+      setIntentOrderId(freshId);
+      setWebhookStatus({ verified: false });
+
       const resolvedAddress = customer.address || deliveryPreviewAddress.address || '';
       setCustomer((prev) => ({
         ...prev,
@@ -97,6 +116,56 @@ export const CheckoutModal: React.FC = () => {
       }
     }
   }, [isCheckoutOpen]);
+
+  const orderTransferCode = `3LTECH${intentOrderId.replace(/\D/g, '')}`;
+
+  useEffect(() => {
+    if (!isCheckoutOpen || total <= 0) return;
+    if (paymentMethod !== 'vnpay' && paymentMethod !== 'vietqr' && paymentMethod !== 'momo') {
+      return;
+    }
+
+    let cancelled = false;
+    fetch('/api/payments/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderId: intentOrderId,
+        transferCode: orderTransferCode,
+        expectedAmount: total,
+        gateway: paymentMethod
+      })
+    }).catch(() => {});
+
+    const poll = async () => {
+      try {
+        const res = await fetch(
+          `/api/payments/status?orderId=${encodeURIComponent(intentOrderId)}&transferCode=${encodeURIComponent(
+            orderTransferCode
+          )}`
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled && data?.paymentStatus === 'paid') {
+          setWebhookStatus({
+            verified: true,
+            transactionId: data.transactionId,
+            gateway: data.paidGateway || paymentMethod,
+            verifiedAt: data.verifiedAt,
+            testing: false
+          });
+        }
+      } catch {
+        // Ignore transient network poll errors
+      }
+    };
+
+    const timer = setInterval(poll, 3000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [isCheckoutOpen, intentOrderId, orderTransferCode, total, paymentMethod]);
 
   if (!isCheckoutOpen) return null;
 
@@ -149,6 +218,44 @@ export const CheckoutModal: React.FC = () => {
     return Object.keys(errors).length === 0;
   };
 
+  const handleTriggerSandboxWebhook = async (gateway: 'vnpay' | 'vietqr' | 'momo') => {
+    setWebhookStatus((prev) => ({ ...prev, testing: true, error: undefined }));
+    try {
+      const res = await fetch('/api/webhooks/simulate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          gateway,
+          orderId: intentOrderId,
+          transferCode: orderTransferCode,
+          amount: total
+        })
+      });
+      const data = await res.json();
+      if (data?.ok) {
+        setWebhookStatus({
+          verified: true,
+          transactionId: data.transactionId,
+          gateway,
+          verifiedAt: data.verifiedAt,
+          testing: false
+        });
+      } else {
+        setWebhookStatus({
+          verified: false,
+          testing: false,
+          error: data?.message || 'Không thể xác thực webhook kiểm thử.'
+        });
+      }
+    } catch {
+      setWebhookStatus({
+        verified: false,
+        testing: false,
+        error: 'Lỗi kết nối tới máy chủ Webhook.'
+      });
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateForm()) {
@@ -158,15 +265,22 @@ export const CheckoutModal: React.FC = () => {
     setIsSubmitting(true);
     setTimeout(async () => {
       try {
-        await submitOrder(customer, paymentMethod);
+        await submitOrder(customer, paymentMethod, {
+          orderId: intentOrderId,
+          transferCode: orderTransferCode,
+          gatewayTransactionId: webhookStatus.transactionId,
+          webhookVerified: webhookStatus.verified,
+          webhookVerifiedAt: webhookStatus.verifiedAt,
+          webhookGateway: webhookStatus.gateway
+        });
       } finally {
         setIsSubmitting(false);
       }
-    }, 1200);
+    }, 900);
   };
 
-  const orderTransferCode = `3LTECH${Math.floor(10000 + Math.random() * 90000)}`;
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=vietqr%3A%2F%2Fpay%3Fbank%3DVCB%26acc%3D1029384756%26amount%3D${total}%26memo%3D${orderTransferCode}`;
+  const vnpayQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=vnpay%3A%2F%2Fpay%3FtmnCode%3D3LTECH01%26txnRef%3D${intentOrderId}%26amount%3D${total}`;
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
@@ -472,7 +586,23 @@ export const CheckoutModal: React.FC = () => {
                 </h3>
 
                 {/* Method Selector Tabs */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod('vnpay')}
+                    className={`p-3 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
+                      paymentMethod === 'vnpay'
+                        ? 'bg-blue-50/80 border-blue-600 text-[#0F172A] shadow-sm ring-1 ring-blue-600'
+                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <Landmark className="w-5 h-5 text-[#005BAA] mb-2" />
+                    <div>
+                      <div className="text-xs font-semibold">VNPAY-QR</div>
+                      <div className="text-[10px] text-slate-500">IPN HMAC-SHA512</div>
+                    </div>
+                  </button>
+
                   <button
                     type="button"
                     onClick={() => setPaymentMethod('vietqr')}
@@ -501,7 +631,7 @@ export const CheckoutModal: React.FC = () => {
                     <Smartphone className="w-5 h-5 text-[#A50064] mb-2" />
                     <div>
                       <div className="text-xs font-semibold">Ví MoMo</div>
-                      <div className="text-[10px] text-slate-500">Thanh toán 1 chạm</div>
+                      <div className="text-[10px] text-slate-500">IPN HMAC-SHA256</div>
                     </div>
                   </button>
 
@@ -524,7 +654,7 @@ export const CheckoutModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setPaymentMethod('cod')}
-                    className={`p-3 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
+                    className={`p-3 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer col-span-2 sm:col-span-1 ${
                       paymentMethod === 'cod'
                         ? 'bg-blue-50/80 border-blue-600 text-[#0F172A] shadow-sm ring-1 ring-blue-600'
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
@@ -539,7 +669,44 @@ export const CheckoutModal: React.FC = () => {
                 </div>
 
                 {/* Sub-view for Payment Details */}
-                <div className="mt-4 p-4 bg-[#F4F7FB] rounded-xl border border-slate-200">
+                <div className="mt-4 p-4 bg-[#F4F7FB] rounded-xl border border-slate-200 space-y-4">
+                  {/* VNPay View */}
+                  {paymentMethod === 'vnpay' && (
+                    <div className="flex flex-col sm:flex-row gap-5 items-center">
+                      <div className="bg-white p-3 rounded-xl border border-blue-200 shadow-sm text-center shrink-0">
+                        <img
+                          src={vnpayQrUrl}
+                          alt="Mã VNPAY-QR thanh toán tự động"
+                          className="w-36 h-36 object-contain mx-auto"
+                        />
+                        <span className="text-[10px] text-[#005BAA] font-semibold block mt-1">
+                          Quét bằng App Ngân hàng / VNPAY
+                        </span>
+                      </div>
+
+                      <div className="flex-1 space-y-2 text-xs w-full">
+                        <div className="flex justify-between items-center py-1 border-b border-slate-200">
+                          <span className="text-slate-500">Cổng thanh toán:</span>
+                          <span className="font-bold text-[#005BAA]">VNPAY-QR / VNPAY IPN</span>
+                        </div>
+                        <div className="flex justify-between items-center py-1 border-b border-slate-200">
+                          <span className="text-slate-500">Mã tham chiếu (vnp_TxnRef):</span>
+                          <span className="font-mono font-bold text-[#0F172A]">{intentOrderId}</span>
+                        </div>
+                        <div className="flex justify-between items-center py-1 border-b border-slate-200">
+                          <span className="text-slate-500">Số tiền thanh toán:</span>
+                          <span className="font-mono font-bold text-blue-700 text-sm tabular-nums">
+                            {formatVND(total)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between items-center py-1">
+                          <span className="text-slate-500">Endpoint Webhook IPN:</span>
+                          <span className="font-mono text-[11px] text-slate-600">/api/webhooks/vnpay</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   {/* VietQR View */}
                   {paymentMethod === 'vietqr' && (
                     <div className="flex flex-col sm:flex-row gap-5 items-center">
@@ -613,20 +780,93 @@ export const CheckoutModal: React.FC = () => {
                     <div className="flex flex-col sm:flex-row gap-5 items-center">
                       <div className="bg-[#A50064]/5 p-3 rounded-xl border border-[#A50064]/20 shadow-sm text-center shrink-0">
                         <img
-                          src={`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=momo%3A%2F%2Fpay%3Fphone%3D0908889999%26amount%3D${total}`}
+                          src={`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=momo%3A%2F%2Fpay%3Fphone%3D0908889999%26amount%3D${total}%26note%3D${intentOrderId}`}
                           alt="QR Code MoMo"
                           className="w-36 h-36 object-contain mx-auto"
                         />
                         <span className="text-[10px] text-[#A50064] font-medium block mt-1">Mã QR Ví MoMo Merchant</span>
                       </div>
-                      <div className="text-xs text-slate-600 space-y-2">
+                      <div className="text-xs text-slate-600 space-y-2 flex-1">
                         <p className="font-semibold text-[#0F172A]">
                           Mở ứng dụng MoMo trên điện thoại và quét mã QR để thanh toán.
                         </p>
+                        <div className="space-y-1 bg-white p-2.5 rounded-lg border border-slate-200">
+                          <div className="flex justify-between">
+                            <span>Mã đơn MoMo:</span>
+                            <strong className="font-mono text-[#0F172A]">{intentOrderId}</strong>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Webhook IPN v2:</span>
+                            <span className="font-mono text-[11px] text-slate-600">/api/webhooks/momo</span>
+                          </div>
+                        </div>
                         <p>
-                          Hệ thống tự động xác nhận giao dịch tức thì. Hoàn tiền 100% nếu sản phẩm không đúng nguyên seal chính hãng hoặc phát hiện lỗi kỹ thuật khi đồng kiểm.
+                          Hệ thống tự động đối soát chữ ký HMAC-SHA256 từ MoMo IPN và cập nhật trạng thái thanh toán tức thì.
                         </p>
                       </div>
+                    </div>
+                  )}
+
+                  {/* Live Webhook Listener & Sandbox Verification Strip */}
+                  {(paymentMethod === 'vnpay' ||
+                    paymentMethod === 'vietqr' ||
+                    paymentMethod === 'momo') && (
+                    <div
+                      className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs ${
+                        webhookStatus.verified
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                          : 'bg-white border-blue-200 text-slate-700'
+                      }`}
+                    >
+                      <div className="flex items-start sm:items-center gap-2 min-w-0">
+                        {webhookStatus.verified ? (
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5 sm:mt-0" />
+                        ) : (
+                          <Webhook className="w-4 h-4 text-blue-700 shrink-0 mt-0.5 sm:mt-0" />
+                        )}
+                        <div className="min-w-0">
+                          {webhookStatus.verified ? (
+                            <>
+                              <div className="font-bold text-emerald-800">
+                                Đã xác thực Webhook {webhookStatus.gateway?.toUpperCase()} thành công!
+                              </div>
+                              <div className="text-[11px] text-emerald-700 font-mono truncate">
+                                Mã GD: {webhookStatus.transactionId} · Đơn {intentOrderId}
+                              </div>
+                            </>
+                          ) : (
+                            <>
+                              <div className="font-semibold text-[#0F172A]">
+                                Đang lắng nghe Webhook {paymentMethod.toUpperCase()} cho đơn {intentOrderId}...
+                              </div>
+                              <div className="text-[11px] text-slate-500">
+                                Tự động cập nhật ngay khi cổng thanh toán gửi tín hiệu IPN hợp lệ.
+                              </div>
+                            </>
+                          )}
+                          {webhookStatus.error && (
+                            <div className="text-[11px] text-red-600 mt-0.5">{webhookStatus.error}</div>
+                          )}
+                        </div>
+                      </div>
+
+                      {!webhookStatus.verified && (
+                        <button
+                          type="button"
+                          onClick={() => handleTriggerSandboxWebhook(paymentMethod)}
+                          disabled={webhookStatus.testing}
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 disabled:bg-slate-400 text-white font-semibold text-[11px] transition-colors cursor-pointer shrink-0"
+                        >
+                          <RefreshCw
+                            className={`w-3.5 h-3.5 ${webhookStatus.testing ? 'animate-spin' : ''}`}
+                          />
+                          <span>
+                            {webhookStatus.testing
+                              ? 'Đang xác thực...'
+                              : 'Kiểm thử Webhook (Sandbox)'}
+                          </span>
+                        </button>
+                      )}
                     </div>
                   )}
 

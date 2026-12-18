@@ -31,8 +31,9 @@ interface OrderSuccessModalProps {
 }
 
 export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({ onOpenTracking }) => {
-  const { currentOrder, setCurrentOrder } = useCart();
+  const { currentOrder, setCurrentOrder, markOrderPaidByWebhook } = useCart();
   const [activeTab, setActiveTab] = useState<'invoice' | 'progress'>('invoice');
+  const [isConfirmingWebhook, setIsConfirmingWebhook] = useState(false);
 
   useEffect(() => {
     if (currentOrder) {
@@ -40,7 +41,79 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({ onOpenTrac
     }
   }, [currentOrder?.id]);
 
+  // Poll webhook payment status automatically when order awaits VNPay / VietQR / MoMo IPN
+  useEffect(() => {
+    if (!currentOrder) return;
+    const isWebhookMethod =
+      currentOrder.paymentMethod === 'vnpay' ||
+      currentOrder.paymentMethod === 'vietqr' ||
+      currentOrder.paymentMethod === 'momo';
+    if (!isWebhookMethod || currentOrder.paymentStatus === 'paid') return;
+
+    let stopped = false;
+    const checkStatus = async () => {
+      try {
+        const res = await fetch(
+          `/api/payments/status?orderId=${encodeURIComponent(currentOrder.id)}&transferCode=${encodeURIComponent(
+            currentOrder.transferCode || ''
+          )}`
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!stopped && data?.paymentStatus === 'paid') {
+          markOrderPaidByWebhook(currentOrder.id, {
+            transactionId: data.transactionId,
+            gateway: data.paidGateway,
+            verifiedAt: data.verifiedAt
+          });
+        }
+      } catch {
+        // Ignore transient poll failure
+      }
+    };
+
+    checkStatus();
+    const timer = setInterval(checkStatus, 3500);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, [currentOrder?.id, currentOrder?.paymentStatus, currentOrder?.paymentMethod]);
+
   if (!currentOrder) return null;
+
+  const handleTriggerSandboxWebhook = async () => {
+    if (
+      currentOrder.paymentMethod !== 'vnpay' &&
+      currentOrder.paymentMethod !== 'vietqr' &&
+      currentOrder.paymentMethod !== 'momo'
+    ) {
+      return;
+    }
+    setIsConfirmingWebhook(true);
+    try {
+      const res = await fetch('/api/webhooks/simulate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          gateway: currentOrder.paymentMethod,
+          orderId: currentOrder.id,
+          transferCode: currentOrder.transferCode,
+          amount: currentOrder.total
+        })
+      });
+      const data = await res.json();
+      if (data?.ok) {
+        markOrderPaidByWebhook(currentOrder.id, {
+          transactionId: data.transactionId,
+          gateway: data.gateway,
+          verifiedAt: data.verifiedAt
+        });
+      }
+    } finally {
+      setIsConfirmingWebhook(false);
+    }
+  };
 
   const shippingInfo =
     currentOrder.shippingEstimate ||
@@ -155,7 +228,7 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({ onOpenTrac
         <div className="overflow-y-auto p-4 sm:p-6 flex-1 space-y-5 text-xs sm:text-sm text-slate-700 bg-[#F8FAFC]">
           {activeTab === 'invoice' ? (
             <>
-              {/* Quick ETA Strip */}
+              {/* Quick ETA & Webhook Strip */}
               <div className="bg-blue-50/80 border border-blue-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 text-[#0F172A] font-medium">
                   <Truck className="w-4 h-4 text-blue-700 shrink-0" />
@@ -163,10 +236,29 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({ onOpenTrac
                     Dự kiến giao: <strong>{shippingInfo.estimatedDateRange}</strong> ({shippingInfo.zoneLabel})
                   </span>
                 </div>
-                <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
-                  <BadgeCheck className="w-4 h-4" />
-                  <span>{statusLabel}</span>
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1 font-semibold ${
+                      currentOrder.paymentStatus === 'paid' ? 'text-emerald-700' : 'text-blue-700'
+                    }`}
+                  >
+                    <BadgeCheck className="w-4 h-4" />
+                    <span>{statusLabel}</span>
+                  </span>
+                  {currentOrder.paymentStatus === 'pending' &&
+                    (currentOrder.paymentMethod === 'vnpay' ||
+                      currentOrder.paymentMethod === 'vietqr' ||
+                      currentOrder.paymentMethod === 'momo') && (
+                      <button
+                        type="button"
+                        onClick={handleTriggerSandboxWebhook}
+                        disabled={isConfirmingWebhook}
+                        className="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-800 disabled:bg-slate-400 text-white font-semibold text-[11px] transition-colors cursor-pointer"
+                      >
+                        {isConfirmingWebhook ? 'Đang đối soát...' : 'Xác thực Webhook (Sandbox)'}
+                      </button>
+                    )}
+                </div>
               </div>
 
               {/* Official Printable Invoice Sheet */}
@@ -267,6 +359,14 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({ onOpenTrac
                         {statusLabel}
                       </strong>
                     </div>
+                    {currentOrder.gatewayTransactionId && (
+                      <div>
+                        Mã giao dịch Webhook:{' '}
+                        <strong className="font-mono text-[#0B1F3A]">
+                          {currentOrder.gatewayTransactionId}
+                        </strong>
+                      </div>
+                    )}
                     <div>Đơn vị tiền tệ: VNĐ (Giá bán đã bao gồm VAT 10%)</div>
                     {currentOrder.customer.note && (
                       <div className="text-slate-600 italic pt-1">
