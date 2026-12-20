@@ -391,30 +391,29 @@ function ShopContent() {
             <HomeFunctionHub onNavigate={navigateTo} />
           </FadeIn>
 
-          {/* Featured Networking & Telecom Products Preview on Homepage */}
-          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          {/* Featured Products */}
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
             <FadeIn direction="up">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold tracking-wider text-blue-700 uppercase mb-1">
-                    <Sparkles className="w-4 h-4 text-blue-600" />
-                    <span>Thiết Bị Chính Hãng Từ Website Công Ty</span>
-                  </div>
+                  <p className="text-xs font-semibold tracking-[0.12em] text-blue-700 uppercase mb-1">
+                    Sản phẩm nổi bật
+                  </p>
                   <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#0F172A]">
-                    Router, Wi-Fi Mesh, 4G/5G, Switch, Camera, Smart Home & SmartPhone
+                    Thiết bị bán chạy tại 3L Tech
                   </h2>
                 </div>
                 <button
                   onClick={() => navigateTo('products')}
-                  className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#0F172A] hover:text-blue-700 bg-white hover:bg-blue-50 px-5 py-3 rounded-xl transition-all cursor-pointer self-start sm:self-auto group border border-slate-200 hover:border-blue-300"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:text-blue-800 transition-colors cursor-pointer self-start sm:self-auto group"
                 >
-                  <span>Xem tất cả {products.length}+ thiết bị</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  <span>Xem tất cả ({products.length})</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                 </button>
               </div>
 
               {/* 6 Featured Hardware Cards Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {featuredHomepageGear.map((product) => (
                   <ProductCard
                     key={product.id}
@@ -423,81 +422,63 @@ function ShopContent() {
                   />
                 ))}
               </div>
-
-              {/* View All Products CTA */}
-              <div className="mt-12 text-center">
-                <button
-                  onClick={() => navigateTo('products')}
-                  className="inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm sm:text-base rounded-xl shadow-md transition-all active:scale-98 cursor-pointer"
-                >
-                  <Router className="w-5 h-5 text-sky-300" />
-                  <span>Khám Phá Toàn Bộ Kho {products.length} Thiết Bị 3L Tech</span>
-                  <ArrowRight className="w-5 h-5 text-sky-300" />
-                </button>
-              </div>
             </FadeIn>
           </section>
 
-          {/* Quick Technical Guide Highlight */}
-          <section className="bg-white border-y border-slate-200 py-16">
+          {/* Service Commitments */}
+          <section className="bg-white border-y border-slate-200/80 py-14 sm:py-16">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div className="lg:col-span-5 space-y-4">
-                  <span className="text-xs sm:text-sm font-semibold tracking-wider text-blue-700 uppercase block">
-                    Cẩm Nang Kỹ Thuật 3L Tech
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#0F172A] leading-tight">
-                    Vận hành hệ thống Wi-Fi Mesh, Switch PoE+, 4G & Camera Tapo thông suốt 24/7
+                  <p className="text-xs font-semibold tracking-[0.12em] text-blue-700 uppercase">
+                    Cam kết dịch vụ
+                  </p>
+                  <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#0F172A] leading-snug text-balance">
+                    Giải pháp mạng &amp; nhà thông minh vận hành ổn định
                   </h2>
-                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                    Tại 3L Tech, chúng tôi cung cấp trọn bộ giải pháp phần cứng chính hãng từ TP-Link Việt Nam (tp-link.com/vn). Từ thiết kế sơ đồ Wi-Fi 7 Archer & Deco Mesh, mở rộng sóng RE, chia VLAN Switch JetStream đến lắp đặt bộ phát 4G và Camera Tapo ngoài trời đều được hỗ trợ bài bản.
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    Phân phối trực tiếp thiết bị chính hãng tại Showroom Lô CN7, KCN An Dương, TP Hải Phòng. Tư vấn sơ đồ lắp đặt, cấu hình sẵn từ xa và xuất hóa đơn VAT đầy đủ.
                   </p>
                   <div className="pt-2 flex flex-wrap gap-3">
                     <button
                       onClick={() => navigateTo('guide')}
-                      className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold transition-colors cursor-pointer"
                     >
-                      <BookOpen className="w-4 h-4 text-sky-300" />
-                      <span>Xem Cẩm Nang Kỹ Thuật Chi Tiết</span>
+                      <BookOpen className="w-4 h-4 text-sky-200" />
+                      <span>Cẩm nang kỹ thuật</span>
                     </button>
                     <button
                       onClick={() => openChat()}
-                      className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 text-xs sm:text-sm font-semibold border border-blue-200 transition-all cursor-pointer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-blue-50 text-[#0B1F3A] text-sm font-semibold border border-slate-200 transition-colors cursor-pointer"
                     >
-                      <Sparkles className="w-4 h-4 text-blue-600" />
-                      <span>Hỏi Kỹ Sư TP-Link AI</span>
+                      <Sparkles className="w-4 h-4 text-blue-700" />
+                      <span>Tư vấn nhanh</span>
                     </button>
                   </div>
                 </div>
 
-                <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="p-5 rounded-2xl bg-[#F4F7FB] border border-blue-100">
-                    <div className="w-8 h-8 rounded-lg bg-[#0B1F3A] text-sky-300 flex items-center justify-center font-bold text-xs mb-3">
-                      01
-                    </div>
-                    <h3 className="text-sm font-semibold text-[#0F172A] mb-1">Chuẩn Hãng TP-Link VN</h3>
+                <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-6 border-t lg:border-t-0 lg:border-l border-slate-200/80 pt-8 lg:pt-0 lg:pl-10">
+                  <div className="space-y-2">
+                    <span className="text-xs font-mono font-bold text-blue-700">01</span>
+                    <h3 className="text-sm font-semibold text-[#0F172A]">Hàng chính hãng 100%</h3>
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      100% sản phẩm nguyên seal từ nhà phân phối TP-Link (tp-link.com/vn), bảo hành 24–36 tháng chính hãng.
+                      Nguyên seal, đầy đủ CO/CQ, bảo hành chính hãng 24–36 tháng và 1 đổi 1 trong 15 ngày.
                     </p>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-[#F4F7FB] border border-blue-100">
-                    <div className="w-8 h-8 rounded-lg bg-[#0B1F3A] text-sky-300 flex items-center justify-center font-bold text-xs mb-3">
-                      02
-                    </div>
-                    <h3 className="text-sm font-semibold text-[#0F172A] mb-1">Kiểm Định 25 Bước & ESD</h3>
+                  <div className="space-y-2">
+                    <span className="text-xs font-mono font-bold text-blue-700">02</span>
+                    <h3 className="text-sm font-semibold text-[#0F172A]">Kiểm định ESD kỹ lưỡng</h3>
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      Mỗi router, Deco Mesh, bộ phát 4G, kích sóng, switch và camera Tapo xuất kho đều test kỹ lưỡng & đóng gói ESD.
+                      Mỗi thiết bị đều được kiểm tra trước khi xuất kho, đóng gói túi chống tĩnh điện và xốp EPE.
                     </p>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-[#F4F7FB] border border-blue-100">
-                    <div className="w-8 h-8 rounded-lg bg-[#0B1F3A] text-sky-300 flex items-center justify-center font-bold text-xs mb-3">
-                      03
-                    </div>
-                    <h3 className="text-sm font-semibold text-[#0F172A] mb-1">Hỗ Trợ Mesh · Switch · Tapo</h3>
+                  <div className="space-y-2">
+                    <span className="text-xs font-mono font-bold text-blue-700">03</span>
+                    <h3 className="text-sm font-semibold text-[#0F172A]">Hỗ trợ cấu hình 24/7</h3>
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      Hỗ trợ cài đặt EasyMesh/Deco, chia VLAN Switch Omada từ xa và bảo hành tại Showroom Lô CN7, KCN An Dương.
+                      Cài đặt sẵn EasyMesh, Deco, VLAN Switch và hướng dẫn kết nối Camera Tapo tận nơi.
                     </p>
                   </div>
                 </div>
@@ -505,93 +486,91 @@ function ShopContent() {
             </div>
           </section>
 
-          {/* Customer Reviews & Standards */}
-          <section className="py-16 bg-[#F4F7FB] border-b border-slate-200">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center max-w-xl mx-auto mb-10">
-                <span className="text-xs sm:text-sm font-semibold tracking-wider text-blue-700 uppercase block mb-1">
-                  Đánh Giá Từ Khách Hàng
-                </span>
-                <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#0F172A]">
-                  Tin Dùng Bởi Kỹ Sư Mạng & Doanh Nghiệp
-                </h2>
+          {/* Customer Reviews & Compact CTA */}
+          <section className="py-14 sm:py-16 bg-[#F4F7FB]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+              <div>
+                <div className="text-center max-w-xl mx-auto mb-8">
+                  <p className="text-xs font-semibold tracking-[0.12em] text-blue-700 uppercase mb-1">
+                    Đánh giá khách hàng
+                  </p>
+                  <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#0F172A]">
+                    Được tin dùng tại Hải Phòng &amp; toàn quốc
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="bg-white p-6 rounded-2xl border border-slate-200/80 flex flex-col justify-between">
+                    <div>
+                      <Quote className="w-5 h-5 text-blue-600/30 mb-3" />
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        &ldquo;Showroom ngay KCN An Dương, lấy lô Switch TL-SG3428XMP và Archer BE900 đầy đủ CO/CQ, kỹ thuật chia sẵn VLAN rất gọn gàng.&rdquo;
+                      </p>
+                    </div>
+                    <div className="mt-5 pt-3 border-t border-slate-100 text-xs">
+                      <strong className="block text-[#0F172A] font-semibold">Hoàng Minh Trí</strong>
+                      <span className="text-slate-500">Trưởng phòng IT · KCN An Dương</span>
+                    </div>
+                  </div>
+
+                  <div className="bg-white p-6 rounded-2xl border border-slate-200/80 flex flex-col justify-between">
+                    <div>
+                      <Quote className="w-5 h-5 text-blue-600/30 mb-3" />
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        &ldquo;Đặt bộ Wi-Fi Mesh Deco X50 kèm Camera Tapo C520WS giao nội thành Hải Phòng sau 2 giờ. Hàng nguyên seal, sóng xuyên 4 tầng ổn định.&rdquo;
+                      </p>
+                    </div>
+                    <div className="mt-5 pt-3 border-t border-slate-100 text-xs">
+                      <strong className="block text-[#0F172A] font-semibold">Chị Lê Thu Trang</strong>
+                      <span className="text-slate-500">Quản lý vận hành · Hải Phòng</span>
+                    </div>
+                  </div>
+
+                  <div className="bg-white p-6 rounded-2xl border border-slate-200/80 flex flex-col justify-between">
+                    <div>
+                      <Quote className="w-5 h-5 text-blue-600/30 mb-3" />
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        &ldquo;Triển khai Router 4G Archer MR600 và kích sóng RE705X cho kho bãi cảng. Bảo hành chính hãng rõ ràng, xuất hóa đơn VAT nhanh gọn.&rdquo;
+                      </p>
+                    </div>
+                    <div className="mt-5 pt-3 border-t border-slate-100 text-xs">
+                      <strong className="block text-[#0F172A] font-semibold">Anh Đặng Quốc Cường</strong>
+                      <span className="text-slate-500">Hạ tầng Logistics · Hải Phòng</span>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-white p-6 rounded-2xl border border-slate-200 flex flex-col justify-between shadow-xs">
-                  <div>
-                    <Quote className="w-6 h-6 text-blue-600/35 mb-3" />
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed italic">
-                      "Công ty mình ngay trong KCN An Dương ghé trực tiếp Showroom 3L Tech lấy lô Switch TP-Link TL-SG3428XMP và Router Wi-Fi 7 Archer BE900. Hàng chính hãng TP-Link đầy đủ CO/CQ, kỹ thuật hỗ trợ chia sẵn VLAN rất chuyên nghiệp."
-                    </p>
-                  </div>
-                  <div className="mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm">
-                    <strong className="block text-[#0F172A]">Hoàng Minh Trí</strong>
-                    <span className="text-xs text-slate-500">Trưởng phòng IT nhà máy tại KCN An Dương</span>
-                  </div>
-                </div>
-
-                <div className="bg-white p-6 rounded-2xl border border-slate-200 flex flex-col justify-between shadow-xs">
-                  <div>
-                    <Quote className="w-6 h-6 text-blue-600/35 mb-3" />
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed italic">
-                      "Đặt bộ Wi-Fi Mesh TP-Link Deco X50 kèm Camera Tapo C520WS giao hỏa tốc nội thành Hải Phòng nhận chỉ sau 2 giờ. Đóng gói nguyên seal TP-Link Việt Nam, đi xuyên 4 tầng tốc độ vẫn cực kỳ ổn định."
-                    </p>
-                  </div>
-                  <div className="mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm">
-                    <strong className="block text-[#0F172A]">Chị Lê Thu Trang</strong>
-                    <span className="text-xs text-slate-500">Quản lý vận hành văn phòng tại Hải Phòng</span>
-                  </div>
-                </div>
-
-                <div className="bg-white p-6 rounded-2xl border border-slate-200 flex flex-col justify-between shadow-xs">
-                  <div>
-                    <Quote className="w-6 h-6 text-blue-600/35 mb-3" />
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed italic">
-                      "Triển khai Router 4G TP-Link Archer MR600 và kích sóng RE705X cho bãi xe & kho vận cảng Hải Phòng. Bảo hành chính hãng TP-Link 24–36 tháng và xuất hóa đơn VAT nhanh gọn."
-                    </p>
-                  </div>
-                  <div className="mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm">
-                    <strong className="block text-[#0F172A]">Anh Đặng Quốc Cường</strong>
-                    <span className="text-xs text-slate-500">Giám đốc hạ tầng Logistics, Hải Phòng</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Hotline & Consultation CTA Banner */}
-          <section className="py-12 bg-white">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="bg-gradient-to-r from-[#07162E] via-[#0B234A] to-[#1E3A8A] text-white rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-md">
-                <div className="space-y-2 text-center lg:text-left">
+              {/* Compact Consultation Banner */}
+              <div className="bg-[#0B1F3A] text-white rounded-2xl px-6 py-8 sm:px-10 sm:py-9 flex flex-col lg:flex-row items-center justify-between gap-6">
+                <div className="space-y-1.5 text-center lg:text-left">
                   <h3 className="text-lg sm:text-xl font-serif font-bold">
-                    Bạn cần tư vấn Router Wi-Fi, Deco Mesh, Thiết bị 4G, Kích sóng, Switch hay Camera Tapo?
+                    Cần tư vấn thiết bị phù hợp không gian của bạn?
                   </h3>
-                  <p className="text-sm sm:text-base text-blue-100 max-w-xl">
-                    Đội ngũ kỹ sư mạng 3L Tech tại Lô CN7, KCN An Dương, P. An Phong luôn sẵn sàng tư vấn thiết bị TP-Link chính hãng tối ưu chi phí miễn phí.
+                  <p className="text-sm text-blue-100/80 max-w-xl">
+                    Đội ngũ kỹ sư 3L Tech sẵn sàng hỗ trợ chọn Router, Mesh, Camera Tapo và báo giá dự án miễn phí.
                   </p>
                 </div>
-                <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+                <div className="flex flex-wrap justify-center gap-3 shrink-0">
                   <button
                     onClick={() => openChat()}
-                    className="px-5 py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm rounded-xl transition-all cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 shadow-sm border border-sky-300/30"
+                    className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm rounded-xl transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5"
                   >
-                    <Sparkles className="w-4 h-4 text-white" />
-                    <span>Trò Chuyện Với AI 24/7</span>
+                    <Sparkles className="w-4 h-4" />
+                    <span>Chat tư vấn</span>
                   </button>
                   <button
                     onClick={() => navigateTo('contact')}
-                    className="px-5 py-3.5 bg-white hover:bg-blue-50 text-[#0B1F3A] font-semibold text-xs sm:text-sm rounded-xl transition-all cursor-pointer whitespace-nowrap"
+                    className="px-5 py-2.5 bg-white hover:bg-blue-50 text-[#0B1F3A] font-semibold text-sm rounded-xl transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    Đến Showroom KCN An Dương
+                    Showroom KCN An Dương
                   </button>
                   <a
                     href="tel:19008829"
-                    className="px-5 py-3.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-xs sm:text-sm rounded-xl transition-all text-center cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5"
+                    className="px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-sm rounded-xl transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5"
                   >
                     <PhoneCall className="w-4 h-4 text-sky-300" />
-                    <span>Hotline: 1900 8829</span>
+                    <span>1900 8829</span>
                   </a>
                 </div>
               </div>

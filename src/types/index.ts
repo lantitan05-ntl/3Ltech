@@ -121,7 +121,7 @@ export interface Coupon {
   minOrder?: number;
 }
 
-export type PaymentMethod = 'vnpay' | 'vietqr' | 'momo' | 'card' | 'cod';
+export type PaymentMethod = 'vnpay' | 'vietqr' | 'momo' | 'agribank' | 'card' | 'cod';
 
 export interface CustomerInfo {
   fullName: string;

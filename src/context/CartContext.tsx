@@ -553,7 +553,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         category: 'order',
         action: 'CREATE_ORDER',
         title: `Đơn hàng mới tiếp nhận #${orderId}`,
-        description: `Khách hàng đặt mua ${orderItems.length} thiết bị, tổng tiền ${orderTotal.toLocaleString('vi-VN')}₫ qua hình thức ${paymentMethod.toUpperCase()}${options?.webhookVerified ? ' (Đã xác thực Webhook)' : ''}.`,
+        description: `Khách hàng đặt mua ${orderItems.length} thiết bị, tổng tiền ${orderTotal.toLocaleString('vi-VN')}₫ qua hình thức ${paymentMethod.toUpperCase()}.`,
         status: 'success',
         targetId: orderId,
         device: 'Trình duyệt Web Khách Hàng'

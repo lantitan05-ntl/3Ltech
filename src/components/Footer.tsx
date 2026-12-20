@@ -174,14 +174,17 @@ export const Footer: React.FC<FooterProps> = ({
             </ul>
 
             <div className="pt-3">
-              <span className="text-[11px] text-blue-200/75 block mb-1.5">
-                Chấp nhận thanh toán trực tuyến:
+              <span className="text-[11px] text-blue-200/70 block mb-1.5">
+                Phương thức thanh toán:
               </span>
-              <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-white/90">
-                <span className="px-2 py-1 bg-blue-900/50 rounded border border-sky-400/20">VietQR</span>
-                <span className="px-2 py-1 bg-blue-900/50 rounded border border-sky-400/20">MoMo</span>
-                <span className="px-2 py-1 bg-blue-900/50 rounded border border-sky-400/20">Visa / Mastercard</span>
-                <span className="px-2 py-1 bg-blue-900/50 rounded border border-sky-400/20">COD</span>
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-white/90">
+                <span>MoMo</span>
+                <span className="text-sky-400/50">·</span>
+                <span>Agribank</span>
+                <span className="text-sky-400/50">·</span>
+                <span>Visa / Mastercard</span>
+                <span className="text-sky-400/50">·</span>
+                <span>COD</span>
               </div>
             </div>
           </div>

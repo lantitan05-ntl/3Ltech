@@ -2,11 +2,8 @@ import React, { useState, useEffect } from 'react';
 import {
   X,
   CreditCard,
-  QrCode,
   Smartphone,
   Truck,
-  Copy,
-  Check,
   ShieldCheck,
   Lock,
   ArrowLeft,
@@ -15,16 +12,17 @@ import {
   Clock,
   MapPin,
   Landmark,
-  Webhook,
-  CheckCircle2,
-  RefreshCw
+  Copy,
+  Check
 } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { CustomerInfo, PaymentMethod } from '../types';
 import { formatVND } from '../utils/format';
 import { calculateShippingEstimate } from '../utils/shippingEstimate';
 import { getSafeImageUrl, handleImageError } from '../utils/imageFallback';
+import { MERCHANT_INFO, getMoMoQrMeta, getAgribankQrMeta } from '../utils/paymentQr';
 
 export const CheckoutModal: React.FC = () => {
   const {
@@ -43,9 +41,15 @@ export const CheckoutModal: React.FC = () => {
   } = useCart();
   const { currentUser } = useAuth();
 
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('vietqr');
-  const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('momo');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [copiedField, setCopiedField] = useState<string | null>(null);
+
+  const handleCopyText = (text: string, key: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedField(key);
+    setTimeout(() => setCopiedField(null), 1800);
+  };
 
   // Form State
   const [customer, setCustomer] = useState<CustomerInfo>({
@@ -74,20 +78,11 @@ export const CheckoutModal: React.FC = () => {
   const [intentOrderId, setIntentOrderId] = useState<string>(
     () => `3L-${Math.floor(10000 + Math.random() * 90000)}`
   );
-  const [webhookStatus, setWebhookStatus] = useState<{
-    verified: boolean;
-    transactionId?: string;
-    gateway?: 'vnpay' | 'vietqr' | 'momo';
-    verifiedAt?: string;
-    testing?: boolean;
-    error?: string;
-  }>({ verified: false });
 
   useEffect(() => {
     if (isCheckoutOpen) {
       const freshId = `3L-${Math.floor(10000 + Math.random() * 90000)}`;
       setIntentOrderId(freshId);
-      setWebhookStatus({ verified: false });
 
       const resolvedAddress = customer.address || deliveryPreviewAddress.address || '';
       setCustomer((prev) => ({
@@ -117,56 +112,6 @@ export const CheckoutModal: React.FC = () => {
     }
   }, [isCheckoutOpen]);
 
-  const orderTransferCode = `3LTECH${intentOrderId.replace(/\D/g, '')}`;
-
-  useEffect(() => {
-    if (!isCheckoutOpen || total <= 0) return;
-    if (paymentMethod !== 'vnpay' && paymentMethod !== 'vietqr' && paymentMethod !== 'momo') {
-      return;
-    }
-
-    let cancelled = false;
-    fetch('/api/payments/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        orderId: intentOrderId,
-        transferCode: orderTransferCode,
-        expectedAmount: total,
-        gateway: paymentMethod
-      })
-    }).catch(() => {});
-
-    const poll = async () => {
-      try {
-        const res = await fetch(
-          `/api/payments/status?orderId=${encodeURIComponent(intentOrderId)}&transferCode=${encodeURIComponent(
-            orderTransferCode
-          )}`
-        );
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!cancelled && data?.paymentStatus === 'paid') {
-          setWebhookStatus({
-            verified: true,
-            transactionId: data.transactionId,
-            gateway: data.paidGateway || paymentMethod,
-            verifiedAt: data.verifiedAt,
-            testing: false
-          });
-        }
-      } catch {
-        // Ignore transient network poll errors
-      }
-    };
-
-    const timer = setInterval(poll, 3000);
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-    };
-  }, [isCheckoutOpen, intentOrderId, orderTransferCode, total, paymentMethod]);
-
   if (!isCheckoutOpen) return null;
 
   const shippingEstimate = calculateShippingEstimate({
@@ -175,12 +120,6 @@ export const CheckoutModal: React.FC = () => {
     address: customer.address,
     items
   });
-
-  const handleCopy = (text: string, fieldName: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedField(fieldName);
-    setTimeout(() => setCopiedField(null), 2000);
-  };
 
   const validateForm = () => {
     const errors: { [key: string]: string } = {};
@@ -218,44 +157,6 @@ export const CheckoutModal: React.FC = () => {
     return Object.keys(errors).length === 0;
   };
 
-  const handleTriggerSandboxWebhook = async (gateway: 'vnpay' | 'vietqr' | 'momo') => {
-    setWebhookStatus((prev) => ({ ...prev, testing: true, error: undefined }));
-    try {
-      const res = await fetch('/api/webhooks/simulate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          gateway,
-          orderId: intentOrderId,
-          transferCode: orderTransferCode,
-          amount: total
-        })
-      });
-      const data = await res.json();
-      if (data?.ok) {
-        setWebhookStatus({
-          verified: true,
-          transactionId: data.transactionId,
-          gateway,
-          verifiedAt: data.verifiedAt,
-          testing: false
-        });
-      } else {
-        setWebhookStatus({
-          verified: false,
-          testing: false,
-          error: data?.message || 'Không thể xác thực webhook kiểm thử.'
-        });
-      }
-    } catch {
-      setWebhookStatus({
-        verified: false,
-        testing: false,
-        error: 'Lỗi kết nối tới máy chủ Webhook.'
-      });
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateForm()) {
@@ -266,21 +167,13 @@ export const CheckoutModal: React.FC = () => {
     setTimeout(async () => {
       try {
         await submitOrder(customer, paymentMethod, {
-          orderId: intentOrderId,
-          transferCode: orderTransferCode,
-          gatewayTransactionId: webhookStatus.transactionId,
-          webhookVerified: webhookStatus.verified,
-          webhookVerifiedAt: webhookStatus.verifiedAt,
-          webhookGateway: webhookStatus.gateway
+          orderId: intentOrderId
         });
       } finally {
         setIsSubmitting(false);
       }
     }, 900);
   };
-
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=vietqr%3A%2F%2Fpay%3Fbank%3DVCB%26acc%3D1029384756%26amount%3D${total}%26memo%3D${orderTransferCode}`;
-  const vnpayQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=vnpay%3A%2F%2Fpay%3FtmnCode%3D3LTECH01%26txnRef%3D${intentOrderId}%26amount%3D${total}`;
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
@@ -586,52 +479,36 @@ export const CheckoutModal: React.FC = () => {
                 </h3>
 
                 {/* Method Selector Tabs */}
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod('vnpay')}
-                    className={`p-3 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
-                      paymentMethod === 'vnpay'
-                        ? 'bg-blue-50/80 border-blue-600 text-[#0F172A] shadow-sm ring-1 ring-blue-600'
-                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <Landmark className="w-5 h-5 text-[#005BAA] mb-2" />
-                    <div>
-                      <div className="text-xs font-semibold">VNPAY-QR</div>
-                      <div className="text-[10px] text-slate-500">IPN HMAC-SHA512</div>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod('vietqr')}
-                    className={`p-3 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
-                      paymentMethod === 'vietqr'
-                        ? 'bg-blue-50/80 border-blue-600 text-[#0F172A] shadow-sm ring-1 ring-blue-600'
-                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <QrCode className="w-5 h-5 text-blue-700 mb-2" />
-                    <div>
-                      <div className="text-xs font-semibold">VietQR 24/7</div>
-                      <div className="text-[10px] text-slate-500">Quét mã ngân hàng</div>
-                    </div>
-                  </button>
-
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   <button
                     type="button"
                     onClick={() => setPaymentMethod('momo')}
                     className={`p-3 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
                       paymentMethod === 'momo'
-                        ? 'bg-blue-50/80 border-blue-600 text-[#0F172A] shadow-sm ring-1 ring-blue-600'
+                        ? 'bg-pink-50/70 border-[#A50064] text-[#0F172A] shadow-sm ring-1 ring-[#A50064]'
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
                     <Smartphone className="w-5 h-5 text-[#A50064] mb-2" />
                     <div>
                       <div className="text-xs font-semibold">Ví MoMo</div>
-                      <div className="text-[10px] text-slate-500">IPN HMAC-SHA256</div>
+                      <div className="text-[10px] text-slate-500">Quét QR shop</div>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod('agribank')}
+                    className={`p-3 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
+                      paymentMethod === 'agribank'
+                        ? 'bg-rose-50/70 border-[#AE1C3F] text-[#0F172A] shadow-sm ring-1 ring-[#AE1C3F]'
+                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <Landmark className="w-5 h-5 text-[#AE1C3F] mb-2" />
+                    <div>
+                      <div className="text-xs font-semibold">Agribank</div>
+                      <div className="text-[10px] text-slate-500">Thẻ / Quét QR</div>
                     </div>
                   </button>
 
@@ -647,14 +524,14 @@ export const CheckoutModal: React.FC = () => {
                     <CreditCard className="w-5 h-5 text-sky-700 mb-2" />
                     <div>
                       <div className="text-xs font-semibold">Thẻ Quốc Tế</div>
-                      <div className="text-[10px] text-slate-500">Visa / MasterCard</div>
+                      <div className="text-[10px] text-slate-500">Visa / Master</div>
                     </div>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setPaymentMethod('cod')}
-                    className={`p-3 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer col-span-2 sm:col-span-1 ${
+                    className={`p-3 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
                       paymentMethod === 'cod'
                         ? 'bg-blue-50/80 border-blue-600 text-[#0F172A] shadow-sm ring-1 ring-blue-600'
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
@@ -670,205 +547,132 @@ export const CheckoutModal: React.FC = () => {
 
                 {/* Sub-view for Payment Details */}
                 <div className="mt-4 p-4 bg-[#F4F7FB] rounded-xl border border-slate-200 space-y-4">
-                  {/* VNPay View */}
-                  {paymentMethod === 'vnpay' && (
-                    <div className="flex flex-col sm:flex-row gap-5 items-center">
-                      <div className="bg-white p-3 rounded-xl border border-blue-200 shadow-sm text-center shrink-0">
-                        <img
-                          src={vnpayQrUrl}
-                          alt="Mã VNPAY-QR thanh toán tự động"
-                          className="w-36 h-36 object-contain mx-auto"
-                        />
-                        <span className="text-[10px] text-[#005BAA] font-semibold block mt-1">
-                          Quét bằng App Ngân hàng / VNPAY
-                        </span>
-                      </div>
-
-                      <div className="flex-1 space-y-2 text-xs w-full">
-                        <div className="flex justify-between items-center py-1 border-b border-slate-200">
-                          <span className="text-slate-500">Cổng thanh toán:</span>
-                          <span className="font-bold text-[#005BAA]">VNPAY-QR / VNPAY IPN</span>
-                        </div>
-                        <div className="flex justify-between items-center py-1 border-b border-slate-200">
-                          <span className="text-slate-500">Mã tham chiếu (vnp_TxnRef):</span>
-                          <span className="font-mono font-bold text-[#0F172A]">{intentOrderId}</span>
-                        </div>
-                        <div className="flex justify-between items-center py-1 border-b border-slate-200">
-                          <span className="text-slate-500">Số tiền thanh toán:</span>
-                          <span className="font-mono font-bold text-blue-700 text-sm tabular-nums">
-                            {formatVND(total)}
-                          </span>
-                        </div>
-                        <div className="flex justify-between items-center py-1">
-                          <span className="text-slate-500">Endpoint Webhook IPN:</span>
-                          <span className="font-mono text-[11px] text-slate-600">/api/webhooks/vnpay</span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* VietQR View */}
-                  {paymentMethod === 'vietqr' && (
-                    <div className="flex flex-col sm:flex-row gap-5 items-center">
-                      <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm text-center shrink-0">
-                        <img
-                          src={qrUrl}
-                          alt="Mã VietQR thanh toán tự động"
-                          className="w-36 h-36 object-contain mx-auto"
-                        />
-                        <span className="text-[10px] text-slate-500 block mt-1">Quét bằng ứng dụng ngân hàng</span>
-                      </div>
-
-                      <div className="flex-1 space-y-2 text-xs w-full">
-                        <div className="flex justify-between items-center py-1 border-b border-slate-200">
-                          <span className="text-slate-500">Ngân hàng:</span>
-                          <span className="font-semibold text-[#0F172A]">Vietcombank (VCB)</span>
-                        </div>
-
-                        <div className="flex justify-between items-center py-1 border-b border-slate-200">
-                          <span className="text-slate-500">Số tài khoản:</span>
-                          <div className="flex items-center gap-1.5 font-mono font-bold text-[#0F172A]">
-                            <span>1029384756</span>
-                            <button
-                              type="button"
-                              onClick={() => handleCopy('1029384756', 'stk')}
-                              className="text-blue-700 hover:opacity-80 p-0.5 cursor-pointer"
-                            >
-                              {copiedField === 'stk' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="flex justify-between items-center py-1 border-b border-slate-200">
-                          <span className="text-slate-500">Chủ tài khoản:</span>
-                          <span className="font-semibold text-[#0F172A]">CONG TY TNHH 3L TECH</span>
-                        </div>
-
-                        <div className="flex justify-between items-center py-1 border-b border-slate-200">
-                          <span className="text-slate-500">Số tiền:</span>
-                          <div className="flex items-center gap-1.5 font-mono font-bold text-blue-700 text-sm tabular-nums">
-                            <span>{formatVND(total)}</span>
-                            <button
-                              type="button"
-                              onClick={() => handleCopy(total.toString(), 'amount')}
-                              className="text-blue-700 hover:opacity-80 p-0.5 cursor-pointer"
-                            >
-                              {copiedField === 'amount' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="flex justify-between items-center py-1">
-                          <span className="text-slate-500">Nội dung CK:</span>
-                          <div className="flex items-center gap-1.5 font-mono font-bold text-[#0F172A]">
-                            <span>{orderTransferCode}</span>
-                            <button
-                              type="button"
-                              onClick={() => handleCopy(orderTransferCode, 'memo')}
-                              className="text-blue-700 hover:opacity-80 p-0.5 cursor-pointer"
-                            >
-                              {copiedField === 'memo' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
                   {/* MoMo View */}
-                  {paymentMethod === 'momo' && (
-                    <div className="flex flex-col sm:flex-row gap-5 items-center">
-                      <div className="bg-[#A50064]/5 p-3 rounded-xl border border-[#A50064]/20 shadow-sm text-center shrink-0">
-                        <img
-                          src={`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=momo%3A%2F%2Fpay%3Fphone%3D0908889999%26amount%3D${total}%26note%3D${intentOrderId}`}
-                          alt="QR Code MoMo"
-                          className="w-36 h-36 object-contain mx-auto"
-                        />
-                        <span className="text-[10px] text-[#A50064] font-medium block mt-1">Mã QR Ví MoMo Merchant</span>
-                      </div>
-                      <div className="text-xs text-slate-600 space-y-2 flex-1">
-                        <p className="font-semibold text-[#0F172A]">
-                          Mở ứng dụng MoMo trên điện thoại và quét mã QR để thanh toán.
-                        </p>
-                        <div className="space-y-1 bg-white p-2.5 rounded-lg border border-slate-200">
-                          <div className="flex justify-between">
-                            <span>Mã đơn MoMo:</span>
-                            <strong className="font-mono text-[#0F172A]">{intentOrderId}</strong>
-                          </div>
-                          <div className="flex justify-between">
-                            <span>Webhook IPN v2:</span>
-                            <span className="font-mono text-[11px] text-slate-600">/api/webhooks/momo</span>
-                          </div>
-                        </div>
-                        <p>
-                          Hệ thống tự động đối soát chữ ký HMAC-SHA256 từ MoMo IPN và cập nhật trạng thái thanh toán tức thì.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Live Webhook Listener & Sandbox Verification Strip */}
-                  {(paymentMethod === 'vnpay' ||
-                    paymentMethod === 'vietqr' ||
-                    paymentMethod === 'momo') && (
-                    <div
-                      className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs ${
-                        webhookStatus.verified
-                          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                          : 'bg-white border-blue-200 text-slate-700'
-                      }`}
-                    >
-                      <div className="flex items-start sm:items-center gap-2 min-w-0">
-                        {webhookStatus.verified ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5 sm:mt-0" />
-                        ) : (
-                          <Webhook className="w-4 h-4 text-blue-700 shrink-0 mt-0.5 sm:mt-0" />
-                        )}
-                        <div className="min-w-0">
-                          {webhookStatus.verified ? (
-                            <>
-                              <div className="font-bold text-emerald-800">
-                                Đã xác thực Webhook {webhookStatus.gateway?.toUpperCase()} thành công!
-                              </div>
-                              <div className="text-[11px] text-emerald-700 font-mono truncate">
-                                Mã GD: {webhookStatus.transactionId} · Đơn {intentOrderId}
-                              </div>
-                            </>
-                          ) : (
-                            <>
-                              <div className="font-semibold text-[#0F172A]">
-                                Đang lắng nghe Webhook {paymentMethod.toUpperCase()} cho đơn {intentOrderId}...
-                              </div>
-                              <div className="text-[11px] text-slate-500">
-                                Tự động cập nhật ngay khi cổng thanh toán gửi tín hiệu IPN hợp lệ.
-                              </div>
-                            </>
-                          )}
-                          {webhookStatus.error && (
-                            <div className="text-[11px] text-red-600 mt-0.5">{webhookStatus.error}</div>
-                          )}
-                        </div>
-                      </div>
-
-                      {!webhookStatus.verified && (
-                        <button
-                          type="button"
-                          onClick={() => handleTriggerSandboxWebhook(paymentMethod)}
-                          disabled={webhookStatus.testing}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 disabled:bg-slate-400 text-white font-semibold text-[11px] transition-colors cursor-pointer shrink-0"
-                        >
-                          <RefreshCw
-                            className={`w-3.5 h-3.5 ${webhookStatus.testing ? 'animate-spin' : ''}`}
+                  {paymentMethod === 'momo' && (() => {
+                    const momoQr = getMoMoQrMeta({ orderId: intentOrderId, amount: total });
+                    return (
+                      <div className="flex flex-col sm:flex-row gap-5 items-center">
+                        <div className="bg-white p-3 rounded-xl border border-[#A50064]/25 shadow-xs text-center shrink-0">
+                          <QRCodeSVG
+                            value={momoQr.value}
+                            size={136}
+                            level="M"
+                            marginSize={2}
+                            fgColor="#111827"
+                            bgColor="#FFFFFF"
                           />
-                          <span>
-                            {webhookStatus.testing
-                              ? 'Đang xác thực...'
-                              : 'Kiểm thử Webhook (Sandbox)'}
+                          <span className="text-[10px] text-[#A50064] font-semibold block mt-2">
+                            Mã QR Ví MoMo riêng
                           </span>
-                        </button>
-                      )}
-                    </div>
-                  )}
+                        </div>
+
+                        <div className="text-xs text-slate-600 space-y-2.5 flex-1 w-full">
+                          <p className="font-semibold text-[#0F172A] leading-snug">
+                            Quét mã QR MoMo bên cạnh để xem &amp; thanh toán đúng thông tin đơn hàng.
+                          </p>
+                          <div className="space-y-1.5 bg-white p-3 rounded-lg border border-slate-200">
+                            <div className="flex justify-between gap-2">
+                              <span className="text-slate-500">Đơn vị nhận:</span>
+                              <strong className="text-[#0F172A] text-right">{MERCHANT_INFO.merchantShortName}</strong>
+                            </div>
+                            <div className="flex justify-between gap-2">
+                              <span className="text-slate-500">Tài khoản MoMo:</span>
+                              <strong className="font-mono text-[#0F172A] text-right">{momoQr.receiverLabel}</strong>
+                            </div>
+                            <div className="flex justify-between items-center gap-2 pt-1 border-t border-slate-100">
+                              <span className="text-slate-500">Nội dung CK:</span>
+                              <span className="inline-flex items-center gap-1.5">
+                                <strong className="font-mono text-[#0F172A]">{momoQr.note}</strong>
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopyText(momoQr.note, 'momo-note')}
+                                  className="text-blue-700 hover:opacity-80 cursor-pointer"
+                                  aria-label="Sao chép nội dung chuyển khoản MoMo"
+                                >
+                                  {copiedField === 'momo-note' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                                </button>
+                              </span>
+                            </div>
+                            <div className="flex justify-between gap-2">
+                              <span className="text-slate-500">Số tiền:</span>
+                              <strong className="font-mono text-[#A50064] tabular-nums">
+                                {formatVND(total)}
+                              </strong>
+                            </div>
+                          </div>
+                          <p className="text-[11px] text-slate-500 leading-relaxed">
+                            {momoQr.isNativeGateway
+                              ? 'Mở ứng dụng MoMo, quét mã QR để tự động điền số tiền và nội dung.'
+                              : 'Quét bằng camera điện thoại để xem thông tin đơn hàng; liên hệ Hotline 1900 8829 để xác nhận ví nhận chính thức khi thanh toán.'}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Agribank View */}
+                  {paymentMethod === 'agribank' && (() => {
+                    const agribankQr = getAgribankQrMeta({ orderId: intentOrderId, amount: total });
+                    return (
+                      <div className="flex flex-col sm:flex-row gap-5 items-center">
+                        <div className="bg-white p-3 rounded-xl border border-[#AE1C3F]/25 shadow-xs text-center shrink-0">
+                          <QRCodeSVG
+                            value={agribankQr.value}
+                            size={136}
+                            level="M"
+                            marginSize={2}
+                            fgColor="#111827"
+                            bgColor="#FFFFFF"
+                          />
+                          <span className="text-[10px] text-[#AE1C3F] font-semibold block mt-2">
+                            Mã QR Agribank riêng
+                          </span>
+                        </div>
+
+                        <div className="text-xs text-slate-600 space-y-2.5 flex-1 w-full">
+                          <div className="flex items-center gap-1.5 font-semibold text-[#AE1C3F]">
+                            <Landmark className="w-4 h-4 shrink-0" />
+                            <span>Ngân hàng Agribank (Thẻ / QR Pay)</span>
+                          </div>
+                          <div className="space-y-1.5 bg-white p-3 rounded-lg border border-slate-200">
+                            <div className="flex justify-between gap-2">
+                              <span className="text-slate-500">Chủ tài khoản:</span>
+                              <strong className="text-[#0F172A] text-right">{agribankQr.accountName}</strong>
+                            </div>
+                            <div className="flex justify-between gap-2">
+                              <span className="text-slate-500">Số tài khoản:</span>
+                              <strong className="font-mono text-[#0F172A] text-right">{agribankQr.accountLabel}</strong>
+                            </div>
+                            <div className="flex justify-between items-center gap-2 pt-1 border-t border-slate-100">
+                              <span className="text-slate-500">Nội dung CK:</span>
+                              <span className="inline-flex items-center gap-1.5">
+                                <strong className="font-mono text-[#0F172A]">{agribankQr.note}</strong>
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopyText(agribankQr.note, 'agri-note')}
+                                  className="text-blue-700 hover:opacity-80 cursor-pointer"
+                                  aria-label="Sao chép nội dung chuyển khoản Agribank"
+                                >
+                                  {copiedField === 'agri-note' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                                </button>
+                              </span>
+                            </div>
+                            <div className="flex justify-between gap-2">
+                              <span className="text-slate-500">Số tiền:</span>
+                              <strong className="font-mono text-[#AE1C3F] tabular-nums">
+                                {formatVND(total)}
+                              </strong>
+                            </div>
+                          </div>
+                          <p className="text-[11px] text-slate-500 leading-relaxed">
+                            {agribankQr.isNativeGateway
+                              ? 'Mở Agribank E-Mobile Banking → QR Pay để quét mã chuyển khoản VietQR / Napas 247.'
+                              : 'Quét bằng camera điện thoại để xem thông tin đơn hàng; liên hệ Hotline 1900 8829 để xác nhận số tài khoản Agribank chính thức.'}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {/* Card View */}
                   {paymentMethod === 'card' && (

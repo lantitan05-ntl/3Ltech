@@ -689,6 +689,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       vnpay: { count: 0, total: 0, label: 'Cổng Thanh Toán VNPAY-QR' },
       vietqr: { count: 0, total: 0, label: 'Chuyển Khoản VietQR' },
       momo: { count: 0, total: 0, label: 'Ví Điện Tử MoMo' },
+      agribank: { count: 0, total: 0, label: 'Ngân Hàng Agribank (QR)' },
       card: { count: 0, total: 0, label: 'Thẻ Quốc Tế Visa / Master' },
       cod: { count: 0, total: 0, label: 'Thanh Toán Tiền Mặt (COD)' }
     };

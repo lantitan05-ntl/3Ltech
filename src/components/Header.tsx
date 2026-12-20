@@ -167,54 +167,54 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
     { id: 'home', label: 'Trang Chủ' },
     { id: 'products', label: 'Sản Phẩm' },
     { id: 'about', label: 'Giới Thiệu' },
-    { id: 'guide', label: 'Cẩm Nang Kỹ Thuật' },
-    { id: 'tracking', label: isStaffOrAdmin ? 'Tra Cứu Đơn' : 'Theo Dõi Đơn' },
+    { id: 'guide', label: 'Cẩm Nang' },
+    { id: 'tracking', label: isStaffOrAdmin ? 'Tra Cứu Đơn' : 'Đơn Hàng' },
     { id: 'vouchers', label: 'Ưu Đãi' },
     { id: 'contact', label: 'Liên Hệ' }
   ];
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-blue-900/10 transition-colors w-full max-w-full overflow-x-clip shadow-2xs">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 transition-colors w-full max-w-full overflow-x-clip">
         {/* Slim Promotional Trust Bar */}
-        <div className="bg-[#0B1F3A] text-blue-100 text-xs sm:text-sm py-2 px-3 sm:px-4 text-center font-medium tracking-wide">
-          <div className="flex items-center justify-center flex-wrap gap-x-2.5 gap-y-0.5 max-w-7xl mx-auto">
+        <div className="bg-[#0B1F3A] text-blue-100/90 text-[11px] sm:text-xs py-1.5 px-3 sm:px-4 text-center font-normal tracking-wide">
+          <div className="flex items-center justify-center flex-wrap gap-x-3 gap-y-0.5 max-w-7xl mx-auto">
             <button
               onClick={() => onNavigate('about')}
-              className="hover:text-sky-300 transition-colors cursor-pointer whitespace-nowrap"
+              className="hover:text-white transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>Bảo hành chính hãng 24–36 tháng</span>
             </button>
-            <span className="text-blue-400/50">·</span>
+            <span className="text-blue-400/40">·</span>
             <button
               onClick={() => onNavigate('vouchers')}
-              className="hover:text-sky-300 transition-colors cursor-pointer whitespace-nowrap"
+              className="hover:text-white transition-colors cursor-pointer whitespace-nowrap"
             >
-              <span>Freeship bảo hiểm đơn từ 2.000.000₫</span>
+              <span>Freeship đơn từ 2.000.000₫</span>
             </button>
-            <span className="hidden md:inline text-blue-400/50">·</span>
+            <span className="hidden md:inline text-blue-400/40">·</span>
             <button
               onClick={() => onNavigate('contact')}
-              className="hidden md:inline hover:text-sky-300 transition-colors cursor-pointer whitespace-nowrap"
+              className="hidden md:inline hover:text-white transition-colors cursor-pointer whitespace-nowrap"
             >
-              <span>Showroom: Lô CN7, KCN An Dương, P. An Phong, TP Hải Phòng</span>
+              <span>KCN An Dương, TP Hải Phòng</span>
             </button>
           </div>
         </div>
 
         {/* Main Top Bar */}
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-5">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="group flex items-center gap-2 sm:gap-2.5 min-w-0 transition-opacity hover:opacity-95 text-left cursor-pointer shrink-0"
+            className="group flex items-center gap-2.5 min-w-0 transition-opacity hover:opacity-90 text-left cursor-pointer shrink-0"
             aria-label="3L Tech Trang chủ"
           >
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-700 flex items-center justify-center text-white shadow-sm border border-blue-500/40 group-hover:bg-blue-600 transition-all duration-300 shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-700 flex items-center justify-center text-white shadow-xs group-hover:bg-blue-600 transition-colors shrink-0">
               <svg
                 viewBox="0 0 24 24"
-                className="w-4 h-4 sm:w-5 sm:h-5 text-sky-200 transition-transform duration-300 group-hover:scale-110"
+                className="w-4 h-4 sm:w-5 sm:h-5 text-sky-100"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
@@ -226,15 +226,14 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onOpenS
                 <circle cx="12" cy="17" r="1" />
               </svg>
             </div>
-            <span className="text-lg sm:text-2xl font-serif font-bold tracking-tight text-[#0B1F3A] group-hover:text-blue-800 transition-colors flex items-baseline">
-              <span className="font-extrabold tracking-tight">3L</span>
-              <span className="font-serif italic font-normal text-blue-600 ml-1 sm:ml-1.5">Tech</span>
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-600 ml-0.5 sm:ml-1 mb-0.5 sm:mb-1" />
+            <span className="text-lg sm:text-xl font-serif font-bold tracking-tight text-[#0B1F3A] flex items-baseline">
+              <span className="font-extrabold">3L</span>
+              <span className="font-serif italic font-normal text-blue-700 ml-1">Tech</span>
             </span>
           </button>
 
           {/* Zone 2: Multi-Page Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-5 xl:gap-6 text-[15px] font-medium text-slate-600">
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-7 text-sm font-medium text-slate-600">
             {navItems.map((item) => {
               const isActive = currentPage === item.id;
               return (
