@@ -18,6 +18,13 @@ export const Hero: React.FC<HeroProps> = ({ onExploreClick, onOpenCareGuide }) =
           className="w-full h-full object-cover object-center"
           loading="eager"
           referrerPolicy="no-referrer"
+          onError={(e) => {
+            const img = e.currentTarget;
+            if (!img.dataset.fallbackApplied) {
+              img.dataset.fallbackApplied = 'true';
+              img.src = '/images/hero_network_datacenter_1796397185857.jpg';
+            }
+          }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#07162E]/95 via-[#0B234A]/85 to-[#1D4ED8]/40" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#07162E]/90 via-transparent to-[#07162E]/50" />

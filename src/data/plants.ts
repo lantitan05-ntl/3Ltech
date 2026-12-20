@@ -1,7 +1,8 @@
 import { PlantProduct, Coupon } from '../types';
 import { EXTENDED_PRODUCTS } from './extendedCatalog';
+import heroNetworkDatacenter from '../assets/images/hero_network_datacenter_1796397185857.jpg';
 
-export const HERO_IMAGE = '/src/assets/images/hero_network_datacenter_1796397185857.jpg';
+export const HERO_IMAGE = heroNetworkDatacenter;
 
 export const PLANT_PRODUCTS: PlantProduct[] = [
   {
